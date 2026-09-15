@@ -1,0 +1,107 @@
+import "server-only";
+
+import type { Pool, PoolClient } from "pg";
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+const COMMAND_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,199}$/u;
+
+type UserTransactionContext = Readonly<{
+  mode: "USER";
+  organizationId: string;
+  userId: string;
+  commandName: string;
+}>;
+
+type SystemTransactionContext = Readonly<{
+  mode: "SYSTEM";
+  organizationId: string;
+  systemOperation: "PLATFORM_ACCESS" | "PLATFORM_RETENTION";
+  commandName: string;
+}>;
+
+export type TransactionContext =
+  UserTransactionContext | SystemTransactionContext;
+
+export type TransactionWork<Result> = (client: PoolClient) => Promise<Result>;
+
+function assertUuid(value: string, field: string): void {
+  if (!UUID_PATTERN.test(value)) {
+    throw new TypeError(`${field} must be a canonical UUID`);
+  }
+}
+
+function assertContext(context: TransactionContext): void {
+  assertUuid(context.organizationId, "organizationId");
+  if (!COMMAND_PATTERN.test(context.commandName)) {
+    throw new TypeError("commandName has an invalid format");
+  }
+  if (context.mode === "USER") {
+    assertUuid(context.userId, "userId");
+  }
+}
+
+async function setTransactionContext(
+  client: PoolClient,
+  context: TransactionContext,
+): Promise<void> {
+  const userId = context.mode === "USER" ? context.userId : "";
+  const systemOperation =
+    context.mode === "SYSTEM" ? context.systemOperation : "";
+
+  await client.query(
+    `SELECT
+       set_config('app.mode', $1, true),
+       set_config('app.organization_id', $2, true),
+       set_config('app.user_id', $3, true),
+       set_config('app.capability_id', '', true),
+       set_config('app.system_operation', $4, true),
+       set_config('app.claim_id', '', true),
+       set_config('app.claim_token', '', true),
+       set_config('app.claim_generation', '', true),
+       set_config('app.command_name', $5, true)`,
+    [
+      context.mode,
+      context.organizationId,
+      userId,
+      systemOperation,
+      context.commandName,
+    ],
+  );
+
+  const validation = await client.query<{ valid: boolean }>(
+    "SELECT app_private.context_is_valid() AS valid",
+  );
+  if (validation.rows[0]?.valid !== true) {
+    throw new Error("Database rejected the transaction authority context");
+  }
+}
+
+export async function withTransactionContext<Result>(
+  pool: Pool,
+  context: TransactionContext,
+  work: TransactionWork<Result>,
+): Promise<Result> {
+  assertContext(context);
+  const client = await pool.connect();
+  let clientDestroyed = false;
+
+  try {
+    await client.query("BEGIN");
+    await setTransactionContext(client, context);
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      clientDestroyed = true;
+      client.release(true);
+      throw error;
+    }
+    throw error;
+  } finally {
+    if (!clientDestroyed) client.release();
+  }
+}

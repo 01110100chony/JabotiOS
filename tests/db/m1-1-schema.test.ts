@@ -45,7 +45,7 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
     ).toBe("0");
   });
 
-  test("enables and forces RLS with explicit M1.1 family policies", () => {
+  test("enables and forces RLS with the integrated M1 policy prefix", () => {
     expect(
       runTestSql(`
         SELECT string_agg(relname || ':' || relrowsecurity || ':' || relforcerowsecurity, ',' ORDER BY relname)
@@ -76,7 +76,7 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
           );
         `),
       ),
-    ).toBe(13);
+    ).toBe(16);
   });
 
   test("denies all domain rows to runtime roles before M1.2 context exists", () => {

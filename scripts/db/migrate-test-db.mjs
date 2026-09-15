@@ -40,6 +40,22 @@ for (const migrationFile of migrationFiles) {
   `);
 }
 
+runSql(`
+  DO $test_credentials$
+  BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'app_user_runtime') THEN
+      ALTER ROLE app_user_runtime PASSWORD 'jabotios_test';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'app_public_runtime') THEN
+      ALTER ROLE app_public_runtime PASSWORD 'jabotios_test';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'app_system_runtime') THEN
+      ALTER ROLE app_system_runtime PASSWORD 'jabotios_test';
+    END IF;
+  END
+  $test_credentials$;
+`);
+
 const appliedCount = runSql(
   "SELECT count(*) FROM supabase_migrations.schema_migrations;",
 );

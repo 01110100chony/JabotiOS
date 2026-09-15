@@ -18,7 +18,7 @@
     "build": "next build",
     "test:unit": "vitest run --config vitest.config.ts",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "test:rls": "node scripts/test/not-applicable.mjs RLS \"M0 creates no domain RLS policies\"",
+    "test:rls": "vitest run --config vitest.rls.config.ts",
     "test:concurrency": "node scripts/test/not-applicable.mjs CONCURRENCY \"M0 creates no concurrent domain command\"",
     "test:golden": "node scripts/test/not-applicable.mjs GOLDEN \"M0 creates no financial or analytics contract implementation\"",
     "test:e2e": "playwright test",
@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "next": "16.3.5",
+    "pg": "8.23.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "0.0.1"
@@ -38,6 +39,7 @@
     "@next/eslint-plugin-next": "16.3.5",
     "@playwright/test": "1.63.0",
     "@types/node": "24.13.4",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "10.10.0",

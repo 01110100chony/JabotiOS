@@ -46,7 +46,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M1`
-- Active step: none; M1.1 closed and M1.2 is the next eligible step.
+- Active step: none; M1.2 closed and M1.3 is the next eligible step.
 - Milestone status: `IN_PROGRESS`
 - M0 prerequisite: `PASS` at closure SHA
   `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
@@ -61,7 +61,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 | M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
 | M0.3 | `PASS`        | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
 | M1.1 | `PASS`        | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
-| M1.2 | `NOT_STARTED` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | —                                                 |
+| M1.2 | `PASS`        | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
 | M1.3 | `NOT_STARTED` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | —                                                 |
 
 ## Change and evidence ledger
@@ -117,6 +117,19 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   `PASS`; format/lint/typecheck/build and `git diff --check` `PASS`.
 - Evidence: `docs/implementation/evidence/M1.1/validation.md`.
 
+### M1.2 — PASS
+
+- Prerequisite: M1.1 `PASS` at SHA
+  `8b3972a289d0c4a9b1f193104cd4738e42d270e5`.
+- Migration: `202609150002_m1_2_context_and_rls.sql`.
+- Database/application: context parsers/validator, active membership and
+  operational-access helpers, three restricted helper roles, final M1 runtime
+  policies, `lock_organization()` and the same-client transaction wrapper.
+- Tests: real PostgreSQL DB 8/8 and RLS 8/8 `PASS`; missing/invalid context,
+  A/B, pool reuse, rollback/savepoint, suspension, PUBLIC denial and forbidden
+  `SET ROLE` covered; format/lint/typecheck/unit/build/whitespace `PASS`.
+- Evidence: `docs/implementation/evidence/M1.2/validation.md`.
+
 ## Decisions, deviations and findings
 
 - Implementation decisions:
@@ -132,6 +145,12 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
     Compose project `jabotios-m1-test` on loopback port `54331`.
   - `IMPLEMENTATION_DECISION-M1-003` uses Prettier `endOfLine: "auto"` for
     equivalent CRLF Windows and LF CI formatting gates.
+  - `IMPLEMENTATION_DECISION-M1-004` pins `pg@8.23.0` and `@types/pg@8.23.1`
+    for a concrete same-client transaction boundary.
+  - `IMPLEMENTATION_DECISION-M1-005` sets synthetic runtime passwords only in
+    the isolated test migration runner, never in production migrations.
+  - `IMPLEMENTATION_DECISION-M1-006` uses a bounded Docker readiness retry for
+    the observed Windows shutdown/start race.
 - Plan deviations: none.
 - Deferred findings: none.
 - Plan blockers: none.
