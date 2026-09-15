@@ -1,0 +1,109 @@
+# IMPLEMENTATION STATUS — jabotiOS
+
+## Execution authority
+
+- Authorized scope: milestone `M0` only (`M0.1`, `M0.2`, `M0.3`).
+- Authorization received: 2026-09-15 in the current Codex session.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version `1.1-final`.
+- Approved plan SHA-256 (canonical LF bytes): `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting Git SHA: `a6b59a6621d2270390033b3229285b6162eb9484`.
+- Branch at start: detached `HEAD`; the same commit is referenced by `codex/m0-1-execution-ledger` in a different worktree. No branch was created or switched.
+- Active worktree: `C:\Users\garot\.codex\worktrees\0871\JabotiOS`.
+- Authority mode / database role: local implementation session / `jabotios_test`
+  in the isolated M0 PostgreSQL harness.
+
+## Normative document identity
+
+Hashes below are SHA-256 after CRLF-to-LF normalization, matching the adopted canonical bytes. The checkout's raw CRLF hashes are retained in the M0.1 evidence.
+
+| Source                                                         | Canonical SHA-256                                                  | Status for M0                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
+| `AGENTS.md`                                                    | `e2ae9034bb92ab3e308f25f81b7f361897c4735cccf93084702f263bdc7a6993` | governing execution method                          |
+| `docs/architecture/ARCHITECTURE_FREEZE_v1.md`                  | `f560ef92bc92394044ca1250153bb5c7d00f3ae1e1c4bbb81b3df0c787157cf3` | relevant physical boundaries confirmed              |
+| `docs/schema_contracts/02_DOMAIN_DATA_MODEL_DETAILED.md`       | `f5724514949239592f9733f1fee9b970c28e061b8736bef6c757a2007cba3b1e` | identity verified; domain scope not activated by M0 |
+| `docs/schema_contracts/03_DATABASE_SCHEMA_AND_RLS.md`          | `c547b3f77ff97616e1f50dc8fc568ac9583c578dea10a29b04fc9a90dda2274b` | identity verified; domain scope not activated by M0 |
+| `docs/schema_contracts/04_FINANCIAL_INVARIANTS_AND_GOLDENS.md` | `b985222e275d3e8936350e63e9ab689152ab4cd61be25373f8f507cc745306c4` | identity verified; domain scope not activated by M0 |
+| `docs/schema_contracts/05_ANALYTICS_METRICS_CONTRACT.md`       | `74b5cc212a768a8936bed9b9e95ee70e2a99c3e0408b3071c62ab192fc6300a4` | identity verified; domain scope not activated by M0 |
+| `docs/schema_contracts/CONTRACT_ERRATA_03_04_v1.md`            | `4d01c11639985d66f031bd1a72721314c601c0c220aedae1e5eac549595dacd7` | adopted; no M0 implementation surface               |
+| `docs/schema_contracts/POST_FREEZE_CONTRACT_VALIDATION.md`     | `1ea6c39c49c07381301a96f7bdd9e49ecb3b6e0e7a0b75bb283a834b7787baf2` | confirms zero blockers after the errata             |
+
+## Initial repository inventory
+
+At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canonical documentation hierarchy, three byte-identical tracked copies of the final implementation plan, the adopted errata, and the final plan audit. It contains no `package.json`, lockfile, Next.js application, source tree, SQL migration, test harness, PostgreSQL test environment, Supabase local configuration, or CI workflow. The worktree was clean and `git diff --check` passed before the first edit.
+
+## Initial ledger snapshot
+
+| Step range | Initial status | Reason                                     |
+| ---------- | -------------- | ------------------------------------------ |
+| M0.1       | `NOT_STARTED`  | eligible only after explicit authorization |
+| M0.2–M14   | `NOT_STARTED`  | prerequisites not implemented              |
+| M15        | `NOT_STARTED`  | release mode not selected                  |
+| M16–M17    | `NOT_STARTED`  | prerequisites not implemented              |
+
+## Current execution
+
+- Milestone: `M0`
+- Active step: `M0.3`
+- Milestone status: `IN_PROGRESS`
+- Current Git SHA: `a6b59a6621d2270390033b3229285b6162eb9484`
+- Final Git SHA: not yet established; no implementation commit created.
+
+| Step | Status        | Objective / contracts                                                                                         | Evidence                                          |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| M0.1 | `PASS`        | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
+| M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
+| M0.3 | `IN_PROGRESS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | M0.2 passed; implementation started               |
+
+## Change and evidence ledger
+
+### M0.1 — PASS
+
+- Migrations / database objects: none.
+- Files changed so far: `IMPLEMENTATION_STATUS.md`, `docs/implementation/evidence/M0.1/preflight.md`.
+- Relevant local versions observed: Node `v24.14.1`, npm `11.11.0`, Corepack `0.34.6`, pnpm `11.19.0`, Docker `29.7.2`, Docker Compose `v5.5.1`, Git `2.49.0.windows.1`; host `psql` and Supabase CLI are not installed.
+- Commands and results: see the M0.1 evidence file. No command result from a future step is claimed here.
+- Test status: pre-edit and post-ledger `git diff --check` both `PASS` (exit 0, no output).
+- Role / mode: no database role; read-only repository and document inspection plus ledger-only write.
+
+### M0.2 — PASS
+
+- Prerequisite: M0.1 `PASS`.
+- Migrations / database objects: none.
+- Files: root pnpm/toolchain configuration, `src/app/*`, `src/server/application-runtime.ts`, `.env.example`, lockfile and M0.2 evidence.
+- Versions: Node `24.14.1`; pnpm `11.19.0`; Next.js `16.3.5`; React/React DOM `19.3.0`; TypeScript `6.0.3`; ESLint `10.10.0`; Prettier `3.9.6`.
+- Final checks: frozen offline install `PASS`; peers `PASS`; format `PASS`; lint `PASS`; typecheck `PASS`; build `PASS`; `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M0.2/validation.md`.
+
+### M0.3 — validation complete; final ledger gate pending
+
+- Prerequisite: M0.2 `PASS`.
+- Target surface: pinned PostgreSQL test container, empty forward-only migration harness, isolated fixtures, Vitest/Playwright harnesses, all plan-defined wrappers, CI and opt-in local Supabase Auth/Storage path.
+- Explicit non-goals: any T01+ table or E01+ entity, domain RLS, functional auth, provider integration, business flow or deployment.
+- Versions: PostgreSQL `18.6` on `postgres:18.6-alpine3.23`; Vitest `5.0.0`;
+  Playwright `1.63.0`; Supabase CLI `2.117.0`; Docker client/server `29.7.2`.
+- Database result: two independent volume reset + empty migration + check cycles
+  `PASS`; database role `jabotios_test`; zero public relations.
+- Tests: unit 5/5 `PASS`; DB 2/2 `PASS`; E2E 2/2 `PASS`; controlled
+  negative returned exit 1 and subsequent unit run `PASS`.
+- Wrappers: RLS, concurrency and golden suites explicitly
+  `NOT_APPLICABLE` for M0; none claim PASS for a nonexistent suite.
+- CI: `.github/workflows/ci.yml` runs the real command sequence and exposes the
+  controlled negative only through an explicit `workflow_dispatch` input.
+- Supabase: project-local CLI/config provides an opt-in Auth/Storage path; it is
+  excluded from the default CI and implements no product auth.
+- Evidence: `docs/implementation/evidence/M0.3/validation.md`.
+
+## Decisions, deviations and findings
+
+- Implementation decisions:
+  - `IMPLEMENTATION_DECISION-M0-001` permits the lifecycle build only for transitive `unrs-resolver`, required by the pinned Next.js ESLint resolver; pnpm blocks all unlisted dependency builds.
+  - `IMPLEMENTATION_DECISION-M0-002` pins pnpm's global virtual store off so local and CI dependency-state checks use the same isolated `node_modules` layout.
+  - `IMPLEMENTATION_DECISION-M0-003` pins TypeScript `6.0.3`, the current stable API-compatible line required by `typescript-eslint@8.70.0`; TypeScript 7.0.2 has no programmatic API and failed the lint gate.
+  - `IMPLEMENTATION_DECISION-M0-004` uses ESLint `10.10.0` with the current direct `@next/eslint-plugin-next` and `typescript-eslint` plugins. The aggregate `eslint-config-next` transitively selected plugins whose declared peer ranges exclude ESLint 10, while the direct minimal set passes strict peers and preserves Next.js plus TypeScript linting.
+  - `IMPLEMENTATION_DECISION-M0-005` permits the lifecycle build for the pinned Supabase CLI package so its project-local binary can support the explicitly opt-in Auth/Storage test path; the default M0 CI does not start Supabase.
+  - `IMPLEMENTATION_DECISION-M0-006` uses the exact official PostgreSQL image `postgres:18.6-alpine3.23` under a test-only Compose project. PostgreSQL 18 requires the named volume at `/var/lib/postgresql`; the harness follows that versioned layout and deletes only its own volume during reset.
+- Plan deviations: none.
+- Deferred findings: none.
+- Plan blockers: none.
+- Freeze conflicts: none.
+- Residual limitations: this worktree is on detached `HEAD`; this is recorded state, not a blocker, and the user prohibited branch changes.

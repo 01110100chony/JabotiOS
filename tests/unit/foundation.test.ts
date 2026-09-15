@@ -1,0 +1,60 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { describe, expect, test } from "vitest";
+
+const requiredScripts = [
+  "format:check",
+  "lint",
+  "typecheck",
+  "test:unit",
+  "test:db",
+  "test:rls",
+  "test:concurrency",
+  "test:golden",
+  "test:e2e",
+  "db:reset:test",
+  "db:migrate:test",
+  "db:check",
+  "build",
+] as const;
+
+describe("M0 foundation contract", () => {
+  test("defines every script required by the implementation plan", async () => {
+    const packageJson = JSON.parse(
+      await readFile(join(process.cwd(), "package.json"), "utf8"),
+    ) as { scripts?: Record<string, string> };
+
+    for (const script of requiredScripts) {
+      expect(packageJson.scripts?.[script], script).toBeTypeOf("string");
+    }
+  });
+
+  test("keeps the application runtime behind a server-only boundary", async () => {
+    const serverModule = await readFile(
+      join(process.cwd(), "src", "server", "application-runtime.ts"),
+      "utf8",
+    );
+
+    expect(serverModule).toMatch(/^import ["']server-only["'];/u);
+  });
+
+  test("contains no domain migration in M0", async () => {
+    const migrationFiles = await readdir(
+      join(process.cwd(), "supabase", "migrations"),
+    );
+
+    expect(
+      migrationFiles.filter((fileName) => fileName.endsWith(".sql")),
+    ).toEqual([]);
+  });
+
+  test("does not expose environment variables to the browser", async () => {
+    const exampleEnvironment = await readFile(
+      join(process.cwd(), ".env.example"),
+      "utf8",
+    );
+
+    expect(exampleEnvironment).not.toContain("NEXT_PUBLIC_");
+  });
+});

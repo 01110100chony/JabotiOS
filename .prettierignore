@@ -1,0 +1,14 @@
+.next
+coverage
+node_modules
+playwright-report
+test-results
+pnpm-lock.yaml
+docs/architecture
+docs/implementation/FINAL_IMPLEMENTATION_PLAN_AUDIT.md
+docs/research
+docs/schema_contracts
+docs/thesis
+06_IMPLEMENTATION_PLAN.md
+AGENTS.md
+README.md

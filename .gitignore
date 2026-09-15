@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+
+# Test artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs and local operating-system files
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

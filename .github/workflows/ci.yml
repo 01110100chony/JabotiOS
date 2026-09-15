@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      controlled_failure:
+        description: Prove that the unit-test gate fails when explicitly armed
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Activate pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.19.0 --activate
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check formatting
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        env:
+          M0_CONTROLLED_FAILURE: ${{ github.event_name == 'workflow_dispatch' && inputs.controlled_failure && '1' || '0' }}
+        run: pnpm test:unit
+      - name: Reset test PostgreSQL
+        run: pnpm db:reset:test
+      - name: Apply empty migration chain
+        run: pnpm db:migrate:test
+      - name: Check test PostgreSQL
+        run: pnpm db:check
+      - name: Database tests
+        run: pnpm test:db
+      - name: Scope-aware test wrappers
+        run: |
+          pnpm test:rls
+          pnpm test:concurrency
+          pnpm test:golden
+      - name: Production build
+        run: pnpm build
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: pnpm test:e2e
+      - name: Remove test PostgreSQL
+        if: always()
+        run: docker compose --file compose.test.yaml --project-name jabotios-m0-test down --volumes --remove-orphans
