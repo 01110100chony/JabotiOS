@@ -1,9 +1,11 @@
 # CONTRACT ERRATA 03/04 v1 — jabotiOS
 
-**Status:** `PROPOSED_NARROW_CONTRACT_ERRATA`
+**Status:** `ADOPTED_NARROW_CONTRACT_ERRATA`
 **Data:** 14/09/2026
 **Escopo:** correção estritamente local de um conflito de locking/RLS em `03_DATABASE_SCHEMA_AND_RLS.md` e de uma referência cruzada em `04_FINANCIAL_INVARIANTS_AND_GOLDENS.md`
 **Baseline Git:** `7e48d414ba35037456a9a1290fa80ad7d797866a`
+
+**Natureza:** `ERRATA-03-001` é correção normativa pós-Freeze explícita; `ERRATA-04-001` corrige somente referência cruzada. A adoção documental não altera o Freeze nem implica integração no repositório sem autorização.
 
 ## 1. Autoridade e limites
 
