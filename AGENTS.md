@@ -20,18 +20,18 @@ This file defines how agents execute authorized work. It does not itself authori
 
 Before planning or editing, locate and read the documents relevant to the active task. Use this precedence:
 
-1. `ARCHITECTURE_FREEZE_v1.md` — normative architecture and product boundaries.
-2. `02_DOMAIN_DATA_MODEL_DETAILED.md` — entities, lifecycle, commands, invariants and authorization expectations.
-3. `03_DATABASE_SCHEMA_AND_RLS.md` — tables, columns, types, keys, RLS, grants, transaction boundaries and enforcement split.
-4. `04_FINANCIAL_INVARIANTS_AND_GOLDENS.md` — financial truth and independent golden cases.
-5. `05_ANALYTICS_METRICS_CONTRACT.md` — metric facts, formulas, grains, dates, cohorts and exclusions.
-6. `POST_FREEZE_CONTRACT_VALIDATION.md` — current cross-contract readiness summary.
-7. The approved Implementation Plan — authoritative for sequencing, task scope, dependencies and acceptance criteria only. It cannot override items 1–6.
+1. `ARCHITECTURE_FREEZE_v1.md` — normative architecture and product boundaries; SHA-256 `f560ef92bc92394044ca1250153bb5c7d00f3ae1e1c4bbb81b3df0c787157cf3`.
+2. `02_DOMAIN_DATA_MODEL_DETAILED.md` — entities, lifecycle, commands, invariants and authorization expectations; SHA-256 `f5724514949239592f9733f1fee9b970c28e061b8736bef6c757a2007cba3b1e`.
+3. `03_DATABASE_SCHEMA_AND_RLS.md` — tables, columns, types, keys, RLS, grants, transaction boundaries and enforcement split; SHA-256 `c547b3f77ff97616e1f50dc8fc568ac9583c578dea10a29b04fc9a90dda2274b`. `CONTRACT_ERRATA_03_04_v1.md`, SHA-256 `4d01c11639985d66f031bd1a72721314c601c0c220aedae1e5eac549595dacd7`, prevalece somente em `ERRATA-03-001`.
+4. `04_FINANCIAL_INVARIANTS_AND_GOLDENS.md` — financial truth and independent golden cases; SHA-256 `b985222e275d3e8936350e63e9ab689152ab4cd61be25373f8f507cc745306c4`. A mesma errata prevalece somente no cross-reference `ERRATA-04-001`.
+5. `05_ANALYTICS_METRICS_CONTRACT.md` — metric facts, formulas, grains, dates, cohorts and exclusions; SHA-256 `74b5cc212a768a8936bed9b9e95ee70e2a99c3e0408b3071c62ab192fc6300a4`.
+6. `POST_FREEZE_CONTRACT_VALIDATION.md` — current cross-contract readiness summary; SHA-256 `1ea6c39c49c07381301a96f7bdd9e49ecb3b6e0e7a0b75bb283a834b7787baf2`.
+7. `06_IMPLEMENTATION_PLAN.md` v1.1-final, SHA-256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d` — authoritative for sequencing, task scope, dependencies and acceptance criteria only. It cannot override items 1–6, and M0 requires explicit user authorization.
 8. `ARCHITECTURE_CANDIDATE_v1.1.md`, `ARCHITECTURE_CROSS_AUDIT_v1.md`, `PATCH_RESOLUTION_LOG.md` and `TESE_CONGELADA_FIELD_SERVICE_TEXTIL_OS_APUCARANA.md` — rationale and supporting context, in that order.
 
 `01_ARCHITECTURE_DOMAIN_PRE_SKETCH.md` is historical input. It is not an implementation authority and must not reintroduce concepts superseded by the Freeze.
 
-The current Freeze v1 handoff contains 50 persistent entities, 50 proposed tables, 20 primary RLS policy families, 52 financial goldens and 44 metric contracts. A mismatch means the agent may be reading stale or incomplete documents. Resolve document identity before coding. If an explicit amendment supersedes this baseline, update this file and the validation summary together.
+The current Freeze v1 handoff, after the adopted narrow errata, contains 50 persistent entities, 50 proposed tables, 20 primary RLS policy families, 52 financial goldens and 44 metric contracts. `ERRATA-03-001` is the explicit normative post-Freeze correction for public quote acceptance locking; `ERRATA-04-001` changes only one financial cross-reference. A mismatch means the agent may be reading stale or incomplete documents. Resolve document identity before coding. If an explicit amendment supersedes this baseline, update this file and the validation summary together.
 
 If a source is absent, duplicated under ambiguous names or internally inconsistent, do not guess which version is normative. Finish safe read-only inspection, report the exact ambiguity and stop before the affected mutation.
 
