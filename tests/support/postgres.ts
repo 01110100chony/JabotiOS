@@ -8,7 +8,7 @@ export function runTestSql(sql: string): string {
       "--file",
       "compose.test.yaml",
       "--project-name",
-      "jabotios-m0-test",
+      "jabotios-m1-test",
       "exec",
       "--no-TTY",
       "postgres-test",

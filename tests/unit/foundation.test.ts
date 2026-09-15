@@ -39,14 +39,14 @@ describe("M0 foundation contract", () => {
     expect(serverModule).toMatch(/^import ["']server-only["'];/u);
   });
 
-  test("contains no domain migration in M0", async () => {
+  test("contains only the authorized M1.1 domain migration", async () => {
     const migrationFiles = await readdir(
       join(process.cwd(), "supabase", "migrations"),
     );
 
     expect(
       migrationFiles.filter((fileName) => fileName.endsWith(".sql")),
-    ).toEqual([]);
+    ).toEqual(["202609150001_m1_1_tenancy_kernel.sql"]);
   });
 
   test("does not expose environment variables to the browser", async () => {

@@ -28,6 +28,19 @@ if (publicRelationCount !== "0") {
   throw new Error(`Unexpected public relation count: ${publicRelationCount}`);
 }
 
+const applicationTableCount = runSql(`
+  SELECT count(*)
+  FROM pg_catalog.pg_class AS relation
+  JOIN pg_catalog.pg_namespace AS namespace
+    ON namespace.oid = relation.relnamespace
+  WHERE namespace.nspname = 'app'
+    AND relation.relkind IN ('r', 'p');
+`);
+
+const migrationCount = runSql(
+  "SELECT count(*) FROM supabase_migrations.schema_migrations;",
+);
+
 process.stdout.write(
-  `DB_CHECK=PASS database=${database} role=${role} version=${serverVersion} public_relations=0\n`,
+  `DB_CHECK=PASS database=${database} role=${role} version=${serverVersion} public_relations=0 app_tables=${applicationTableCount} migrations=${migrationCount}\n`,
 );

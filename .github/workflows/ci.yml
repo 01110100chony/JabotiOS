@@ -41,7 +41,7 @@ jobs:
         run: pnpm test:unit
       - name: Reset test PostgreSQL
         run: pnpm db:reset:test
-      - name: Apply empty migration chain
+      - name: Apply migration chain
         run: pnpm db:migrate:test
       - name: Check test PostgreSQL
         run: pnpm db:check
@@ -60,4 +60,4 @@ jobs:
         run: pnpm test:e2e
       - name: Remove test PostgreSQL
         if: always()
-        run: docker compose --file compose.test.yaml --project-name jabotios-m0-test down --volumes --remove-orphans
+        run: docker compose --file compose.test.yaml --project-name jabotios-m1-test down --volumes --remove-orphans

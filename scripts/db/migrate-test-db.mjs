@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { repositoryRoot, runSql } from "./docker-postgres.mjs";
@@ -8,25 +8,42 @@ const migrationFiles = (await readdir(migrationDirectory))
   .filter((fileName) => fileName.endsWith(".sql"))
   .sort();
 
-if (migrationFiles.length !== 0) {
-  throw new Error(
-    `M0 requires an empty migration chain; found: ${migrationFiles.join(", ")}`,
+runSql(`
+  CREATE SCHEMA IF NOT EXISTS supabase_migrations;
+  REVOKE ALL ON SCHEMA supabase_migrations FROM PUBLIC;
+  CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (
+    version text PRIMARY KEY,
+    applied_at timestamptz NOT NULL DEFAULT transaction_timestamp()
   );
-}
-
-const publicRelationCount = runSql(`
-  SELECT count(*)
-  FROM pg_catalog.pg_class AS relation
-  JOIN pg_catalog.pg_namespace AS namespace
-    ON namespace.oid = relation.relnamespace
-  WHERE namespace.nspname = 'public'
-    AND relation.relkind IN ('r', 'p', 'v', 'm', 'S', 'f');
+  REVOKE ALL ON TABLE supabase_migrations.schema_migrations FROM PUBLIC;
 `);
 
-if (publicRelationCount !== "0") {
-  throw new Error(
-    `Expected zero relations after the empty migration chain, got ${publicRelationCount}`,
+for (const migrationFile of migrationFiles) {
+  const alreadyApplied = runSql(`
+    SELECT EXISTS (
+      SELECT 1
+      FROM supabase_migrations.schema_migrations
+      WHERE version = '${migrationFile.replaceAll("'", "''")}'
+    );
+  `);
+
+  if (alreadyApplied === "t") continue;
+
+  const migrationSql = await readFile(
+    join(migrationDirectory, migrationFile),
+    "utf8",
   );
+  runSql(migrationSql);
+  runSql(`
+    INSERT INTO supabase_migrations.schema_migrations(version)
+    VALUES ('${migrationFile.replaceAll("'", "''")}');
+  `);
 }
 
-process.stdout.write("DB_MIGRATE_TEST=PASS migrations=0 public_relations=0\n");
+const appliedCount = runSql(
+  "SELECT count(*) FROM supabase_migrations.schema_migrations;",
+);
+
+process.stdout.write(
+  `DB_MIGRATE_TEST=PASS migrations=${String(appliedCount)} files=${String(migrationFiles.length)}\n`,
+);

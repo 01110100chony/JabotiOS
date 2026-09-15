@@ -2,15 +2,18 @@
 
 ## Execution authority
 
-- Authorized scope: milestone `M0` only (`M0.1`, `M0.2`, `M0.3`).
-- Authorization received: 2026-09-15 in the current Codex session.
+- Authorized scope: milestones `M0` and `M1`; active authorization is limited
+  to `M1.1`, `M1.2`, and `M1.3` in that prerequisite order.
+- M1 authorization received: 2026-09-15 in the current Codex session.
 - Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version `1.1-final`.
 - Approved plan SHA-256 (canonical LF bytes): `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
-- Starting Git SHA: `a6b59a6621d2270390033b3229285b6162eb9484`.
+- M1 starting Git SHA: `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - Branch at start: detached `HEAD`; the same commit is referenced by `codex/m0-1-execution-ledger` in a different worktree. No branch was created or switched.
-- Active worktree: `C:\Users\garot\.codex\worktrees\0871\JabotiOS`.
-- Authority mode / database role: local implementation session / `jabotios_test`
-  in the isolated M0 PostgreSQL harness.
+- Active worktree: `C:\Users\garot\.codex\worktrees\cbbe\JabotiOS`.
+- Authority mode / database role: local implementation session; M1 migrations
+  use the isolated test administrator only to create the contract roles, then
+  execute owned DDL as `app_migrator`. Runtime gates connect as the actual
+  `app_user_runtime`, `app_public_runtime`, and `app_system_runtime` roles.
 
 ## Normative document identity
 
@@ -42,19 +45,24 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M0`
-- Active step: none; M0 execution closed.
-- Milestone status: `PASS`
+- Milestone: `M1`
+- Active step: none; M1.1 closed and M1.2 is the next eligible step.
+- Milestone status: `IN_PROGRESS`
+- M0 prerequisite: `PASS` at closure SHA
+  `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - Integrated implementation SHA: `696242e618b0e5a50edb25e673d24f2d796f8705`.
 - Final Git SHA: the evidence-closure commit containing this ledger; its exact
   SHA is returned by `git rev-parse HEAD` and recorded in the execution handoff
   because a commit cannot embed its own hash.
 
-| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
+| Step | Status        | Objective / contracts                                                                                         | Evidence                                          |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| M0.1 | `PASS`        | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
+| M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
+| M0.3 | `PASS`        | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
+| M1.1 | `PASS`        | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
+| M1.2 | `NOT_STARTED` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | —                                                 |
+| M1.3 | `NOT_STARTED` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | —                                                 |
 
 ## Change and evidence ledger
 
@@ -98,6 +106,17 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   the integrated M0 surface.
 - Evidence: `docs/implementation/evidence/M0.3/validation.md`.
 
+### M1.1 — PASS
+
+- Prerequisite: M0.3 `PASS`; M0 closure verified at SHA
+  `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
+- Migration: `202609150001_m1_1_tenancy_kernel.sql`.
+- Database: 5 contract tables, 3 runtime roles, separate migrator, three schemas,
+  default privileges, tenant-safe FKs, triggers and 5 first-stage RLS families.
+- Tests: real PostgreSQL reset/migrate/check `PASS`; DB 8/8 `PASS`; unit 5/5
+  `PASS`; format/lint/typecheck/build and `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M1.1/validation.md`.
+
 ## Decisions, deviations and findings
 
 - Implementation decisions:
@@ -107,6 +126,12 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   - `IMPLEMENTATION_DECISION-M0-004` uses ESLint `10.10.0` with the current direct `@next/eslint-plugin-next` and `typescript-eslint` plugins. The aggregate `eslint-config-next` transitively selected plugins whose declared peer ranges exclude ESLint 10, while the direct minimal set passes strict peers and preserves Next.js plus TypeScript linting.
   - `IMPLEMENTATION_DECISION-M0-005` permits the lifecycle build for the pinned Supabase CLI package so its project-local binary can support the explicitly opt-in Auth/Storage test path; the default M0 CI does not start Supabase.
   - `IMPLEMENTATION_DECISION-M0-006` uses the exact official PostgreSQL image `postgres:18.6-alpine3.23` under a test-only Compose project. PostgreSQL 18 requires the named volume at `/var/lib/postgresql`; the harness follows that versioned layout and deletes only its own volume during reset.
+  - `IMPLEMENTATION_DECISION-M1-001` uses explicit deny-only policies in M1.1,
+    replaced by M1.2 only after the context/authz helpers exist.
+  - `IMPLEMENTATION_DECISION-M1-002` isolates the M1 PostgreSQL harness as
+    Compose project `jabotios-m1-test` on loopback port `54331`.
+  - `IMPLEMENTATION_DECISION-M1-003` uses Prettier `endOfLine: "auto"` for
+    equivalent CRLF Windows and LF CI formatting gates.
 - Plan deviations: none.
 - Deferred findings: none.
 - Plan blockers: none.

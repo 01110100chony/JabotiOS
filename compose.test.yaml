@@ -1,4 +1,4 @@
-name: jabotios-m0-test
+name: jabotios-m1-test
 
 services:
   postgres-test:
@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: jabotios_test
       POSTGRES_USER: jabotios_test
     ports:
-      - "127.0.0.1:54329:5432"
+      - "127.0.0.1:54331:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U jabotios_test -d jabotios_test"]
       interval: 2s

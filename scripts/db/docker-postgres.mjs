@@ -8,7 +8,7 @@ const composeArguments = [
   "--file",
   "compose.test.yaml",
   "--project-name",
-  "jabotios-m0-test",
+  "jabotios-m1-test",
 ];
 
 export function runDocker(arguments_, options = {}) {
