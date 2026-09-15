@@ -43,30 +43,31 @@
 
 ## Commands and observed results
 
-| Command                                                                                  | Observed result                                                                 |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `docker version --format ...`                                                            | `PASS`; client `29.7.2`, server `29.7.2`                                        |
-| `docker compose --file compose.test.yaml --project-name jabotios-m0-test config --quiet` | `PASS` (exit 0)                                                                 |
-| `pnpm db:reset:test` — cycle 1                                                           | `PASS`; isolated project rebuilt from a deleted volume                          |
-| `pnpm db:migrate:test` — cycle 1                                                         | `PASS`; `migrations=0`, `public_relations=0`                                    |
-| `pnpm db:check` — cycle 1                                                                | `PASS`; database/role `jabotios_test`, PostgreSQL `18.6`, zero public relations |
-| `pnpm test:db` — cycle 1                                                                 | `PASS`; 1 file, 2 tests                                                         |
-| `pnpm db:reset:test` — cycle 2                                                           | `PASS`; second rebuild from a deleted volume                                    |
-| `pnpm db:migrate:test` — cycle 2                                                         | `PASS`; `migrations=0`, `public_relations=0`                                    |
-| `pnpm db:check` — cycle 2                                                                | `PASS`; database/role/version/empty schema reproduced                           |
-| `M0_CONTROLLED_FAILURE=1` + `pnpm test:unit`                                             | expected `FAIL`; 1 controlled failure, exit 1                                   |
-| `pnpm test:unit` with the control disabled                                               | `PASS`; 2 files, 5 tests                                                        |
-| `pnpm test:rls`                                                                          | `NOT_APPLICABLE`; M0 creates no domain RLS policies                             |
-| `pnpm test:concurrency`                                                                  | `NOT_APPLICABLE`; M0 creates no concurrent domain command                       |
-| `pnpm test:golden`                                                                       | `NOT_APPLICABLE`; M0 implements no finance/analytics contract                   |
-| `npx --no-install playwright install chromium`                                           | `PASS`; Chromium/headless shell revision 1243 installed                         |
-| `pnpm test:e2e`                                                                          | `PASS`; 2 Chromium tests against a real Next.js dev server                      |
-| `pnpm install --frozen-lockfile --offline`                                               | `PASS`; lockfile complete from the local store                                  |
-| `pnpm peers check`                                                                       | `PASS`; no peer dependency issues                                               |
-| `pnpm format:check`                                                                      | `PASS`                                                                          |
-| `pnpm lint`                                                                              | `PASS`                                                                          |
-| `pnpm typecheck`                                                                         | `PASS`                                                                          |
-| `pnpm build`                                                                             | `PASS`; `/`, `/_not-found`, `/manifest.webmanifest` generated                   |
+| Command                                                                                  | Observed result                                                                              |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `docker version --format ...`                                                            | `PASS`; client `29.7.2`, server `29.7.2`                                                     |
+| `docker compose --file compose.test.yaml --project-name jabotios-m0-test config --quiet` | `PASS` (exit 0)                                                                              |
+| `pnpm db:reset:test` — cycle 1                                                           | `PASS`; isolated project rebuilt from a deleted volume                                       |
+| `pnpm db:migrate:test` — cycle 1                                                         | `PASS`; `migrations=0`, `public_relations=0`                                                 |
+| `pnpm db:check` — cycle 1                                                                | `PASS`; database/role `jabotios_test`, PostgreSQL `18.6`, zero public relations              |
+| `pnpm test:db` — cycle 1                                                                 | `PASS`; 1 file, 2 tests                                                                      |
+| `pnpm db:reset:test` — cycle 2                                                           | `PASS`; second rebuild from a deleted volume                                                 |
+| `pnpm db:migrate:test` — cycle 2                                                         | `PASS`; `migrations=0`, `public_relations=0`                                                 |
+| `pnpm db:check` — cycle 2                                                                | `PASS`; database/role/version/empty schema reproduced                                        |
+| `M0_CONTROLLED_FAILURE=1` + `pnpm test:unit`                                             | expected `FAIL`; 1 controlled failure, exit 1                                                |
+| `pnpm test:unit` with the control disabled                                               | `PASS`; 2 files, 5 tests                                                                     |
+| `pnpm test:rls`                                                                          | `NOT_APPLICABLE`; M0 creates no domain RLS policies                                          |
+| `pnpm test:concurrency`                                                                  | `NOT_APPLICABLE`; M0 creates no concurrent domain command                                    |
+| `pnpm test:golden`                                                                       | `NOT_APPLICABLE`; M0 implements no finance/analytics contract                                |
+| `npx --no-install playwright install chromium`                                           | `PASS`; Chromium/headless shell revision 1243 installed                                      |
+| `pnpm test:e2e`                                                                          | `PASS`; 2 Chromium tests against a real Next.js dev server                                   |
+| `pnpm install --frozen-lockfile --offline`                                               | `PASS`; lockfile complete from the local store                                               |
+| `pnpm peers check`                                                                       | `PASS`; no peer dependency issues                                                            |
+| `pnpm format:check`                                                                      | `PASS`                                                                                       |
+| `pnpm lint`                                                                              | `PASS`                                                                                       |
+| `pnpm typecheck`                                                                         | `PASS`                                                                                       |
+| `pnpm build`                                                                             | `PASS`; `/`, `/_not-found`, `/manifest.webmanifest` generated                                |
+| `git diff --cached --check`                                                              | initial FAIL exposed four trailing-space lines in M0.1/M0.2 evidence; corrected rerun `PASS` |
 
 The workflow's `controlled_failure` input sets the same
 `M0_CONTROLLED_FAILURE` variable used in the observed negative command. The
@@ -110,3 +111,5 @@ These earlier results are retained rather than overwritten by the final PASS:
 - Controlled negative fails and the subsequent positive suite passes.
 - No domain SQL migration, business entity/table, product auth or M1 code exists.
 - No open `PLAN_BLOCKER` or `FREEZE_CONFLICT` remains.
+- Integrated implementation SHA:
+  `696242e618b0e5a50edb25e673d24f2d796f8705`.

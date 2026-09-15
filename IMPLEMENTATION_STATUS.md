@@ -43,16 +43,18 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M0`
-- Active step: `M0.3`
-- Milestone status: `IN_PROGRESS`
-- Current Git SHA: `a6b59a6621d2270390033b3229285b6162eb9484`
-- Final Git SHA: not yet established; no implementation commit created.
+- Active step: none; M0 execution closed.
+- Milestone status: `PASS`
+- Integrated implementation SHA: `696242e618b0e5a50edb25e673d24f2d796f8705`.
+- Final Git SHA: the evidence-closure commit containing this ledger; its exact
+  SHA is returned by `git rev-parse HEAD` and recorded in the execution handoff
+  because a commit cannot embed its own hash.
 
-| Step | Status        | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS`        | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `IN_PROGRESS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | M0.2 passed; implementation started               |
+| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
+| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
+| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
+| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
 
 ## Change and evidence ledger
 
@@ -74,7 +76,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Final checks: frozen offline install `PASS`; peers `PASS`; format `PASS`; lint `PASS`; typecheck `PASS`; build `PASS`; `git diff --check` `PASS`.
 - Evidence: `docs/implementation/evidence/M0.2/validation.md`.
 
-### M0.3 — validation complete; final ledger gate pending
+### M0.3 — PASS
 
 - Prerequisite: M0.2 `PASS`.
 - Target surface: pinned PostgreSQL test container, empty forward-only migration harness, isolated fixtures, Vitest/Playwright harnesses, all plan-defined wrappers, CI and opt-in local Supabase Auth/Storage path.
@@ -91,6 +93,9 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   controlled negative only through an explicit `workflow_dispatch` input.
 - Supabase: project-local CLI/config provides an opt-in Auth/Storage path; it is
   excluded from the default CI and implements no product auth.
+- Final repository gates: frozen offline install, peer check, format, lint,
+  typecheck, unit, DB, build, E2E and staged `git diff --check` all `PASS` on
+  the integrated M0 surface.
 - Evidence: `docs/implementation/evidence/M0.3/validation.md`.
 
 ## Decisions, deviations and findings
