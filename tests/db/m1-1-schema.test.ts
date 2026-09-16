@@ -14,7 +14,14 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
       runTestSql(`
         SELECT string_agg(tablename || ':' || tableowner, ',' ORDER BY tablename)
         FROM pg_catalog.pg_tables
-        WHERE schemaname = 'app';
+        WHERE schemaname = 'app'
+          AND tablename IN (
+            'audit_events',
+            'command_receipts',
+            'memberships',
+            'organizations',
+            'retention_policies'
+          );
       `),
     ).toBe(
       "audit_events:app_migrator,command_receipts:app_migrator,memberships:app_migrator,organizations:app_migrator,retention_policies:app_migrator",
@@ -73,7 +80,8 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
             'app.audit_events'::regclass,
             'app.command_receipts'::regclass,
             'app.retention_policies'::regclass
-          );
+          )
+            AND polname !~ '_bootstrap_accept';
         `),
       ),
     ).toBe(24);

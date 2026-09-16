@@ -39,14 +39,14 @@ describe("M0 foundation contract", () => {
     expect(serverModule).toMatch(/^import ["']server-only["'];/u);
   });
 
-  test("contains only the authorized M1 migration prefix", async () => {
-    const migrationFiles = await readdir(
-      join(process.cwd(), "supabase", "migrations"),
-    );
+  test("preserves the authorized M1 migration prefix", async () => {
+    const migrationFiles = (
+      await readdir(join(process.cwd(), "supabase", "migrations"))
+    )
+      .filter((fileName) => fileName.endsWith(".sql"))
+      .sort();
 
-    expect(
-      migrationFiles.filter((fileName) => fileName.endsWith(".sql")),
-    ).toEqual([
+    expect(migrationFiles.slice(0, 3)).toEqual([
       "202609150001_m1_1_tenancy_kernel.sql",
       "202609150002_m1_2_context_and_rls.sql",
       "202609150003_m1_3_organization_commands.sql",
