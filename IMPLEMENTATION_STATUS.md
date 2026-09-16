@@ -46,23 +46,24 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M1`
-- Active step: none; M1.2 closed and M1.3 is the next eligible step.
-- Milestone status: `IN_PROGRESS`
+- Active step: none; M1 is closed and M2 was not started.
+- Milestone status: `PASS`
 - M0 prerequisite: `PASS` at closure SHA
   `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
-- Integrated implementation SHA: `696242e618b0e5a50edb25e673d24f2d796f8705`.
+- Integrated implementation SHA: the M1.3 closure commit containing this
+  ledger; its exact SHA is returned in the execution handoff.
 - Final Git SHA: the evidence-closure commit containing this ledger; its exact
   SHA is returned by `git rev-parse HEAD` and recorded in the execution handoff
   because a commit cannot embed its own hash.
 
-| Step | Status        | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS`        | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `PASS`        | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
-| M1.1 | `PASS`        | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
-| M1.2 | `PASS`        | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
-| M1.3 | `NOT_STARTED` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | —                                                 |
+| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
+| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
+| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
+| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
+| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
+| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
+| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
 
 ## Change and evidence ledger
 
@@ -130,6 +131,26 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   `SET ROLE` covered; format/lint/typecheck/unit/build/whitespace `PASS`.
 - Evidence: `docs/implementation/evidence/M1.2/validation.md`.
 
+### M1.3 — PASS
+
+- Prerequisite: M1.2 `PASS` at SHA
+  `57ef6cc6f1e945b5d8d370dd17d13a9710f3b4c3`.
+- Migration: `202609150003_m1_3_organization_commands.sql`.
+- Application/database: named organization commands, all M1 query vocabulary,
+  canonical request hashing, narrow bootstrap/list helpers, internal audit and
+  receipt helpers, and eight DRAFT retention policies inserted before the
+  bootstrap audit.
+- Exit tests: two real concurrent runtime connections converge on exactly one
+  organization and one active OWNER; divergent request hash fails; SYSTEM is
+  restricted to `PLATFORM_ACCESS` / `SetAdministrativeAccess`; forced outer
+  rollback leaves zero organization, membership, policy, audit or receipt rows.
+- Integrated M1 gates: clean PostgreSQL reset and 3/3 migration chain `PASS`;
+  DB 8/8, RLS 8/8, concurrency 4/4, unit 7/7 and E2E 2/2 `PASS`;
+  frozen offline install, format, lint, typecheck, build and
+  `git diff --check` `PASS`; financial/analytics goldens remain explicitly
+  `NOT_APPLICABLE` to M1.
+- Evidence: `docs/implementation/evidence/M1.3/validation.md`.
+
 ## Decisions, deviations and findings
 
 - Implementation decisions:
@@ -151,6 +172,17 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
     the isolated test migration runner, never in production migrations.
   - `IMPLEMENTATION_DECISION-M1-006` uses a bounded Docker readiness retry for
     the observed Windows shutdown/start race.
+  - `IMPLEMENTATION_DECISION-M1-007` serializes bootstrap retries with a
+    transaction-scoped advisory lock keyed only by the verified user and client
+    operation ID, because no organization row exists to lock before bootstrap.
+    The command rechecks the receipt after acquiring the lock.
+  - `IMPLEMENTATION_DECISION-M1-008` keeps bootstrap administrative defaults
+    server-controlled (`MANUAL`, `ENABLED`, member limit 5 and 1 GiB object
+    quota); none is accepted from the client.
+  - `IMPLEMENTATION_DECISION-M1-009` writes the close audit and receipt before
+    the terminal status update inside the same transaction, so closing access
+    cannot suppress its own evidence and any later failure still rolls all rows
+    back atomically.
 - Plan deviations: none.
 - Deferred findings: none.
 - Plan blockers: none.

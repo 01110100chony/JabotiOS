@@ -49,6 +49,7 @@ describe("M0 foundation contract", () => {
     ).toEqual([
       "202609150001_m1_1_tenancy_kernel.sql",
       "202609150002_m1_2_context_and_rls.sql",
+      "202609150003_m1_3_organization_commands.sql",
     ]);
   });
 

@@ -76,7 +76,7 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
           );
         `),
       ),
-    ).toBe(16);
+    ).toBe(24);
   });
 
   test("denies all domain rows to runtime roles before M1.2 context exists", () => {
