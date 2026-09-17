@@ -38,12 +38,12 @@
   `app_user_runtime` transactions whose organization and user context is set
   locally and revalidated by RLS.
 - Database/runtime commands: `pnpm db:reset:test` `PASS`; `pnpm
-  db:migrate:test` `PASS` (4 migrations); `pnpm db:check` `PASS` (PostgreSQL
+db:migrate:test` `PASS` (4 migrations); `pnpm db:check` `PASS` (PostgreSQL
   18.6, `app_tables=6`, `public_relations=0`); `pnpm test:db` `PASS` (12/12);
   `pnpm test:rls` `PASS` (13/13); `pnpm test:concurrency` `PASS` (8/8).
 - Transport/product commands: `pnpm format:check` `PASS`; `pnpm lint`
   `PASS`; `pnpm typecheck` `PASS`; `pnpm test:unit` `PASS` (10/10); `pnpm
-  build` `PASS`; `pnpm test:e2e` `PASS` (9/9, real local Supabase Auth plus
+build` `PASS`; `pnpm test:e2e` `PASS` (9/9, real local Supabase Auth plus
   isolated real PostgreSQL runtime role).
 - Playwright coverage: public entry/manifest; zero, one and multiple active
   organizations; organization switching; owner settings and manager denial;

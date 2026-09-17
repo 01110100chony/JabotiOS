@@ -48,9 +48,8 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M2`
-- Active step: integrated M2 regression.
-- Milestone status: `IN_PROGRESS` (M2.1 and M2.2 are `PASS`; integrated
-  regression remains).
+- Active step: M2 closed.
+- Milestone status: `PASS` (M2.1, M2.2 and integrated regression `PASS`).
 - M0 prerequisite: `PASS` at closure SHA
   `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - Integrated implementation SHA: the M1.3 closure commit containing this
@@ -59,16 +58,16 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   SHA is returned by `git rev-parse HEAD` and recorded in the execution handoff
   because a commit cannot embed its own hash.
 
-| Step | Status        | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS`        | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `PASS`        | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
-| M1.1 | `PASS`        | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
-| M1.2 | `PASS`        | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
-| M1.3 | `PASS`        | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
-| M2.1 | `PASS`        | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
-| M2.2 | `PASS`        | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
+| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
+| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
+| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
+| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
+| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
+| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
+| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
+| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
+| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
 
 ## Change and evidence ledger
 
@@ -185,6 +184,14 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   RLS 13/13, concurrency 8/8, unit 10/10 and Playwright 9/9 `PASS`; format,
   lint, typecheck and production build `PASS`.
 - Evidence: `docs/implementation/evidence/M2.2/validation.md`.
+
+### M2 integrated regression — PASS
+
+- M2.1 and M2.2 are both `PASS`; no M3 surface was activated.
+- Clean migration chain: 4/4 `PASS`; DB 12/12, RLS 13/13, concurrency 8/8
+  repeated 8/8, unit 10/10 and authenticated Playwright 9/9 `PASS`.
+- Format, lint, typecheck, production build and whitespace check `PASS`.
+- Evidence: `docs/implementation/evidence/M2/integrated-validation.md`.
 
 ## Decisions, deviations and findings
 
