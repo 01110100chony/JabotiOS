@@ -1,0 +1,120 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+
+import { createClient } from "@supabase/supabase-js";
+
+import { runTestSql } from "../support/postgres";
+
+const supabaseCli = "node_modules/supabase/dist/supabase.js";
+const password = "JabotiOS-test-2026";
+const users = [
+  "zero@example.test",
+  "one@example.test",
+  "multi@example.test",
+  "suspended@example.test",
+  "suspended-owner@example.test",
+] as const;
+
+function runScript(script: string): void {
+  const result = spawnSync(process.execPath, [script], {
+    encoding: "utf8",
+    stdio: "inherit",
+  });
+  if (result.status !== 0) throw new Error(`${script} failed`);
+}
+
+export default async function globalSetup(): Promise<void> {
+  if (process.env.JABOTIOS_E2E_AUTH !== "1") return;
+  runScript("scripts/db/reset-test-db.mjs");
+  runScript("scripts/db/migrate-test-db.mjs");
+
+  const status = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [supabaseCli, "status", "--output", "json"],
+      { encoding: "utf8" },
+    ),
+  ) as { API_URL: string; SECRET_KEY: string };
+  const admin = createClient(status.API_URL, status.SECRET_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
+  const existing = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (existing.error) throw existing.error;
+  for (const user of existing.data.users) {
+    if (user.email && users.includes(user.email as (typeof users)[number])) {
+      const deleted = await admin.auth.admin.deleteUser(user.id);
+      if (deleted.error) throw deleted.error;
+    }
+  }
+
+  const ids = new Map<string, string>();
+  for (const email of users) {
+    const created = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (created.error) throw created.error;
+    ids.set(email, created.data.user.id);
+  }
+
+  const userId = (email: (typeof users)[number]): string => {
+    const id = ids.get(email);
+    if (!id) throw new Error(`missing fixture identity for ${email}`);
+    return id;
+  };
+  const organizations = {
+    one: randomUUID(),
+    multiAlpha: randomUUID(),
+    multiBeta: randomUUID(),
+    suspended: randomUUID(),
+  };
+  const membership = () => randomUUID();
+  const correlation = () => randomUUID();
+  const operation = () => randomUUID();
+
+  runTestSql(`
+    INSERT INTO auth.users(id, email) VALUES
+      ('${userId("zero@example.test")}', 'zero@example.test'),
+      ('${userId("one@example.test")}', 'one@example.test'),
+      ('${userId("multi@example.test")}', 'multi@example.test'),
+      ('${userId("suspended@example.test")}', 'suspended@example.test'),
+      ('${userId("suspended-owner@example.test")}', 'suspended-owner@example.test');
+
+    INSERT INTO app.organizations (
+      id, organization_id, provenance_source, correlation_id,
+      client_operation_id, name, slug, timezone, currency, status,
+      field_enabled, textile_enabled, plan_label, access_state, member_limit,
+      object_quota_bytes
+    ) VALUES
+      ('${organizations.one}', '${organizations.one}', 'SYSTEM', '${correlation()}', '${operation()}',
+       'Equipe Única', 'equipe-unica', 'America/Sao_Paulo', 'BRL', 'ACTIVE', true, false,
+       'MANUAL', 'ENABLED', 5, 1073741824),
+      ('${organizations.multiAlpha}', '${organizations.multiAlpha}', 'SYSTEM', '${correlation()}', '${operation()}',
+       'Equipe Alfa', 'equipe-alfa', 'America/Sao_Paulo', 'BRL', 'ACTIVE', true, false,
+       'MANUAL', 'ENABLED', 5, 1073741824),
+      ('${organizations.multiBeta}', '${organizations.multiBeta}', 'SYSTEM', '${correlation()}', '${operation()}',
+       'Equipe Beta', 'equipe-beta', 'America/Sao_Paulo', 'BRL', 'ACTIVE', false, true,
+       'MANUAL', 'ENABLED', 5, 1073741824),
+      ('${organizations.suspended}', '${organizations.suspended}', 'SYSTEM', '${correlation()}', '${operation()}',
+       'Equipe Suspensa', 'equipe-suspensa', 'America/Sao_Paulo', 'BRL', 'ACTIVE', true, false,
+       'MANUAL', 'ENABLED', 5, 1073741824);
+
+    INSERT INTO app.memberships (
+      id, organization_id, provenance_source, correlation_id,
+      client_operation_id, user_id, role, status, display_name, activated_at,
+      suspended_at
+    ) VALUES
+      ('${membership()}', '${organizations.one}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("one@example.test")}', 'OWNER', 'ACTIVE', 'One Owner', transaction_timestamp(), NULL),
+      ('${membership()}', '${organizations.multiAlpha}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("multi@example.test")}', 'OWNER', 'ACTIVE', 'Multi Owner', transaction_timestamp(), NULL),
+      ('${membership()}', '${organizations.multiBeta}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("multi@example.test")}', 'MANAGER', 'ACTIVE', 'Multi Manager', transaction_timestamp(), NULL),
+      ('${membership()}', '${organizations.suspended}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("suspended-owner@example.test")}', 'OWNER', 'ACTIVE', 'Suspended Org Owner', transaction_timestamp(), NULL),
+      ('${membership()}', '${organizations.suspended}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("suspended@example.test")}', 'WORKER', 'SUSPENDED', 'Suspended Worker', transaction_timestamp(), transaction_timestamp());
+  `);
+}

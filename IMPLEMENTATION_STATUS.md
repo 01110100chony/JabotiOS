@@ -2,12 +2,14 @@
 
 ## Execution authority
 
-- Authorized scope: milestones `M0` and `M1`; active authorization is limited
-  to `M1.1`, `M1.2`, and `M1.3` in that prerequisite order.
+- Authorized scope: milestones `M0`, `M1`, and `M2`; active authorization is
+  limited to `M2.1` followed by `M2.2` and the integrated M2 regression.
 - M1 authorization received: 2026-09-15 in the current Codex session.
+- M2 authorization received: 2026-09-16 in the current Codex session.
 - Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version `1.1-final`.
 - Approved plan SHA-256 (canonical LF bytes): `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
 - M1 starting Git SHA: `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
+- M2 starting Git SHA: `a321ed985144407eff01cfe607e6fe5052b53c9b`.
 - Branch at start: detached `HEAD`; the same commit is referenced by `codex/m0-1-execution-ledger` in a different worktree. No branch was created or switched.
 - Active worktree: `C:\Users\garot\.codex\worktrees\cbbe\JabotiOS`.
 - Authority mode / database role: local implementation session; M1 migrations
@@ -45,9 +47,9 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M1`
-- Active step: none; M1 is closed and M2 was not started.
-- Milestone status: `PASS`
+- Milestone: `M2`
+- Active step: M2 closed.
+- Milestone status: `PASS` (M2.1, M2.2 and integrated regression `PASS`).
 - M0 prerequisite: `PASS` at closure SHA
   `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - Integrated implementation SHA: the M1.3 closure commit containing this
@@ -64,6 +66,8 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 | M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
 | M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
 | M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
+| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
+| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
 
 ## Change and evidence ledger
 
@@ -151,6 +155,44 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   `NOT_APPLICABLE` to M1.
 - Evidence: `docs/implementation/evidence/M1.3/validation.md`.
 
+### M2.1 — PASS
+
+- Prerequisite: M1.3 `PASS` at SHA
+  `a321ed985144407eff01cfe607e6fe5052b53c9b`.
+- Migration: `202609160001_m2_1_invitations_and_team.sql`.
+- Application/database: T03 invitation persistence and INV RLS; named
+  invitation/team commands; team and pending-invitation queries; single-use
+  SHA-256 token verification; atomic membership, audit and receipt effects.
+- Exit tests: invitation recipient/email/expiry/revocation, forbidden OWNER
+  invitation/role mutation, concurrent double acceptance, last-owner races,
+  ownership transfer, command idempotency and plaintext-token absence `PASS`.
+- Integrated gates: clean PostgreSQL reset and 4/4 migration chain `PASS`;
+  DB 12/12, RLS 13/13, concurrency 8/8 (plus two repeated 8/8 runs), unit 7/7
+  and Playwright 2/2 `PASS`; format, lint, typecheck, build, DB check and
+  `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M2.1/validation.md`.
+
+### M2.2 — PASS
+
+- Prerequisite: M2.1 `PASS` at SHA
+  `a7d57a50e4801982042104d1e1e16dfa33fe8585`.
+- Application: server-only Supabase cookie-session adapter; verified session
+  and same-origin guards; explicit active-membership organization choice and
+  switch; minimal shell; owner-only settings; safe callback redirect; logout
+  and client-scope cleanup.
+- Tests: real PostgreSQL reset/migrate/check `PASS` (4 migrations); DB 12/12,
+  RLS 13/13, concurrency 8/8, unit 10/10 and Playwright 9/9 `PASS`; format,
+  lint, typecheck and production build `PASS`.
+- Evidence: `docs/implementation/evidence/M2.2/validation.md`.
+
+### M2 integrated regression — PASS
+
+- M2.1 and M2.2 are both `PASS`; no M3 surface was activated.
+- Clean migration chain: 4/4 `PASS`; DB 12/12, RLS 13/13, concurrency 8/8
+  repeated 8/8, unit 10/10 and authenticated Playwright 9/9 `PASS`.
+- Format, lint, typecheck, production build and whitespace check `PASS`.
+- Evidence: `docs/implementation/evidence/M2/integrated-validation.md`.
+
 ## Decisions, deviations and findings
 
 - Implementation decisions:
@@ -183,6 +225,25 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
     the terminal status update inside the same transaction, so closing access
     cannot suppress its own evidence and any later failure still rolls all rows
     back atomically.
+  - `IMPLEMENTATION_DECISION-M2-001` demotes the previous active owner to
+    `MANAGER` when `TransferOwnership` atomically promotes the target member,
+    preserving exactly one active owner without inventing a fourth role.
+  - `IMPLEMENTATION_DECISION-M2-002` keeps Supabase Auth session handling in
+    server-only `@supabase/ssr` adapters and exposes neither a browser
+    Supabase client nor a product database credential, preserving the BFF/RLS
+    boundary.
+  - `IMPLEMENTATION_DECISION-M2-003` uses the active-organization cookie only
+    as an HTTP-only remembered preference. Every request re-derives access from
+    the verified Auth identity and active membership; organization ID and slug
+    are never authority.
+  - `IMPLEMENTATION_DECISION-M2-004` bounds login attempts in-process to ten
+    per address/email over five minutes. This is the smallest V1 control that
+    respects the Freeze prohibition on Redis or a separate rate-limit service;
+    it does not claim distributed enforcement.
+  - `IMPLEMENTATION_DECISION-M2-005` disables only the local Supabase Auth
+    stack's automatic migration executor because its provisioning role cannot
+    reproduce the repository's separate migration-role DDL. The isolated real
+    PostgreSQL migration harness remains the migration source of truth.
 - Plan deviations: none.
 - Deferred findings: none.
 - Plan blockers: none.

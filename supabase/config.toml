@@ -19,7 +19,7 @@ major_version = 17
 enabled = false
 
 [db.migrations]
-enabled = true
+enabled = false
 schema_paths = []
 
 [db.seed]
