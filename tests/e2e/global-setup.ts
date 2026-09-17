@@ -103,6 +103,19 @@ export default async function globalSetup(): Promise<void> {
        'Equipe Suspensa', 'equipe-suspensa', 'America/Sao_Paulo', 'BRL', 'ACTIVE', true, false,
        'MANUAL', 'ENABLED', 5, 1073741824);
 
+    INSERT INTO app.retention_policies (
+      id, organization_id, provenance_source, correlation_id, client_operation_id,
+      data_class, policy_version, status
+    )
+    SELECT
+      gen_random_uuid(), org.id, 'SYSTEM', '${correlation()}', '${operation()}',
+      cls, 1, 'DRAFT'
+    FROM app.organizations org
+    CROSS JOIN unnest(ARRAY[
+      'FINANCIAL', 'AUDIT', 'OPERATIONAL_FILE', 'ISSUED_DOCUMENT',
+      'RAW_PROVIDER', 'TEMPORARY', 'EXPORT', 'BACKUP'
+    ]) AS cls;
+
     INSERT INTO app.memberships (
       id, organization_id, provenance_source, correlation_id,
       client_operation_id, user_id, role, status, display_name, activated_at,

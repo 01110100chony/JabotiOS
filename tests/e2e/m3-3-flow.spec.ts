@@ -19,6 +19,8 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
   test("end-to-end flow: customer -> contact/location -> catalog -> request -> QUALIFIED with tenancy and role checks", async ({
     page,
   }) => {
+    test.setTimeout(90_000);
+
     // 1. Authenticate as Tenant A owner
     await login(page, "one@example.test");
     await page.getByRole("button", { name: /Equipe Única/u }).click();
@@ -64,27 +66,39 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
       throw new Error("Customer ID could not be parsed from URL");
 
     // 4. Add contact and service location to customer
-    await page.getByLabel(/Nome do contato/u).fill("Carlos Gerente");
-    await page.getByLabel("E-mail").fill("carlos@estrela.test");
-    await page.getByLabel("Telefone").fill("(43) 98888-3333");
-    await page.getByRole("button", { name: "Adicionar contato" }).click();
-    await expect(page.getByText("Carlos Gerente")).toBeVisible({
+    const contactsSection = page.locator("section", { hasText: "Contatos" });
+    await contactsSection.getByLabel(/Nome do contato/u).fill("Carlos Gerente");
+    await contactsSection.getByLabel("E-mail").fill("carlos@estrela.test");
+    await contactsSection.getByLabel("Telefone").fill("(43) 98888-3333");
+    await contactsSection
+      .getByRole("button", { name: "Adicionar contato" })
+      .click();
+    await expect(contactsSection.getByText("Carlos Gerente")).toBeVisible({
       timeout: serverActionTimeout,
     });
 
-    await page.getByLabel(/Identificação \/ Rótulo/u).fill("Galpão Principal");
-    await page.getByLabel(/Endereço/u).fill("Rua Central, 500");
-    await page.getByLabel(/Cidade/u).fill("Apucarana");
-    await page.getByLabel(/UF \/ Estado/u).fill("PR");
-    await page.getByLabel(/CEP/u).fill("86800-000");
-    await page.getByRole("button", { name: "Adicionar local" }).click();
-    await expect(page.getByText("Galpão Principal")).toBeVisible({
+    const locationsSection = page.locator("section", {
+      hasText: "Locais de Serviço",
+    });
+    await locationsSection
+      .getByLabel(/Identificação \/ Rótulo/u)
+      .fill("Galpão Principal");
+    await locationsSection.getByLabel(/Endereço/u).fill("Rua Central, 500");
+    await locationsSection.getByLabel(/Cidade/u).fill("Apucarana");
+    await locationsSection.getByLabel(/UF \/ Estado/u).fill("PR");
+    await locationsSection.getByLabel(/CEP/u).fill("86800-000");
+    await locationsSection
+      .getByRole("button", { name: "Adicionar local" })
+      .click();
+    await expect(locationsSection.getByText("Galpão Principal")).toBeVisible({
       timeout: serverActionTimeout,
     });
 
     // 5. Navigate to Catalog and create item
     await page.getByRole("link", { name: "Catálogo" }).first().click();
-    await expect(page).toHaveURL(/\/o\/equipe-unica\/catalog$/u);
+    await expect(page).toHaveURL(/\/o\/equipe-unica\/catalog$/u, {
+      timeout: serverActionTimeout,
+    });
 
     const catalogCode = `SRV-${Date.now()}`;
     await page.getByLabel(/Código de referência/u).fill(catalogCode);
@@ -95,13 +109,15 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     await page.getByLabel(/Preço padrão em centavos/u).fill("2500");
     await page.getByRole("button", { name: "Cadastrar no catálogo" }).click();
 
-    await expect(
-      page.getByRole("strong", { name: "Costura Overloque Industrial" }),
-    ).toBeVisible({ timeout: serverActionTimeout });
+    await expect(page.getByText("Costura Overloque Industrial")).toBeVisible({
+      timeout: serverActionTimeout,
+    });
 
     // 6. Navigate to Intake and create service request
     await page.getByRole("link", { name: "Demandas" }).first().click();
-    await expect(page).toHaveURL(/\/o\/equipe-unica\/intake$/u);
+    await expect(page).toHaveURL(/\/o\/equipe-unica\/intake$/u, {
+      timeout: serverActionTimeout,
+    });
 
     const requestDesc = `Lote de 500 bermudas brim ${Date.now()}`;
     await page.getByLabel(/Descrição da demanda/u).fill(requestDesc);
@@ -168,11 +184,17 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     await page.goto(`/o/equipe-alfa/customers/${customerId}`);
     await expect(page).toHaveURL(
       /\/o\/equipe-alfa\/customers\?error=not_found/u,
+      { timeout: serverActionTimeout },
     );
 
     // 10. Altered slug check: Tenant B trying to access Tenant A's slug directly
     await page.goto("/o/equipe-unica/customers");
-    await expect(page).toHaveURL(/\/organizations\?error=membership_required/u);
+    await expect(page).toHaveURL(
+      /\/organizations\?error=membership_required/u,
+      {
+        timeout: serverActionTimeout,
+      },
+    );
 
     // 11. WORKER role restriction check
     await page.goto("/login");

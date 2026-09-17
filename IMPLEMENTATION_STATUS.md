@@ -57,19 +57,20 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
 - Integrated implementation SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
 
-| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
-| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
-| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
-| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
-| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
-| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
-| M3.1 | `PASS` | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                               | `docs/implementation/evidence/M3.1/validation.md` |
-| M3.2 | `PASS` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                | `docs/implementation/evidence/M3.2/validation.md` |
-| M3.3 | `PASS` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                 | `docs/implementation/evidence/M3.3/validation.md` |
+| Step | Status | Objective / contracts                                                                                         | Evidence                                                   |
+| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`           |
+| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md`          |
+| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md`          |
+| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md`          |
+| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md`          |
+| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md`          |
+| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md`          |
+| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md`          |
+| M3.1 | `PASS` | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                               | `docs/implementation/evidence/M3.1/validation.md`          |
+| M3.2 | `PASS` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                | `docs/implementation/evidence/M3.2/validation.md`          |
+| M3.3 | `PASS` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                 | `docs/implementation/evidence/M3.3/validation.md`          |
+| M3   | `PASS` | Integrated M3 regression: clean DB, forward-only migrations, full test matrix, production build               | `docs/implementation/evidence/M3/integrated-validation.md` |
 
 ## Change and evidence ledger
 
@@ -236,6 +237,27 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Application/BFF: Server actions for CRM (`createCustomerAction`, `updateCustomerAction`, `archiveCustomerAction`, `addContactAction`, `archiveContactAction`, `addServiceLocationAction`, `archiveServiceLocationAction`), Intake (`createServiceRequestAction`, `qualifyRequestAction`, `closeRequestAction`), and Catalog (`createCatalogItemAction`, `updateCatalogItemAction`, `archiveCatalogItemAction`); pages for `/o/[slug]/customers`, `/o/[slug]/customers/[customerId]`, `/o/[slug]/intake`, and `/o/[slug]/catalog`; strict tenant context and OWNER/MANAGER authorization on every action and page; WORKER broad CRM/intake access denied; responsive mobile-first UI with no future milestone features.
 - Tests: unit 26/26, DB 23/23, RLS 32/32, concurrency 16/16, Playwright E2E 10/10 `PASS` (including `m3-3-flow.spec.ts` proving full customer -> contact/location -> catalog -> request -> qualified lifecycle, direct database state assertion, tenant B isolation, altered slug rejection, and WORKER access denial); format, lint, typecheck, production build, and `git diff --check` `PASS`.
 - Evidence: `docs/implementation/evidence/M3.3/validation.md`.
+
+### M3 Integrated Regression — PASS
+
+- Prerequisite: M3.1, M3.2, and M3.3 `PASS`.
+- Starting SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442` (Merge M2).
+- M3 Commits: `48e10bb` (M3.1), `495ef30` (M3.2), `fff35eb` (M3.3).
+- Clean database reset and 7 forward-only migrations applied without warning; schema verification passed with 11 app tables, 0 public relations.
+- Suites executed:
+  - `pnpm format:check` (Prettier): `PASS`
+  - `pnpm lint` (ESLint): `PASS` (0 warnings, 0 errors)
+  - `pnpm typecheck` (TypeScript strict): `PASS`
+  - `pnpm test:unit`: 5 files, 26 tests `PASS`
+  - `pnpm test:db`: 5 files, 23 tests `PASS`
+  - `pnpm test:rls`: 4 files, 32 tests `PASS`
+  - `pnpm test:concurrency`: 4 files, 16 tests `PASS`
+  - `pnpm test:e2e`: 3 files, 10 tests `PASS` (Playwright chromium)
+  - `pnpm build`: Next.js 16 production build `PASS`
+  - `git diff --check`: `PASS`
+- Main gate proven: `customer -> service request -> qualified request` verified end-to-end in database, RLS, and UI.
+- Strict scope boundary verified: no quotes, quote revisions, convert request, jobs, visits, orders, payments, anonymization, or automated dedupe.
+- Evidence: `docs/implementation/evidence/M3/integrated-validation.md`.
 
 ## Decisions, deviations and findings
 
