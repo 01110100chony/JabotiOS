@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the M0 application shell", async ({ page }) => {
+test("renders the public application entry", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "jabotiOS" })).toBeVisible();
-  await expect(page.getByText("Milestone M0")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar" })).toBeVisible();
 });
 
 test("serves the minimal PWA manifest", async ({ request }) => {

@@ -21,7 +21,7 @@
     "test:rls": "vitest run --config vitest.rls.config.ts",
     "test:concurrency": "vitest run --config vitest.concurrency.config.ts",
     "test:golden": "node scripts/test/not-applicable.mjs GOLDEN \"M0 creates no financial or analytics contract implementation\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/test/run-e2e.mjs",
     "db:reset:test": "node scripts/db/reset-test-db.mjs",
     "db:migrate:test": "node scripts/db/migrate-test-db.mjs",
     "db:check": "node scripts/db/check-test-db.mjs",
@@ -29,6 +29,8 @@
     "supabase:test:stop": "npx --no-install supabase stop --no-backup"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.116.0",
     "next": "16.3.5",
     "pg": "8.23.0",
     "react": "19.3.0",

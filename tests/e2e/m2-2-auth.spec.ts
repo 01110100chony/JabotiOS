@@ -1,0 +1,109 @@
+import { expect, test } from "@playwright/test";
+
+const password = "JabotiOS-test-2026";
+const serverActionTimeout = 15_000;
+
+async function login(page: import("@playwright/test").Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Senha").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/organizations/u, {
+    timeout: serverActionTimeout,
+  });
+}
+
+test("shows the zero-organization state", async ({ page }) => {
+  await login(page, "zero@example.test");
+  await expect(
+    page.getByRole("heading", { name: "Nenhuma organization disponível" }),
+  ).toBeVisible();
+});
+
+test("selects one organization and exposes owner settings", async ({
+  page,
+}) => {
+  await login(page, "one@example.test");
+  await page.getByRole("button", { name: /Equipe Única/u }).click();
+  await expect(page).toHaveURL(/\/o\/equipe-unica$/u, {
+    timeout: serverActionTimeout,
+  });
+  await expect(
+    page.getByRole("heading", { name: "Equipe Única", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Configurações" }).click();
+  await expect(page.getByText("America/Sao_Paulo")).toBeVisible();
+});
+
+test("lists and switches between multiple organizations", async ({ page }) => {
+  await login(page, "multi@example.test");
+  await expect(
+    page.getByRole("button", { name: /Equipe Alfa/u }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Equipe Beta/u }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Equipe Alfa/u }).click();
+  await page
+    .getByLabel("Organization", { exact: true })
+    .selectOption({ label: "Equipe Beta" });
+  await page.getByRole("button", { name: "Trocar" }).click();
+  await expect(page).toHaveURL(/\/o\/equipe-beta$/u, {
+    timeout: serverActionTimeout,
+  });
+  await page.goto("/o/equipe-beta/settings");
+  await expect(page).toHaveURL(/\/o\/equipe-beta\?error=owner_required/u);
+});
+
+test("fails closed for a suspended membership", async ({ page }) => {
+  await login(page, "suspended@example.test");
+  await expect(
+    page.getByRole("heading", { name: "Nenhuma organization disponível" }),
+  ).toBeVisible();
+  await page.goto("/o/equipe-suspensa");
+  await expect(page).toHaveURL(/\/organizations\?error=membership_required/u);
+});
+
+test("rejects a slug belonging to another tenant", async ({ page }) => {
+  await login(page, "one@example.test");
+  await page.getByRole("button", { name: /Equipe Única/u }).click();
+  await page.goto("/o/equipe-alfa");
+  await expect(page).toHaveURL(/\/organizations\?error=membership_required/u);
+  await expect(page.getByText("Equipe Alfa")).toHaveCount(0);
+});
+
+test("cleans namespaced browser data on logout", async ({ page }) => {
+  await login(page, "one@example.test");
+  await page.getByRole("button", { name: /Equipe Única/u }).click();
+  await page.evaluate(() => {
+    localStorage.setItem("jabotios:data:draft", "secret");
+    sessionStorage.setItem("jabotios:data:queue", "secret");
+  });
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/\/login\?logged_out=1/u);
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        local: localStorage.getItem("jabotios:data:draft"),
+        session: sessionStorage.getItem("jabotios:data:queue"),
+      })),
+    )
+    .toEqual({ local: null, session: null });
+});
+
+test("never redirects an auth callback to an external origin", async ({
+  request,
+}) => {
+  const response = await request.get(
+    "/auth/callback?code=invalid&next=https://evil.example/steal",
+    { maxRedirects: 0 },
+  );
+  expect(response.status()).toBeGreaterThanOrEqual(300);
+  expect(response.status()).toBeLessThan(400);
+  const location = response.headers().location;
+  expect(location).toBeTruthy();
+  const destination = new URL(location ?? "http://invalid");
+  expect(destination.port).toBe("3100");
+  expect(["localhost", "127.0.0.1"]).toContain(destination.hostname);
+  expect(destination.hostname).not.toBe("evil.example");
+});

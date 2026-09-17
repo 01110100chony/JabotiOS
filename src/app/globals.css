@@ -20,6 +20,10 @@ body {
   margin: 0;
 }
 
+a {
+  color: inherit;
+}
+
 main {
   display: grid;
   min-height: 100svh;
@@ -29,6 +33,16 @@ main {
 
 .foundation-card {
   width: min(100%, 36rem);
+  padding: clamp(1.5rem, 6vw, 3rem);
+  border: 1px solid #c8d8cc;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow: 0 1rem 2.5rem rgb(23 50 36 / 8%);
+}
+
+.auth-card,
+.selection-card {
+  width: min(100%, 38rem);
   padding: clamp(1.5rem, 6vw, 3rem);
   border: 1px solid #c8d8cc;
   border-radius: 1.5rem;
@@ -54,4 +68,181 @@ h1 {
 p:last-child {
   margin-bottom: 0;
   line-height: 1.6;
+}
+
+.supporting-copy {
+  color: #4e6255;
+  line-height: 1.6;
+}
+
+.stack-form,
+.inline-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+input,
+select,
+button {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid #aabdaf;
+  padding: 0.65rem 0.8rem;
+  background: #ffffff;
+  color: #173224;
+}
+
+button,
+.primary-link {
+  border: 1px solid #173224;
+  padding: 0.7rem 1rem;
+  background: #173224;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-link {
+  display: inline-block;
+  margin-top: 1rem;
+  border-radius: 0.75rem;
+  text-decoration: none;
+}
+
+.secondary-button {
+  background: #ffffff;
+  color: #173224;
+}
+
+.form-message,
+.success-message {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.form-message {
+  background: #fff0ed;
+  color: #8b2515;
+}
+
+.success-message {
+  background: #e8f5ea;
+  color: #245d32;
+}
+
+.organization-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.organization-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-color: #c8d8cc;
+  background: #f7faf7;
+  color: #173224;
+  text-align: left;
+}
+
+.organization-option span:first-child {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.organization-option small {
+  color: #597062;
+}
+
+.empty-state,
+.workspace-card {
+  margin-top: 1.5rem;
+  border: 1px solid #d8e3da;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: #ffffff;
+}
+
+.app-shell {
+  display: block;
+  width: min(100%, 68rem);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.shell-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.shell-nav {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid #c8d8cc;
+  padding-bottom: 0.75rem;
+}
+
+.shell-nav a,
+.text-link {
+  color: #275e39;
+  font-weight: 700;
+}
+
+.inline-form {
+  grid-template-columns: minmax(10rem, 1fr) auto;
+  align-items: end;
+}
+
+.inline-form label {
+  grid-column: 1 / -1;
+}
+
+.settings-grid dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+}
+
+.settings-grid dl div {
+  border-bottom: 1px solid #e0e8e2;
+  padding-bottom: 0.75rem;
+}
+
+.settings-grid dt {
+  color: #597062;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.settings-grid dd {
+  margin: 0.35rem 0 0;
+  font-weight: 700;
+}
+
+@media (max-width: 36rem) {
+  .shell-header {
+    display: grid;
+  }
+
+  .inline-form {
+    grid-template-columns: 1fr;
+  }
 }

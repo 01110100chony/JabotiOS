@@ -1,16 +1,18 @@
-import { applicationRuntime } from "@/server/application-runtime";
+import Link from "next/link";
 
 export default function HomePage() {
   return (
     <main>
       <section className="foundation-card">
-        <p className="eyebrow">Milestone M0</p>
+        <p className="eyebrow">Operação simples, contexto explícito</p>
         <h1>jabotiOS</h1>
         <p>
-          Base executável pronta para receber os próximos milestones somente
-          após autorização explícita.
+          Acesse sua equipe com uma sessão verificada e escolha a organization
+          antes de trabalhar.
         </p>
-        <span hidden>{applicationRuntime}</span>
+        <Link className="primary-link" href="/login">
+          Entrar
+        </Link>
       </section>
     </main>
   );

@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "jabotiOS",
-  description: "Base executável do jabotiOS.",
+  description: "Operação simples para equipes de serviço.",
   manifest: "/manifest.webmanifest",
 };
 

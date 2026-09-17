@@ -48,8 +48,9 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M2`
-- Active step: none; M2.1 is closed and M2.2 has not started.
-- Milestone status: `IN_PROGRESS`
+- Active step: integrated M2 regression.
+- Milestone status: `IN_PROGRESS` (M2.1 and M2.2 are `PASS`; integrated
+  regression remains).
 - M0 prerequisite: `PASS` at closure SHA
   `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - Integrated implementation SHA: the M1.3 closure commit containing this
@@ -67,7 +68,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 | M1.2 | `PASS`        | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
 | M1.3 | `PASS`        | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
 | M2.1 | `PASS`        | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
-| M2.2 | `NOT_STARTED` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | pending prerequisite M2.1 PASS                    |
+| M2.2 | `PASS`        | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
 
 ## Change and evidence ledger
 
@@ -172,6 +173,19 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   `git diff --check` `PASS`.
 - Evidence: `docs/implementation/evidence/M2.1/validation.md`.
 
+### M2.2 — PASS
+
+- Prerequisite: M2.1 `PASS` at SHA
+  `a7d57a50e4801982042104d1e1e16dfa33fe8585`.
+- Application: server-only Supabase cookie-session adapter; verified session
+  and same-origin guards; explicit active-membership organization choice and
+  switch; minimal shell; owner-only settings; safe callback redirect; logout
+  and client-scope cleanup.
+- Tests: real PostgreSQL reset/migrate/check `PASS` (4 migrations); DB 12/12,
+  RLS 13/13, concurrency 8/8, unit 10/10 and Playwright 9/9 `PASS`; format,
+  lint, typecheck and production build `PASS`.
+- Evidence: `docs/implementation/evidence/M2.2/validation.md`.
+
 ## Decisions, deviations and findings
 
 - Implementation decisions:
@@ -207,6 +221,22 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   - `IMPLEMENTATION_DECISION-M2-001` demotes the previous active owner to
     `MANAGER` when `TransferOwnership` atomically promotes the target member,
     preserving exactly one active owner without inventing a fourth role.
+  - `IMPLEMENTATION_DECISION-M2-002` keeps Supabase Auth session handling in
+    server-only `@supabase/ssr` adapters and exposes neither a browser
+    Supabase client nor a product database credential, preserving the BFF/RLS
+    boundary.
+  - `IMPLEMENTATION_DECISION-M2-003` uses the active-organization cookie only
+    as an HTTP-only remembered preference. Every request re-derives access from
+    the verified Auth identity and active membership; organization ID and slug
+    are never authority.
+  - `IMPLEMENTATION_DECISION-M2-004` bounds login attempts in-process to ten
+    per address/email over five minutes. This is the smallest V1 control that
+    respects the Freeze prohibition on Redis or a separate rate-limit service;
+    it does not claim distributed enforcement.
+  - `IMPLEMENTATION_DECISION-M2-005` disables only the local Supabase Auth
+    stack's automatic migration executor because its provisioning role cannot
+    reproduce the repository's separate migration-role DDL. The isolated real
+    PostgreSQL migration harness remains the migration source of truth.
 - Plan deviations: none.
 - Deferred findings: none.
 - Plan blockers: none.
