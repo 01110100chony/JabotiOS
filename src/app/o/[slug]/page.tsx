@@ -53,6 +53,13 @@ export default async function OrganizationPage({
 
       <nav className="shell-nav" aria-label="Navegação principal">
         <Link href={`/o/${organization.slug}`}>Visão geral</Link>
+        {organization.role === "OWNER" || organization.role === "MANAGER" ? (
+          <>
+            <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
+            <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
+            <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
+          </>
+        ) : null}
         {organization.role === "OWNER" ? (
           <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
         ) : null}

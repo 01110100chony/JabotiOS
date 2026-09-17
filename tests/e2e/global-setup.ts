@@ -13,6 +13,7 @@ const users = [
   "multi@example.test",
   "suspended@example.test",
   "suspended-owner@example.test",
+  "worker@example.test",
 ] as const;
 
 function runScript(script: string): void {
@@ -80,7 +81,8 @@ export default async function globalSetup(): Promise<void> {
       ('${userId("one@example.test")}', 'one@example.test'),
       ('${userId("multi@example.test")}', 'multi@example.test'),
       ('${userId("suspended@example.test")}', 'suspended@example.test'),
-      ('${userId("suspended-owner@example.test")}', 'suspended-owner@example.test');
+      ('${userId("suspended-owner@example.test")}', 'suspended-owner@example.test'),
+      ('${userId("worker@example.test")}', 'worker@example.test');
 
     INSERT INTO app.organizations (
       id, organization_id, provenance_source, correlation_id,
@@ -108,6 +110,8 @@ export default async function globalSetup(): Promise<void> {
     ) VALUES
       ('${membership()}', '${organizations.one}', 'SYSTEM', '${correlation()}', '${operation()}',
        '${userId("one@example.test")}', 'OWNER', 'ACTIVE', 'One Owner', transaction_timestamp(), NULL),
+      ('${membership()}', '${organizations.one}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("worker@example.test")}', 'WORKER', 'ACTIVE', 'One Worker', transaction_timestamp(), NULL),
       ('${membership()}', '${organizations.multiAlpha}', 'SYSTEM', '${correlation()}', '${operation()}',
        '${userId("multi@example.test")}', 'OWNER', 'ACTIVE', 'Multi Owner', transaction_timestamp(), NULL),
       ('${membership()}', '${organizations.multiBeta}', 'SYSTEM', '${correlation()}', '${operation()}',
