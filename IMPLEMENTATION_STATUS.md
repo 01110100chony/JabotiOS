@@ -2,16 +2,18 @@
 
 ## Execution authority
 
-- Authorized scope: milestones `M0`, `M1`, and `M2`; active authorization is
-  limited to `M2.1` followed by `M2.2` and the integrated M2 regression.
+- Authorized scope: milestones `M0`, `M1`, `M2`, and `M3`; active authorization is
+  limited to `M3.1` followed by `M3.2`, `M3.3` and the integrated M3 regression.
 - M1 authorization received: 2026-09-15 in the current Codex session.
 - M2 authorization received: 2026-09-16 in the current Codex session.
+- M3 authorization received: 2026-09-17 in the current Antigravity session (AGYTASK.txt).
 - Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version `1.1-final`.
 - Approved plan SHA-256 (canonical LF bytes): `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
 - M1 starting Git SHA: `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M2 starting Git SHA: `a321ed985144407eff01cfe607e6fe5052b53c9b`.
-- Branch at start: detached `HEAD`; the same commit is referenced by `codex/m0-1-execution-ledger` in a different worktree. No branch was created or switched.
-- Active worktree: `C:\Users\garot\.codex\worktrees\cbbe\JabotiOS`.
+- M3 starting Git SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
+- Branch at start: `01110100chony/m3-agy-orch`.
+- Active worktree: `C:\Users\garot\orca\workspaces\JabotiOS\m3-agy-orch`.
 - Authority mode / database role: local implementation session; M1 migrations
   use the isolated test administrator only to create the contract roles, then
   execute owned DDL as `app_migrator`. Runtime gates connect as the actual
@@ -47,27 +49,27 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M2`
-- Active step: M2 closed.
-- Milestone status: `PASS` (M2.1, M2.2 and integrated regression `PASS`).
-- M0 prerequisite: `PASS` at closure SHA
-  `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
-- Integrated implementation SHA: the M1.3 closure commit containing this
-  ledger; its exact SHA is returned in the execution handoff.
-- Final Git SHA: the evidence-closure commit containing this ledger; its exact
-  SHA is returned by `git rev-parse HEAD` and recorded in the execution handoff
-  because a commit cannot embed its own hash.
+- Milestone: `M3`
+- Active step: `M3.1` (CRM Foundation)
+- Milestone status: `IN_PROGRESS`
+- M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
+- M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
+- M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
+- Integrated implementation SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
 
-| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
-| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
-| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
-| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
-| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
-| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
+| Step | Status        | Objective / contracts                                                                                         | Evidence                                          |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| M0.1 | `PASS`        | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
+| M0.2 | `PASS`        | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
+| M0.3 | `PASS`        | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
+| M1.1 | `PASS`        | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
+| M1.2 | `PASS`        | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
+| M1.3 | `PASS`        | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
+| M2.1 | `PASS`        | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
+| M2.2 | `PASS`        | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
+| M3.1 | `PASS`        | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                               | `docs/implementation/evidence/M3.1/validation.md` |
+| M3.2 | `NOT_STARTED` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                | `docs/implementation/evidence/M3.2/validation.md` |
+| M3.3 | `NOT_STARTED` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                 | `docs/implementation/evidence/M3.3/validation.md` |
 
 ## Change and evidence ledger
 
@@ -192,6 +194,23 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   repeated 8/8, unit 10/10 and authenticated Playwright 9/9 `PASS`.
 - Format, lint, typecheck, production build and whitespace check `PASS`.
 - Evidence: `docs/implementation/evidence/M2/integrated-validation.md`.
+
+### M3.1 — PASS
+
+- Prerequisite: M2 integrated regression `PASS` at SHA
+  `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
+- Migration: `202609170001_m3_1_crm_foundation.sql`.
+- Application/database: T04 (`customers`), T05 (`contacts`), T06 (`service_locations`);
+  named commands (`CreateCustomer`, `UpdateCustomer`, `ArchiveCustomer`, `AddContact`,
+  `UpdateContact`, `ArchiveContact`, `AddServiceLocation`, `UpdateServiceLocation`,
+  `ArchiveServiceLocation`); queries (`CustomerSearch`, `CustomerHistory`,
+  `CustomerContacts`, `CustomerLocations`, `AssignedCustomerContext`,
+  `AssignedOperationalContacts`, `AssignedLocation`); tenant-safe composite FKs;
+  RLS CRM; optimistic concurrency; immutability triggers; atomic audit/receipts.
+- Tests: clean PostgreSQL reset and 5/5 migration chain `PASS`; DB check (9 app tables)
+  `PASS`; DB 17/17, RLS 19/19, concurrency 12/12, unit 10/10 `PASS`; format, lint,
+  typecheck and `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M3.1/validation.md`.
 
 ## Decisions, deviations and findings
 

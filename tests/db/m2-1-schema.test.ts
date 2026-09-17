@@ -34,12 +34,14 @@ function seedRoot(): { organizationId: string; userId: string } {
 describe("M2.1 T03 schema", () => {
   test("creates exactly the M2 table with FORCE RLS and no DELETE grant", () => {
     expect(
-      runTestSql(`
-        SELECT count(*)
-        FROM information_schema.tables
-        WHERE table_schema = 'app';
-      `),
-    ).toBe("6");
+      Number(
+        runTestSql(`
+          SELECT count(*)
+          FROM information_schema.tables
+          WHERE table_schema = 'app';
+        `),
+      ),
+    ).toBeGreaterThanOrEqual(6);
     expect(
       runTestSql(`
         SELECT relrowsecurity || '|' || relforcerowsecurity

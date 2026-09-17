@@ -31,6 +31,7 @@ const managerA = randomUUID();
 const workerA = randomUUID();
 const suspendedOwnerA = randomUUID();
 const recipient = randomUUID();
+const recipientEmail = `rls-recipient-${recipient}@example.test`;
 const recipientToken = randomBytes(32).toString("base64url");
 const recipientHash = createHash("sha256")
   .update(recipientToken, "utf8")
@@ -43,12 +44,12 @@ beforeAll(() => {
   const operationId = randomUUID();
   runTestSql(`
     INSERT INTO auth.users(id, email) VALUES
-      ('${ownerA}', 'rls-owner-a@example.test'),
-      ('${ownerB}', 'rls-owner-b@example.test'),
-      ('${managerA}', 'rls-manager-a@example.test'),
-      ('${workerA}', 'rls-worker-a@example.test'),
-      ('${suspendedOwnerA}', 'rls-suspended@example.test'),
-      ('${recipient}', 'rls-recipient@example.test');
+      ('${ownerA}', '${ownerA}@example.test'),
+      ('${ownerB}', '${ownerB}@example.test'),
+      ('${managerA}', '${managerA}@example.test'),
+      ('${workerA}', '${workerA}@example.test'),
+      ('${suspendedOwnerA}', '${suspendedOwnerA}@example.test'),
+      ('${recipient}', '${recipientEmail}');
     INSERT INTO app.organizations (
       id, organization_id, provenance_source, correlation_id, client_operation_id,
       name, slug, timezone, currency, status, field_enabled, textile_enabled,
@@ -79,10 +80,10 @@ beforeAll(() => {
       recipient_email, recipient_user_id, role, token_hash, expires_at, status
     ) VALUES
       ('${invitationA}', '${organizationA}', 'SYSTEM', '${correlationId}', '${operationId}',
-       'rls-recipient@example.test', '${recipient}', 'WORKER', decode('${recipientHash}', 'hex'),
+       '${recipientEmail}', '${recipient}', 'WORKER', decode('${recipientHash}', 'hex'),
        now() + interval '1 day', 'PENDING'),
       ('${invitationB}', '${organizationB}', 'SYSTEM', '${correlationId}', '${operationId}',
-       'other@example.test', NULL, 'MANAGER', decode('${randomBytes(32).toString("hex")}', 'hex'),
+       'other-${randomUUID()}@example.test', NULL, 'MANAGER', decode('${randomBytes(32).toString("hex")}', 'hex'),
        now() + interval '1 day', 'PENDING');
   `);
 });
@@ -201,12 +202,12 @@ describe("M2.1 INV RLS", () => {
     const inspected = await inspectInvitationAfterTokenVerification(userPool, {
       token: recipientToken,
       verifiedUserId: recipient,
-      verifiedEmail: "RLS-RECIPIENT@example.test",
+      verifiedEmail: recipientEmail.toUpperCase(),
     });
     expect(inspected).toMatchObject({
       invitation_id: invitationA,
       organization_id: organizationA,
-      recipient_email: "rls-recipient@example.test",
+      recipient_email: recipientEmail,
       invited_role: "WORKER",
       invitation_status: "PENDING",
     });
