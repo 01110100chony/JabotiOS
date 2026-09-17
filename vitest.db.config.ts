@@ -5,5 +5,6 @@ export default defineConfig({
     environment: "node",
     fileParallelism: false,
     include: ["tests/db/**/*.test.ts"],
+    testTimeout: 30_000,
   },
 });

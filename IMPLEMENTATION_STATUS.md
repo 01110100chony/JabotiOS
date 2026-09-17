@@ -50,7 +50,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M3`
-- Active step: `M3.1` (CRM Foundation)
+- Active step: `M3.3` (BFF/UI and E2E)
 - Milestone status: `IN_PROGRESS`
 - M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
@@ -68,7 +68,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 | M2.1 | `PASS`        | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
 | M2.2 | `PASS`        | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
 | M3.1 | `PASS`        | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                               | `docs/implementation/evidence/M3.1/validation.md` |
-| M3.2 | `NOT_STARTED` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                | `docs/implementation/evidence/M3.2/validation.md` |
+| M3.2 | `PASS`        | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                | `docs/implementation/evidence/M3.2/validation.md` |
 | M3.3 | `NOT_STARTED` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                 | `docs/implementation/evidence/M3.3/validation.md` |
 
 ## Change and evidence ledger
@@ -211,6 +211,23 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   `PASS`; DB 17/17, RLS 19/19, concurrency 12/12, unit 10/10 `PASS`; format, lint,
   typecheck and `git diff --check` `PASS`.
 - Evidence: `docs/implementation/evidence/M3.1/validation.md`.
+
+### M3.2 — PASS
+
+- Prerequisite: M3.1 `PASS` at commit `48e10bb526a635848bb4ee6db0ef6ea2f861ba4f`.
+- Migration: `202609170002_m3_2_intake_and_catalog.sql`.
+- Application/database: T07 (`service_requests`) permitted prefix and T08 (`catalog_items`);
+  named commands (`CreateServiceRequest`, `QualifyRequest`, `CloseRequest`, `CreateCatalogItem`,
+  `UpdateCatalogItem`, `ArchiveCatalogItem`); queries (`OpenIntake`, `ServiceRequestById`,
+  `ActiveCatalog`, `CatalogItemById`, `CatalogTemplate`); library `MONEY-001` with BRL currency
+  invariant, 9e15 ceiling, exact lexical decimal validation, scale bounds 0..6, standard unit
+  defaults, single HALF_UP line subtotal rounding, discount deduction validation, and
+  Hamilton-Hare deterministic rate distribution with position and UUID tie-breaking; RLS SALES;
+  optimistic concurrency; immutability triggers; atomic audit and receipts.
+- Tests: clean PostgreSQL reset and 6/6 migration chain `PASS`; DB check (11 app tables)
+  `PASS`; DB 23/23, RLS 32/32, concurrency 16/16, unit 26/26 `PASS`; format, lint,
+  typecheck, build, and `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M3.2/validation.md`.
 
 ## Decisions, deviations and findings
 
