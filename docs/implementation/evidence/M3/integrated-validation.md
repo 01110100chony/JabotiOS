@@ -128,3 +128,76 @@ Executed after clean database reset against PostgreSQL 18.6:
   `git diff --check` passed before final closure.
 - Remote CI was not inspected or claimed approved.
 - Implementation closure SHA: `91c1c05a4565f67cb4c21e18889f8003dc6f17f0`.
+
+---
+
+## Targeted Idempotency and Intake Correction (local evidence)
+
+- **Starting branch/SHA**: `01110100chony/m3-agy-orch` at
+  `c026a14af0b4f97ff57de53922b55ea0a6162d67` with a clean worktree.
+- **Implementation SHA**: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
+- **Plan/contracts**: M3.1-M3.3; universal command idempotency; E04/T04,
+  E07/T07 and E08/T08.
+- **Database changes**: none; no migration, schema object, grant, RLS policy or
+  dependency changed.
+
+### Defect reproduction and cause
+
+A new PostgreSQL integration regression uses two distinct runtime pools (`max: 1`),
+holds the organization row lock, proves both caller backends are waiting through
+`pg_locks`, and then releases them together with the same `clientOperationId` and
+payload. Before the production correction, the targeted suite failed 1/5 at
+`command_receipts_operation_uk`: both calls observed no receipt before the lock; the
+winner committed, and the loser performed speculative work before failing while
+recording the duplicate receipt. Its transaction rolled back, but the second caller
+did not receive the required replay result.
+
+The root cause affected all 15 M3 commands in `crm-commands.ts`,
+`intake-commands.ts`, and `catalog-commands.ts`: each had an optional receipt fast
+path before `lock_organization()` but no receipt recheck after synchronization.
+
+### Corrections and assertions
+
+- Each affected command now reads and validates the receipt again immediately after
+  the existing organization lock and before any aggregate read or mutation. The same
+  request hash mismatch path remains authoritative, and no new lock/helper was added.
+- The controlled two-connection test now receives one original result and one replay
+  with the same entity ID, and asserts exactly one customer mutation, one command
+  receipt and one corresponding audit event (`1|1|1`).
+- The intake page passes the existing `status: "ACTIVE"` filter to `customerSearch`.
+  Its single result set feeds both the new-demand and qualify-demand selectors.
+  Domain commands continue to reject archived customers independently.
+- The existing customer query test now proves an archived prefix match remains in an
+  unfiltered CRM search but is absent from the `ACTIVE` result.
+
+### Local validation results
+
+| Command / gate                            | Result           | Observed detail                                    |
+| ----------------------------------------- | ---------------- | -------------------------------------------------- |
+| Targeted pre-fix M3.1 concurrency run     | expected failure | 1/5 failed at `command_receipts_operation_uk`      |
+| Targeted post-fix M3.1 + M3.2 concurrency | `PASS`           | 10/10                                              |
+| `pnpm db:reset:test`                      | `PASS`           | isolated PostgreSQL reset                          |
+| `pnpm db:migrate:test`                    | `PASS`           | 7/7 forward-only migrations                        |
+| `pnpm db:check`                           | `PASS`           | PostgreSQL 18.6; 11 app tables; 0 public relations |
+| `pnpm format:check`                       | `PASS`           | all matched files formatted                        |
+| `pnpm lint`                               | `PASS`           | zero reported errors/warnings                      |
+| `pnpm typecheck`                          | `PASS`           | strict TypeScript                                  |
+| `pnpm test:unit`                          | `PASS`           | 5 files; 27/27 tests                               |
+| `pnpm test:db`                            | `PASS`           | 5 files; 24/24 tests                               |
+| `pnpm test:rls`                           | `PASS`           | 4 files; 32/32 tests                               |
+| `pnpm test:concurrency`                   | `PASS`           | 4 files; 18/18 tests                               |
+| `pnpm test:e2e`                           | `PASS`           | 3 files; Playwright Chromium 10/10                 |
+| `pnpm build`                              | `PASS`           | Next.js 16.3.5 production build                    |
+| `git diff --check`                        | `PASS`           | checked before the implementation commit           |
+
+The first combined E2E/build invocation timed out while cold-starting the local
+Supabase stack and produced no test result. The stack was then started separately
+(153.3 s), the same E2E runner passed 10/10 and stopped the stack, and the production
+build passed separately. The timed-out invocation is not counted as a passing gate.
+
+### Validation boundary
+
+All results above are local. Remote CI was neither run nor inspected, so no remote
+approval is claimed. The concurrent dynamic regression uses `CreateCustomer` as the
+representative command; a static 15/15 lock-to-recheck audit covers the remaining M3
+commands. Provider sandbox and production validation were outside this correction.

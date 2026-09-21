@@ -50,12 +50,12 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M3`
-- Active step: `M3.3` (BFF/UI and E2E)
-- Milestone status: `IN_PROGRESS`
+- Active step: M3 targeted idempotency/intake correction (closed).
+- Milestone status: `PASS`
 - M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
 - M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
-- Integrated implementation SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
+- Integrated implementation SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
 
 | Step | Status | Objective / contracts                                                                                         | Evidence                                                   |
 | ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -330,3 +330,47 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   gate and closure SHA are recorded with the review commit.
 - Remote CI: not claimed; no remote execution was inspected for this review commit.
 - Implementation closure SHA: `91c1c05a4565f67cb4c21e18889f8003dc6f17f0`.
+
+### M3 targeted idempotency/intake correction — PASS
+
+- Authorization: user-requested minimal corrective work on M3 only.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version
+  `1.1-final`, canonical LF SHA-256
+  `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting branch/SHA: `01110100chony/m3-agy-orch` at
+  `c026a14af0b4f97ff57de53922b55ea0a6162d67` with a clean worktree.
+- Targeted contracts: universal command idempotency; E04/T04 customers;
+  E07/T07 service requests; E08/T08 catalog; M3.1-M3.3 acceptance evidence.
+- Objective: prove same-operation concurrent replay with two real PostgreSQL
+  connections; correct only affected M3 command ordering if reproduced; exclude
+  archived customers from intake creation/qualification selectors by reusing the
+  active-customer query; rerun applicable M3 gates.
+- Defect result: reproduced before the fix. Two controlled runtime connections both
+  observed the receipt as absent before the organization lock; the second transaction
+  later failed at `command_receipts_operation_uk` instead of returning replay.
+- Root cause: the 15 M3 CRM/intake/catalog commands checked the receipt only before
+  acquiring the organization lock. They serialized mutations but did not recheck the
+  receipt after the winning transaction committed.
+- Correction: all 15 affected commands now recheck the same receipt/hash immediately
+  after `lock_organization()` and before aggregate reads or mutations. The existing
+  initial lookup remains a replay fast path. No lock/helper/schema change was added.
+- Intake correction: the shared customer query used by both creation and qualification
+  selectors now passes the existing `status: "ACTIVE"` filter. Server-side active-state
+  validation remains unchanged.
+- Database objects/migrations: none.
+- Explicit non-goals: global idempotency refactor, new lock mechanism, autocomplete,
+  new pagination, new UI components, or any post-M3 capability.
+- Reproduction evidence before correction: targeted M3.1 concurrency run failed 1/5
+  with duplicate key `command_receipts_operation_uk` from `recordResult`.
+- Local validation on implementation SHA
+  `22e26db82920eee5e179fe53d55fb0bed6fa7401`: clean DB reset `PASS`; migrations
+  7/7 `PASS`; DB check `PASS` (PostgreSQL 18.6, 11 app tables, 0 public relations);
+  format, lint, typecheck and build `PASS`; unit 27/27, DB 24/24, RLS 32/32,
+  concurrency 18/18 and Playwright 10/10 `PASS`; `git diff --check` `PASS` before
+  the implementation commit.
+- Remote CI: not run or inspected; no remote approval is claimed.
+- Residual limitations: the concurrent regression exercises `CreateCustomer` as the
+  representative M3 command while static review verifies the identical post-lock
+  recheck in all 15 affected commands. No provider/production validation was in scope.
+- Evidence: `docs/implementation/evidence/M3/integrated-validation.md`.
+- Implementation closure SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
