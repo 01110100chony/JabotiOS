@@ -12,8 +12,15 @@ export const dynamic = "force-dynamic";
 
 type CustomersPageProps = Readonly<{
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ q?: string; error?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; error?: string }>;
 }>;
+
+const PAGE_SIZE = 25;
+
+function pageNumber(value: string | undefined): number {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
 
 export default async function CustomersPage({
   params,
@@ -21,7 +28,8 @@ export default async function CustomersPage({
 }: CustomersPageProps) {
   const session = await requireVerifiedSession().catch(() => null);
   const { slug } = await params;
-  const { q, error } = await searchParams;
+  const { q, page: pageParam, error } = await searchParams;
+  const page = pageNumber(pageParam);
 
   if (!session) {
     redirect(`/login?next=${encodeURIComponent(`/o/${slug}/customers`)}`);
@@ -51,14 +59,24 @@ export default async function CustomersPage({
     );
   }
 
-  const { items: customers } = await customerSearch(
+  const { items: customers, total } = await customerSearch(
     pool,
     {
       organizationId: organization.id,
       verifiedUserId: session.userId,
     },
-    q ? { prefix: q } : {},
+    {
+      ...(q ? { prefix: q } : {}),
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
+    },
   );
+  const hasNext = page * PAGE_SIZE < total;
+  const pageHref = (targetPage: number) => {
+    const query = new URLSearchParams({ page: String(targetPage) });
+    if (q) query.set("q", q);
+    return `/o/${organization.slug}/customers?${query.toString()}`;
+  };
 
   return (
     <main className="app-shell">
@@ -96,6 +114,11 @@ export default async function CustomersPage({
         <h2 id="new-customer-title">Novo cliente</h2>
         <form action={createCustomerAction} className="stack-form">
           <input type="hidden" name="slug" value={organization.slug} />
+          <input
+            type="hidden"
+            name="clientOperationId"
+            value={crypto.randomUUID()}
+          />
 
           <div>
             <label htmlFor="displayName">Nome / Razão Social *</label>
@@ -104,7 +127,7 @@ export default async function CustomersPage({
               name="displayName"
               type="text"
               required
-              maxLength={256}
+              maxLength={200}
               placeholder="Ex: Confecções Estrela Ltda"
             />
           </div>
@@ -200,6 +223,21 @@ export default async function CustomersPage({
             ))
           )}
         </div>
+        {page > 1 || hasNext ? (
+          <nav className="action-row" aria-label="Paginação de clientes">
+            {page > 1 ? (
+              <Link className="secondary-button" href={pageHref(page - 1)}>
+                Página anterior
+              </Link>
+            ) : null}
+            <span className="supporting-copy">Página {page}</span>
+            {hasNext ? (
+              <Link className="secondary-button" href={pageHref(page + 1)}>
+                Próxima página
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </section>
     </main>
   );

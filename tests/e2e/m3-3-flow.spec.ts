@@ -15,6 +15,15 @@ async function login(page: import("@playwright/test").Page, email: string) {
   });
 }
 
+async function logout(
+  page: import("@playwright/test").Page,
+  organizationSlug: string,
+) {
+  await page.goto(`/o/${organizationSlug}`);
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/\/login/u, { timeout: serverActionTimeout });
+}
+
 test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
   test("end-to-end flow: customer -> contact/location -> catalog -> request -> QUALIFIED with tenancy and role checks", async ({
     page,
@@ -145,10 +154,14 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     // 8. Verify DB state directly
     const rows = JSON.parse(
       runTestSql(`
-        SELECT r.status, r.source, r.customer_id, r.qualified_at IS NOT NULL AS has_qualified_at
-        FROM app.service_requests r
-        JOIN app.organizations o ON o.id = r.organization_id
-        WHERE o.slug = 'equipe-unica' AND r.description = '${requestDesc}'
+        SELECT coalesce(json_agg(row_to_json(request_state)), '[]'::json)::text
+        FROM (
+          SELECT r.status, r.source, r.customer_id,
+                 r.qualified_at IS NOT NULL AS has_qualified_at
+          FROM app.service_requests r
+          JOIN app.organizations o ON o.id = r.organization_id
+          WHERE o.slug = 'equipe-unica' AND r.description = '${requestDesc}'
+        ) AS request_state
       `),
     ) as Array<{
       status: string;
@@ -165,7 +178,7 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
 
     // 9. Verify Tenant B Isolation
     // Logout and login as Tenant B (multi@example.test in equipe-alfa)
-    await page.goto("/login");
+    await logout(page, "equipe-unica");
     await login(page, "multi@example.test");
     await page.getByRole("button", { name: /Equipe Alfa/u }).click();
     await expect(page).toHaveURL(/\/o\/equipe-alfa$/u, {
@@ -197,7 +210,7 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     );
 
     // 11. WORKER role restriction check
-    await page.goto("/login");
+    await logout(page, "equipe-alfa");
     await login(page, "worker@example.test");
     await page.getByRole("button", { name: /Equipe Única/u }).click();
     await expect(page).toHaveURL(/\/o\/equipe-unica$/u, {

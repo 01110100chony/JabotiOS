@@ -315,3 +315,17 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Plan blockers: none.
 - Freeze conflicts: none.
 - Residual limitations: this worktree is on detached `HEAD`; this is recorded state, not a blocker, and the user prohibited branch changes.
+
+### M3 review corrections — IN_PROGRESS
+
+- Starting SHA: `b73b4c8db292e3720134cf3a000528c29bdbdd85`; baseline `main`:
+  `90fe3e49e30a18326d483e1de51d9acc3a23df94`.
+- Scope: E2E SQL JSON result, catalog zero/null money handling and exact formatting,
+  client operation keys across M3 Server Actions, list pagination, and only the
+  confirmed M3 text/unit/template-config validation divergences.
+- Database: forward-only migration `202609210001_m3_review_contract_corrections.sql`.
+- Evidence completed on the integrated worktree: build `PASS`; unit 27/27; DB 24/24;
+  RLS 32/32; concurrency 17/17; E2E 10/10. Format, format check, lint, typecheck,
+  DB reset/migrate/check and `git diff --check` were also run; final post-format
+  gate and closure SHA are recorded with the review commit.
+- Remote CI: not claimed; no remote execution was inspected for this review commit.

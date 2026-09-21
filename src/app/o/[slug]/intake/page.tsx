@@ -17,8 +17,15 @@ export const dynamic = "force-dynamic";
 
 type IntakePageProps = Readonly<{
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ status?: string; error?: string }>;
+  searchParams: Promise<{ status?: string; page?: string; error?: string }>;
 }>;
+
+const PAGE_SIZE = 25;
+
+function pageNumber(value: string | undefined): number {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
 
 export default async function IntakePage({
   params,
@@ -26,7 +33,8 @@ export default async function IntakePage({
 }: IntakePageProps) {
   const session = await requireVerifiedSession().catch(() => null);
   const { slug } = await params;
-  const { status: statusFilter, error } = await searchParams;
+  const { status: statusFilter, page: pageParam, error } = await searchParams;
+  const page = pageNumber(pageParam);
 
   if (!session) {
     redirect(`/login?next=${encodeURIComponent(`/o/${slug}/intake`)}`);
@@ -67,7 +75,16 @@ export default async function IntakePage({
     organizationId: organization.id,
     verifiedUserId: session.userId,
     ...(filterParam ? { status: filterParam } : {}),
+    limit: PAGE_SIZE + 1,
+    offset: (page - 1) * PAGE_SIZE,
   });
+  const hasNext = requests.length > PAGE_SIZE;
+  const visibleRequests = requests.slice(0, PAGE_SIZE);
+  const pageHref = (targetPage: number) => {
+    const query = new URLSearchParams({ page: String(targetPage) });
+    if (filterParam) query.set("status", filterParam);
+    return `/o/${organization.slug}/intake?${query.toString()}`;
+  };
 
   // Load active customers for selection dropdown
   const { items: customers } = await customerSearch(pool, {
@@ -83,7 +100,7 @@ export default async function IntakePage({
           <p className="eyebrow">Intake · Demandas</p>
           <h1>Demandas de Serviço</h1>
           <p className="supporting-copy">
-            {organization.name} · {requests.length} demanda(s) listada(s)
+            {organization.name} · {visibleRequests.length} demanda(s) listada(s)
           </p>
         </div>
         <Link className="secondary-button" href={`/o/${organization.slug}`}>
@@ -112,6 +129,11 @@ export default async function IntakePage({
         <h2 id="new-request-title">Nova demanda</h2>
         <form action={createServiceRequestAction} className="stack-form">
           <input type="hidden" name="slug" value={organization.slug} />
+          <input
+            type="hidden"
+            name="clientOperationId"
+            value={crypto.randomUUID()}
+          />
 
           <div>
             <label htmlFor="description">Descrição da demanda *</label>
@@ -120,7 +142,7 @@ export default async function IntakePage({
               name="description"
               type="text"
               required
-              maxLength={4000}
+              maxLength={10000}
               placeholder="Ex: Confecção de 500 camisetas em malha PV com estampa frontal"
             />
           </div>
@@ -188,10 +210,10 @@ export default async function IntakePage({
         </div>
 
         <div className="entity-list">
-          {requests.length === 0 ? (
+          {visibleRequests.length === 0 ? (
             <p className="empty-state">Nenhuma demanda encontrada.</p>
           ) : (
-            requests.map((req) => (
+            visibleRequests.map((req) => (
               <article key={req.id} className="entity-card">
                 <div>
                   <span
@@ -233,6 +255,11 @@ export default async function IntakePage({
                         type="hidden"
                         name="slug"
                         value={organization.slug}
+                      />
+                      <input
+                        type="hidden"
+                        name="clientOperationId"
+                        value={crypto.randomUUID()}
                       />
                       <input type="hidden" name="requestId" value={req.id} />
                       <input
@@ -278,6 +305,11 @@ export default async function IntakePage({
                         name="slug"
                         value={organization.slug}
                       />
+                      <input
+                        type="hidden"
+                        name="clientOperationId"
+                        value={crypto.randomUUID()}
+                      />
                       <input type="hidden" name="requestId" value={req.id} />
                       <input
                         type="hidden"
@@ -313,6 +345,21 @@ export default async function IntakePage({
             ))
           )}
         </div>
+        {page > 1 || hasNext ? (
+          <nav className="action-row" aria-label="Paginação de demandas">
+            {page > 1 ? (
+              <Link className="secondary-button" href={pageHref(page - 1)}>
+                Página anterior
+              </Link>
+            ) : null}
+            <span className="supporting-copy">Página {page}</span>
+            {hasNext ? (
+              <Link className="secondary-button" href={pageHref(page + 1)}>
+                Próxima página
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </section>
     </main>
   );

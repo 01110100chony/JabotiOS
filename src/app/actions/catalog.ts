@@ -16,6 +16,29 @@ import {
 import { parseMoneyMinor } from "@/server/finance/money";
 import { getApplicationPool } from "@/server/db/pool";
 
+import { requiredClientOperationId } from "./operation-id";
+
+function parseTemplateConfig(
+  value: FormDataEntryValue | null,
+  required: boolean,
+): Record<string, unknown> | undefined {
+  if (typeof value !== "string" || value.trim() === "") {
+    return required ? {} : undefined;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value.trim());
+  } catch {
+    throw new Error("INVALID_TEMPLATE_CONFIG");
+  }
+
+  if (parsed === null || Array.isArray(parsed) || typeof parsed !== "object") {
+    throw new Error("INVALID_TEMPLATE_CONFIG");
+  }
+  return parsed as Record<string, unknown>;
+}
+
 export async function createCatalogItemAction(
   formData: FormData,
 ): Promise<never> {
@@ -27,10 +50,9 @@ export async function createCatalogItemAction(
   const kind = (formData.get("kind") as CatalogItemKind) || "SERVICE";
   const unit = formData.get("unit") as string;
   const quantityScaleStr = formData.get("quantityScale") as string;
-  const priceStr = (formData.get("defaultUnitPriceMinor") as string) || null;
-  const templateConfigRaw = (formData.get("templateConfig") as string) || null;
+  const priceStr = formData.get("defaultUnitPriceMinor") as string | null;
 
-  if (!slug || !code || !name || !unit || quantityScaleStr === null) {
+  if (!slug || !code || !name || !unit || !quantityScaleStr?.trim()) {
     redirect(`/o/${encodeURIComponent(slug)}/catalog?error=missing_fields`);
   }
 
@@ -41,22 +63,23 @@ export async function createCatalogItemAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const quantityScale = parseInt(quantityScaleStr, 10);
+  const quantityScale = Number(quantityScaleStr);
   let defaultUnitPriceMinor: bigint | null = null;
   if (priceStr && priceStr.trim() !== "") {
     defaultUnitPriceMinor = parseMoneyMinor(priceStr.trim());
   }
 
-  let templateConfig: Record<string, unknown> = {};
-  if (templateConfigRaw && templateConfigRaw.trim() !== "") {
-    try {
-      templateConfig = JSON.parse(templateConfigRaw.trim());
-    } catch {
-      redirect(`/o/${encodeURIComponent(slug)}/catalog?error=invalid_json`);
-    }
+  let templateConfig: Record<string, unknown>;
+  try {
+    templateConfig = parseTemplateConfig(formData.get("templateConfig"), true)!;
+  } catch {
+    redirect(`/o/${encodeURIComponent(slug)}/catalog?error=invalid_json`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/catalog`,
+  );
   const correlationId = crypto.randomUUID();
 
   await createCatalogItem(pool, {
@@ -70,7 +93,7 @@ export async function createCatalogItemAction(
     unit,
     quantityScale,
     defaultUnitPriceMinor,
-    templateConfig,
+    ...(templateConfig === undefined ? {} : { templateConfig }),
   });
 
   redirect(`/o/${encodeURIComponent(slug)}/catalog`);
@@ -88,8 +111,7 @@ export async function updateCatalogItemAction(
   const kind = (formData.get("kind") as CatalogItemKind) || "SERVICE";
   const unit = formData.get("unit") as string;
   const quantityScaleStr = formData.get("quantityScale") as string;
-  const priceStr = (formData.get("defaultUnitPriceMinor") as string) || null;
-  const templateConfigRaw = (formData.get("templateConfig") as string) || null;
+  const priceStr = formData.get("defaultUnitPriceMinor") as string | null;
 
   if (
     !slug ||
@@ -97,7 +119,7 @@ export async function updateCatalogItemAction(
     !expectedVersion ||
     !name ||
     !unit ||
-    quantityScaleStr === null
+    !quantityScaleStr?.trim()
   ) {
     redirect(`/o/${encodeURIComponent(slug)}/catalog?error=missing_fields`);
   }
@@ -109,22 +131,23 @@ export async function updateCatalogItemAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const quantityScale = parseInt(quantityScaleStr, 10);
+  const quantityScale = Number(quantityScaleStr);
   let defaultUnitPriceMinor: bigint | null = null;
   if (priceStr && priceStr.trim() !== "") {
     defaultUnitPriceMinor = parseMoneyMinor(priceStr.trim());
   }
 
-  let templateConfig: Record<string, unknown> = {};
-  if (templateConfigRaw && templateConfigRaw.trim() !== "") {
-    try {
-      templateConfig = JSON.parse(templateConfigRaw.trim());
-    } catch {
-      redirect(`/o/${encodeURIComponent(slug)}/catalog?error=invalid_json`);
-    }
+  let templateConfig: Record<string, unknown> | undefined;
+  try {
+    templateConfig = parseTemplateConfig(formData.get("templateConfig"), false);
+  } catch {
+    redirect(`/o/${encodeURIComponent(slug)}/catalog?error=invalid_json`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/catalog`,
+  );
   const correlationId = crypto.randomUUID();
 
   await updateCatalogItem(pool, {
@@ -139,7 +162,7 @@ export async function updateCatalogItemAction(
     unit,
     quantityScale,
     defaultUnitPriceMinor,
-    templateConfig,
+    ...(templateConfig === undefined ? {} : { templateConfig }),
   });
 
   redirect(`/o/${encodeURIComponent(slug)}/catalog`);
@@ -165,7 +188,10 @@ export async function archiveCatalogItemAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/catalog`,
+  );
   const correlationId = crypto.randomUUID();
 
   await archiveCatalogItem(pool, {

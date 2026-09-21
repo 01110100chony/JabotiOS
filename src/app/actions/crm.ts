@@ -18,6 +18,8 @@ import {
 } from "@/server/customers-sales/crm-commands";
 import { getApplicationPool } from "@/server/db/pool";
 
+import { requiredClientOperationId } from "./operation-id";
+
 export async function createCustomerAction(formData: FormData): Promise<never> {
   await assertSameOriginAction();
   const session = await requireVerifiedSession();
@@ -39,7 +41,10 @@ export async function createCustomerAction(formData: FormData): Promise<never> {
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers`,
+  );
   const correlationId = crypto.randomUUID();
 
   await createCustomer(pool, {
@@ -82,7 +87,10 @@ export async function updateCustomerAction(formData: FormData): Promise<never> {
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers/${encodeURIComponent(customerId)}`,
+  );
   const correlationId = crypto.randomUUID();
 
   await updateCustomer(pool, {
@@ -124,7 +132,10 @@ export async function archiveCustomerAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers`,
+  );
   const correlationId = crypto.randomUUID();
   const reason =
     (formData.get("reason") as string) || "Arquivado via interface";
@@ -165,7 +176,10 @@ export async function addContactAction(formData: FormData): Promise<never> {
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers/${encodeURIComponent(customerId)}`,
+  );
   const correlationId = crypto.randomUUID();
 
   await addContact(pool, {
@@ -206,7 +220,10 @@ export async function archiveContactAction(formData: FormData): Promise<never> {
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers/${encodeURIComponent(customerId)}`,
+  );
   const correlationId = crypto.randomUUID();
   const reason =
     (formData.get("reason") as string) || "Arquivado via interface";
@@ -253,7 +270,10 @@ export async function addServiceLocationAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers/${encodeURIComponent(customerId)}`,
+  );
   const correlationId = crypto.randomUUID();
 
   await addServiceLocation(pool, {
@@ -298,7 +318,10 @@ export async function archiveServiceLocationAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/customers/${encodeURIComponent(customerId)}`,
+  );
   const correlationId = crypto.randomUUID();
   const reason =
     (formData.get("reason") as string) || "Arquivado via interface";

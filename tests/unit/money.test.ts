@@ -6,6 +6,7 @@ import {
   calculateLineNet,
   calculateLineSubtotal,
   distributeAmount,
+  formatMoneyMinor,
   parseDecimal,
   parseMoneyMinor,
   resolveUnitScale,
@@ -117,12 +118,19 @@ describe("MONEY-001: Lexical Decimal Parsing and Scale Rules", () => {
     expect(() => resolveUnitScale("L")).toThrow(/MISSING_QUANTITY_SCALE/);
     expect(resolveUnitScale("L", 2)).toBe(2);
     expect(resolveUnitScale("CUSTOM", 6)).toBe(6);
+    expect(() => resolveUnitScale("UN", 1)).toThrow(/INVALID_QUANTITY_SCALE/);
+    expect(() => resolveUnitScale("M", 2)).toThrow(/INVALID_QUANTITY_SCALE/);
     expect(() => resolveUnitScale("CUSTOM", 7)).toThrow(
       /INVALID_QUANTITY_SCALE/,
     );
     expect(() => resolveUnitScale("CUSTOM", -1)).toThrow(
       /INVALID_QUANTITY_SCALE/,
     );
+  });
+
+  test("formats minor units exactly without Number conversion", () => {
+    expect(formatMoneyMinor(0n)).toBe("0,00");
+    expect(formatMoneyMinor("9000000000000000")).toBe("90000000000000,00");
   });
 
   test("validates quantity without silent rounding", () => {

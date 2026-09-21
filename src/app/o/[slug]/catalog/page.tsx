@@ -11,13 +11,26 @@ import { resolveOrganizationBySlug } from "@/server/access/organization-context"
 import { requireVerifiedSession } from "@/server/auth/session";
 import { activeCatalog } from "@/server/customers-sales/catalog-queries";
 import { getApplicationPool } from "@/server/db/pool";
+import { formatMoneyMinor } from "@/server/finance/money";
 
 export const dynamic = "force-dynamic";
 
 type CatalogPageProps = Readonly<{
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ q?: string; kind?: string; error?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    kind?: string;
+    page?: string;
+    error?: string;
+  }>;
 }>;
+
+const PAGE_SIZE = 25;
+
+function pageNumber(value: string | undefined): number {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
 
 export default async function CatalogPage({
   params,
@@ -25,7 +38,8 @@ export default async function CatalogPage({
 }: CatalogPageProps) {
   const session = await requireVerifiedSession().catch(() => null);
   const { slug } = await params;
-  const { q, kind: kindFilter, error } = await searchParams;
+  const { q, kind: kindFilter, page: pageParam, error } = await searchParams;
+  const page = pageNumber(pageParam);
 
   if (!session) {
     redirect(`/login?next=${encodeURIComponent(`/o/${slug}/catalog`)}`);
@@ -66,7 +80,17 @@ export default async function CatalogPage({
     verifiedUserId: session.userId,
     ...(kindParam ? { kind: kindParam } : {}),
     ...(q ? { searchPrefix: q } : {}),
+    limit: PAGE_SIZE + 1,
+    offset: (page - 1) * PAGE_SIZE,
   });
+  const hasNext = items.length > PAGE_SIZE;
+  const visibleItems = items.slice(0, PAGE_SIZE);
+  const pageHref = (targetPage: number) => {
+    const query = new URLSearchParams({ page: String(targetPage) });
+    if (q) query.set("q", q);
+    if (kindParam) query.set("kind", kindParam);
+    return `/o/${organization.slug}/catalog?${query.toString()}`;
+  };
 
   return (
     <main className="app-shell">
@@ -76,7 +100,7 @@ export default async function CatalogPage({
           <p className="eyebrow">Catálogo · Serviços e Materiais</p>
           <h1>Catálogo</h1>
           <p className="supporting-copy">
-            {organization.name} · {items.length} item(ns) ativo(s)
+            {organization.name} · {visibleItems.length} item(ns) ativo(s)
           </p>
         </div>
         <Link className="secondary-button" href={`/o/${organization.slug}`}>
@@ -105,6 +129,11 @@ export default async function CatalogPage({
         <h2 id="new-item-title">Novo item do catálogo</h2>
         <form action={createCatalogItemAction} className="stack-form">
           <input type="hidden" name="slug" value={organization.slug} />
+          <input
+            type="hidden"
+            name="clientOperationId"
+            value={crypto.randomUUID()}
+          />
 
           <div>
             <label htmlFor="code">Código de referência *</label>
@@ -125,7 +154,7 @@ export default async function CatalogPage({
               name="name"
               type="text"
               required
-              maxLength={256}
+              maxLength={200}
               placeholder="Ex: Costura Reta Industrial"
             />
           </div>
@@ -248,10 +277,10 @@ export default async function CatalogPage({
         </form>
 
         <div className="entity-list">
-          {items.length === 0 ? (
+          {visibleItems.length === 0 ? (
             <p className="empty-state">Nenhum item cadastrado no catálogo.</p>
           ) : (
-            items.map((item) => (
+            visibleItems.map((item) => (
               <article key={item.id} className="entity-card">
                 <div>
                   <span className="badge">{item.code}</span>
@@ -266,11 +295,10 @@ export default async function CatalogPage({
                 <div className="supporting-copy">
                   Unidade: <strong>{item.unit}</strong> (escala{" "}
                   {item.quantityScale}) ·{" "}
-                  {item.defaultUnitPriceMinor ? (
+                  {item.defaultUnitPriceMinor !== null ? (
                     <span>
                       Preço padrão: R${" "}
-                      {(Number(item.defaultUnitPriceMinor) / 100).toFixed(2)}{" "}
-                      ·{" "}
+                      {formatMoneyMinor(item.defaultUnitPriceMinor)} ·{" "}
                     </span>
                   ) : (
                     <span>Sem preço fixado · </span>
@@ -292,6 +320,11 @@ export default async function CatalogPage({
                       type="hidden"
                       name="slug"
                       value={organization.slug}
+                    />
+                    <input
+                      type="hidden"
+                      name="clientOperationId"
+                      value={crypto.randomUUID()}
                     />
                     <input type="hidden" name="itemId" value={item.id} />
                     <input
@@ -350,6 +383,11 @@ export default async function CatalogPage({
                       name="slug"
                       value={organization.slug}
                     />
+                    <input
+                      type="hidden"
+                      name="clientOperationId"
+                      value={crypto.randomUUID()}
+                    />
                     <input type="hidden" name="itemId" value={item.id} />
                     <input
                       type="hidden"
@@ -374,6 +412,21 @@ export default async function CatalogPage({
             ))
           )}
         </div>
+        {page > 1 || hasNext ? (
+          <nav className="action-row" aria-label="Paginação de catálogo">
+            {page > 1 ? (
+              <Link className="secondary-button" href={pageHref(page - 1)}>
+                Página anterior
+              </Link>
+            ) : null}
+            <span className="supporting-copy">Página {page}</span>
+            {hasNext ? (
+              <Link className="secondary-button" href={pageHref(page + 1)}>
+                Próxima página
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </section>
     </main>
   );

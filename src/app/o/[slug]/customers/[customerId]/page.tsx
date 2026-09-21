@@ -131,6 +131,11 @@ export default async function CustomerDetailPage({
           <h2 id="edit-customer-title">Editar dados do cliente</h2>
           <form action={updateCustomerAction} className="stack-form">
             <input type="hidden" name="slug" value={organization.slug} />
+            <input
+              type="hidden"
+              name="clientOperationId"
+              value={crypto.randomUUID()}
+            />
             <input type="hidden" name="customerId" value={customer.id} />
             <input
               type="hidden"
@@ -145,6 +150,7 @@ export default async function CustomerDetailPage({
                 name="displayName"
                 type="text"
                 required
+                maxLength={200}
                 defaultValue={customer.display_name}
               />
             </div>
@@ -194,6 +200,11 @@ export default async function CustomerDetailPage({
 
           <form action={archiveCustomerAction} className="inline-form">
             <input type="hidden" name="slug" value={organization.slug} />
+            <input
+              type="hidden"
+              name="clientOperationId"
+              value={crypto.randomUUID()}
+            />
             <input type="hidden" name="customerId" value={customer.id} />
             <input
               type="hidden"
@@ -218,6 +229,11 @@ export default async function CustomerDetailPage({
         {customer.status === "ACTIVE" ? (
           <form action={addContactAction} className="stack-form">
             <input type="hidden" name="slug" value={organization.slug} />
+            <input
+              type="hidden"
+              name="clientOperationId"
+              value={crypto.randomUUID()}
+            />
             <input type="hidden" name="customerId" value={customer.id} />
 
             <div>
@@ -227,6 +243,7 @@ export default async function CustomerDetailPage({
                 name="name"
                 type="text"
                 required
+                maxLength={200}
                 placeholder="Ex: João Silva"
               />
             </div>
@@ -294,6 +311,11 @@ export default async function CustomerDetailPage({
                     />
                     <input
                       type="hidden"
+                      name="clientOperationId"
+                      value={crypto.randomUUID()}
+                    />
+                    <input
+                      type="hidden"
                       name="customerId"
                       value={customer.id}
                     />
@@ -325,6 +347,11 @@ export default async function CustomerDetailPage({
         {customer.status === "ACTIVE" ? (
           <form action={addServiceLocationAction} className="stack-form">
             <input type="hidden" name="slug" value={organization.slug} />
+            <input
+              type="hidden"
+              name="clientOperationId"
+              value={crypto.randomUUID()}
+            />
             <input type="hidden" name="customerId" value={customer.id} />
 
             <div>
@@ -423,6 +450,11 @@ export default async function CustomerDetailPage({
                       type="hidden"
                       name="slug"
                       value={organization.slug}
+                    />
+                    <input
+                      type="hidden"
+                      name="clientOperationId"
+                      value={crypto.randomUUID()}
                     />
                     <input
                       type="hidden"

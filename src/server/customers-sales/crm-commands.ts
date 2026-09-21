@@ -204,7 +204,7 @@ function normalizeDocumentNumber(
 
 function normalizeDisplayName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 256) {
+  if (!trimmed || trimmed.length > 200) {
     throw new DomainCommandError("INVALID_CUSTOMER_NAME");
   }
   return trimmed;
@@ -212,7 +212,7 @@ function normalizeDisplayName(name: string): string {
 
 function normalizeContactName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 256) {
+  if (!trimmed || trimmed.length > 200) {
     throw new DomainCommandError("INVALID_CONTACT_NAME");
   }
   return trimmed;

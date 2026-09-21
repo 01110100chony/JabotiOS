@@ -304,4 +304,36 @@ describe("M3.2 Sales Schema (T07 & T08)", () => {
       `),
     ).toThrow(/domain rows cannot be deleted/);
   });
+
+  test("enforces M3 universal text limits and standard quantity scales", () => {
+    const org = seedRoot();
+    const base = `'${org.organizationId}', 'SYSTEM', '${randomUUID()}', '${randomUUID()}'`;
+
+    expect(() =>
+      runTestSql(`
+        INSERT INTO app.customers (
+          id, organization_id, provenance_source, correlation_id, client_operation_id,
+          display_name, kind, status
+        ) VALUES ('${randomUUID()}', ${base}, repeat('N', 201), 'PERSON', 'ACTIVE');
+      `),
+    ).toThrow();
+
+    expect(() =>
+      runTestSql(`
+        INSERT INTO app.service_requests (
+          id, organization_id, provenance_source, correlation_id, client_operation_id,
+          description, source, status
+        ) VALUES ('${randomUUID()}', ${base}, repeat('D', 5000), 'MANUAL', 'OPEN');
+      `),
+    ).not.toThrow();
+
+    expect(() =>
+      runTestSql(`
+        INSERT INTO app.catalog_items (
+          id, organization_id, provenance_source, correlation_id, client_operation_id,
+          code, name, kind, unit, quantity_scale, currency, status
+        ) VALUES ('${randomUUID()}', ${base}, 'UN-BAD', 'Escala inválida', 'SERVICE', 'UN', 1, 'BRL', 'ACTIVE');
+      `),
+    ).toThrow();
+  });
 });

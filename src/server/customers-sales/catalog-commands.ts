@@ -7,7 +7,11 @@ import type { Pool, PoolClient } from "pg";
 import { DomainCommandError } from "../access/organization-commands";
 import { hashCommandRequest } from "../access/request-hash";
 import { withTransactionContext } from "../db/transaction-context";
-import { CURRENCY_BRL, validateMoneyMinor } from "../finance/money";
+import {
+  CURRENCY_BRL,
+  resolveUnitScale,
+  validateMoneyMinor,
+} from "../finance/money";
 
 export { DomainCommandError };
 
@@ -98,7 +102,7 @@ function normalizeCode(code: string): string {
 
 function normalizeName(name: string): string {
   const trimmed = name.trim();
-  if (trimmed.length < 1 || trimmed.length > 256) {
+  if (trimmed.length < 1 || trimmed.length > 200) {
     throw new DomainCommandError("INVALID_CATALOG_NAME");
   }
   return trimmed;
@@ -119,11 +123,12 @@ function normalizeUnit(unit: string): string {
   return trimmed;
 }
 
-function validateQuantityScale(scale: number): number {
-  if (!Number.isInteger(scale) || scale < 0 || scale > 6) {
+function validateQuantityScale(unit: string, scale: number): number {
+  try {
+    return resolveUnitScale(unit, scale);
+  } catch {
     throw new DomainCommandError("INVALID_QUANTITY_SCALE");
   }
-  return scale;
 }
 
 function normalizePrice(price?: bigint | null): bigint | null {
@@ -133,9 +138,13 @@ function normalizePrice(price?: bigint | null): bigint | null {
 
 function normalizeConfig(
   config?: Record<string, unknown> | null,
-): Record<string, unknown> {
-  if (!config || typeof config !== "object" || Array.isArray(config)) {
-    return {};
+  required = false,
+): Record<string, unknown> | undefined {
+  if (config === undefined) {
+    return required ? {} : undefined;
+  }
+  if (config === null || typeof config !== "object" || Array.isArray(config)) {
+    throw new DomainCommandError("INVALID_TEMPLATE_CONFIG");
   }
   return config;
 }
@@ -285,9 +294,9 @@ export async function createCatalogItem(
   const name = normalizeName(input.name);
   const kind = validateKind(input.kind);
   const unit = normalizeUnit(input.unit);
-  const quantityScale = validateQuantityScale(input.quantityScale);
+  const quantityScale = validateQuantityScale(unit, input.quantityScale);
   const defaultUnitPriceMinor = normalizePrice(input.defaultUnitPriceMinor);
-  const templateConfig = normalizeConfig(input.templateConfig);
+  const templateConfig = normalizeConfig(input.templateConfig, true)!;
 
   const requestHash = hashCommandRequest({
     code,
@@ -341,7 +350,9 @@ export async function createCatalogItem(
           kind,
           unit,
           quantityScale,
-          defaultUnitPriceMinor ? defaultUnitPriceMinor.toString() : null,
+          defaultUnitPriceMinor === null
+            ? null
+            : defaultUnitPriceMinor.toString(),
           CURRENCY_BRL,
           JSON.stringify(templateConfig),
         ],
@@ -393,7 +404,7 @@ export async function updateCatalogItem(
   const name = normalizeName(input.name);
   const kind = validateKind(input.kind);
   const unit = normalizeUnit(input.unit);
-  const quantityScale = validateQuantityScale(input.quantityScale);
+  const quantityScale = validateQuantityScale(unit, input.quantityScale);
   const defaultUnitPriceMinor = normalizePrice(input.defaultUnitPriceMinor);
   const templateConfig = normalizeConfig(input.templateConfig);
 
@@ -405,7 +416,7 @@ export async function updateCatalogItem(
     unit,
     quantityScale,
     defaultUnitPriceMinor: defaultUnitPriceMinor?.toString() ?? null,
-    templateConfig,
+    templateConfig: templateConfig ?? null,
   });
 
   return withTransactionContext(
@@ -455,8 +466,10 @@ export async function updateCatalogItem(
           kind,
           unit,
           quantityScale,
-          defaultUnitPriceMinor ? defaultUnitPriceMinor.toString() : null,
-          JSON.stringify(templateConfig),
+          defaultUnitPriceMinor === null
+            ? null
+            : defaultUnitPriceMinor.toString(),
+          JSON.stringify(templateConfig ?? item.template_config),
           itemId,
         ],
       );

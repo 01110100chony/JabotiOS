@@ -338,6 +338,22 @@ describe("M3.2 Intake Lifecycle and Concurrency", () => {
     });
     expect(onlyQualified.map((r) => r.id)).toContain(req2.entityId);
     expect(onlyQualified.map((r) => r.id)).not.toContain(req1.entityId);
+
+    const firstPage = await openIntake(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      limit: 1,
+      offset: 0,
+    });
+    const secondPage = await openIntake(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      limit: 1,
+      offset: 1,
+    });
+    expect(firstPage).toHaveLength(1);
+    expect(secondPage).toHaveLength(1);
+    expect(firstPage[0]?.id).not.toBe(secondPage[0]?.id);
   });
 });
 
@@ -368,7 +384,8 @@ describe("M3.2 Catalog Lifecycle and Concurrency", () => {
     expect(createResult.replayed).toBe(false);
     const itemId = createResult.entityId;
 
-    // Idempotent retry
+    // The caller can lose the response after this committed write; retrying the
+    // same operation id returns the original entity without a second effect.
     const replayResult = await createCatalogItem(userPool, {
       organizationId,
       verifiedUserId: ownerId,
@@ -536,5 +553,52 @@ describe("M3.2 Catalog Lifecycle and Concurrency", () => {
       searchPrefix: "Costura",
     });
     expect(catalog.map((i) => i.id)).not.toContain(itemId);
+  });
+
+  test("preserves zero price and template config on an ordinary catalog edit", async () => {
+    const created = await createCatalogItem(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      clientOperationId: randomUUID(),
+      correlationId: randomUUID(),
+      code: `ZERO-${randomUUID().slice(0, 8)}`,
+      name: "Serviço sem cobrança padrão",
+      kind: "SERVICE",
+      unit: "UN",
+      quantityScale: 0,
+      defaultUnitPriceMinor: 0n,
+      templateConfig: { checklist: ["confirmar medida"] },
+    });
+
+    const createdItem = await catalogItemById(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      itemId: created.entityId,
+    });
+    expect(createdItem?.defaultUnitPriceMinor).toBe("0");
+
+    await updateCatalogItem(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      clientOperationId: randomUUID(),
+      correlationId: randomUUID(),
+      itemId: created.entityId,
+      expectedVersion: "1",
+      name: "Serviço sem cobrança padrão revisado",
+      kind: "SERVICE",
+      unit: "UN",
+      quantityScale: 0,
+      defaultUnitPriceMinor: 0n,
+    });
+
+    const updatedItem = await catalogItemById(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      itemId: created.entityId,
+    });
+    expect(updatedItem?.defaultUnitPriceMinor).toBe("0");
+    expect(updatedItem?.templateConfig).toEqual({
+      checklist: ["confirmar medida"],
+    });
   });
 });

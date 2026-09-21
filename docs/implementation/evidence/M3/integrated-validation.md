@@ -108,3 +108,22 @@ Executed after clean database reset against PostgreSQL 18.6:
 - Object storage attachments / policies: **0% implemented**.
 - WhatsApp / AI background workers: **0% implemented**.
 - Premature abstractions or placeholder tables: **None added**.
+
+---
+
+## M3 Review Corrections (local evidence)
+
+- Starting SHA: `b73b4c8db292e3720134cf3a000528c29bdbdd85`; baseline `main`:
+  `90fe3e49e30a18326d483e1de51d9acc3a23df94`.
+- Added forward-only migration `202609210001_m3_review_contract_corrections.sql`:
+  name ceiling 200, request description ceiling 10,000, and durable standard-unit
+  scales (`UN=0`, `M/KG=3`, `H=2`).
+- Regressions: E2E query explicitly returns JSON and preserves every assertion;
+  authenticated test users log out before tenant/role switching; catalog zero price
+  and template config preservation are covered by concurrency tests; DB and unit
+  tests cover textual/scale and exact-money formatting boundaries.
+- Local validation results: `pnpm db:reset:test`, `pnpm db:migrate:test`,
+  `pnpm db:check`, build, 27 unit tests, 24 DB tests, 32 RLS tests, 17 concurrency
+  tests and 10 Playwright E2E tests all passed. Format/check, lint, typecheck and
+  `git diff --check` passed before final closure.
+- Remote CI was not inspected or claimed approved.

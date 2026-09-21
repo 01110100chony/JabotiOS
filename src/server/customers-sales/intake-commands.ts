@@ -97,7 +97,7 @@ export type CloseRequestInput = TenantCommand &
 
 function normalizeDescription(description: string): string {
   const trimmed = description.trim();
-  if (trimmed.length < 1 || trimmed.length > 4000) {
+  if (trimmed.length < 1 || trimmed.length > 10000) {
     throw new DomainCommandError("INVALID_DESCRIPTION");
   }
   return trimmed;

@@ -183,6 +183,8 @@ export function resolveUnitScale(
 ): number {
   const normalizedUnit = unit.trim().toUpperCase();
 
+  const standardScale = STANDARD_UNIT_SCALES[normalizedUnit as StandardUnit];
+
   if (configuredScale !== undefined && configuredScale !== null) {
     if (
       !Number.isInteger(configuredScale) ||
@@ -194,17 +196,33 @@ export function resolveUnitScale(
         `Configured quantity scale must be an integer between 0 and 6, got ${configuredScale}`,
       );
     }
+    if (standardScale !== undefined && configuredScale !== standardScale) {
+      throw new MoneyError(
+        "INVALID_QUANTITY_SCALE",
+        `Unit '${normalizedUnit}' requires quantity scale ${standardScale}, got ${configuredScale}`,
+      );
+    }
     return configuredScale;
   }
 
-  if (normalizedUnit in STANDARD_UNIT_SCALES) {
-    return STANDARD_UNIT_SCALES[normalizedUnit as StandardUnit];
+  if (standardScale !== undefined) {
+    return standardScale;
   }
 
   throw new MoneyError(
     "MISSING_QUANTITY_SCALE",
     `Unit '${unit}' is not a standard unit (UN, M, KG, H) and requires explicit configuredScale (0..6)`,
   );
+}
+
+/** Formats BRL minor units without passing through JavaScript Number. */
+export function formatMoneyMinor(value: bigint | string): string {
+  const minor = typeof value === "bigint" ? value : BigInt(value);
+  const negative = minor < 0n;
+  const absolute = negative ? -minor : minor;
+  const major = absolute / 100n;
+  const cents = (absolute % 100n).toString().padStart(2, "0");
+  return `${negative ? "-" : ""}${major.toString()},${cents}`;
 }
 
 export type ValidatedQuantity = Readonly<{

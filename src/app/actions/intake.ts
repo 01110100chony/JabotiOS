@@ -15,6 +15,8 @@ import {
 } from "@/server/customers-sales/intake-commands";
 import { getApplicationPool } from "@/server/db/pool";
 
+import { requiredClientOperationId } from "./operation-id";
+
 export async function createServiceRequestAction(
   formData: FormData,
 ): Promise<never> {
@@ -36,7 +38,10 @@ export async function createServiceRequestAction(
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/intake`,
+  );
   const correlationId = crypto.randomUUID();
 
   await createServiceRequest(pool, {
@@ -71,7 +76,10 @@ export async function qualifyRequestAction(formData: FormData): Promise<never> {
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/intake`,
+  );
   const correlationId = crypto.randomUUID();
 
   await qualifyRequest(pool, {
@@ -106,7 +114,10 @@ export async function closeRequestAction(formData: FormData): Promise<never> {
     redirect(`/o/${encodeURIComponent(slug)}?error=unauthorized`);
   }
 
-  const clientOperationId = crypto.randomUUID();
+  const clientOperationId = requiredClientOperationId(
+    formData,
+    `/o/${encodeURIComponent(slug)}/intake`,
+  );
   const correlationId = crypto.randomUUID();
 
   await closeRequest(pool, {
