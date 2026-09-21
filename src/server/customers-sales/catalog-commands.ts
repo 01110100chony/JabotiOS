@@ -326,6 +326,13 @@ export async function createCatalogItem(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
 
       const itemId = randomUUID();
       const insertResult = await client.query<CatalogItemRow>(
@@ -437,6 +444,13 @@ export async function updateCatalogItem(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const item = await lockedCatalogItem(client, itemId);
 
       if (item.version !== input.expectedVersion) {
@@ -546,6 +560,13 @@ export async function archiveCatalogItem(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const item = await lockedCatalogItem(client, itemId);
 
       if (item.version !== input.expectedVersion) {

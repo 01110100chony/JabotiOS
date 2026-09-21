@@ -278,6 +278,13 @@ export async function createServiceRequest(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
 
       if (customerId) {
         const customerCheck = await client.query(
@@ -378,6 +385,13 @@ export async function qualifyRequest(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const request = await lockedServiceRequest(client, requestId);
 
       if (request.version !== input.expectedVersion) {
@@ -481,6 +495,13 @@ export async function closeRequest(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const request = await lockedServiceRequest(client, requestId);
 
       if (request.version !== input.expectedVersion) {

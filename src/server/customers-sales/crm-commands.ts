@@ -468,6 +468,13 @@ export async function createCustomer(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
 
       const customerId = randomUUID();
       const insertResult = await client.query<CustomerRow>(
@@ -562,6 +569,13 @@ export async function updateCustomer(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const before = await lockedCustomer(client, input.customerId);
 
       if (before.status !== "ACTIVE") {
@@ -656,6 +670,13 @@ export async function archiveCustomer(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const before = await lockedCustomer(client, input.customerId);
 
       if (before.status === "ARCHIVED") {
@@ -754,6 +775,13 @@ export async function addContact(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const customer = await lockedCustomer(client, input.customerId);
       if (customer.status !== "ACTIVE") {
         throw new DomainCommandError("CUSTOMER_NOT_ACTIVE");
@@ -857,6 +885,13 @@ export async function updateContact(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const before = await lockedContact(client, input.contactId);
 
       if (before.status !== "ACTIVE") {
@@ -955,6 +990,13 @@ export async function archiveContact(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const before = await lockedContact(client, input.contactId);
 
       if (before.status === "ARCHIVED") {
@@ -1054,6 +1096,13 @@ export async function addServiceLocation(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const customer = await lockedCustomer(client, input.customerId);
       if (customer.status !== "ACTIVE") {
         throw new DomainCommandError("CUSTOMER_NOT_ACTIVE");
@@ -1161,6 +1210,13 @@ export async function updateServiceLocation(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const before = await lockedServiceLocation(
         client,
         input.serviceLocationId,
@@ -1272,6 +1328,13 @@ export async function archiveServiceLocation(
       if (replay) return replay;
 
       await lockOrganization(client);
+      const lockedReplay = await replayedResult(
+        client,
+        input.organizationId,
+        input.clientOperationId,
+        requestHash,
+      );
+      if (lockedReplay) return lockedReplay;
       const before = await lockedServiceLocation(
         client,
         input.serviceLocationId,

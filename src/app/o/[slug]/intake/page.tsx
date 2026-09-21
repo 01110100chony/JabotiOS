@@ -87,10 +87,14 @@ export default async function IntakePage({
   };
 
   // Load active customers for selection dropdown
-  const { items: customers } = await customerSearch(pool, {
-    organizationId: organization.id,
-    verifiedUserId: session.userId,
-  });
+  const { items: customers } = await customerSearch(
+    pool,
+    {
+      organizationId: organization.id,
+      verifiedUserId: session.userId,
+    },
+    { status: "ACTIVE" },
+  );
 
   return (
     <main className="app-shell">

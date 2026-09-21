@@ -76,6 +76,124 @@ afterAll(async () => {
 });
 
 describe("M3.1 CRM Commands and Concurrency", () => {
+  test("serializes the same client operation across two database connections", async () => {
+    const clientOperationId = randomUUID();
+    const correlationId = randomUUID();
+    const applicationSuffix = runKey.slice(0, 12);
+    const firstPool = new Pool({
+      connectionString: `postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/jabotios_test?application_name=m3-idem-a-${applicationSuffix}`,
+      max: 1,
+    });
+    const secondPool = new Pool({
+      connectionString: `postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/jabotios_test?application_name=m3-idem-b-${applicationSuffix}`,
+      max: 1,
+    });
+    let firstBackendPid: number | undefined;
+    let secondBackendPid: number | undefined;
+    firstPool.on("connect", (client) => {
+      void client
+        .query<{ pid: number }>("SELECT pg_backend_pid() AS pid")
+        .then((result) => {
+          firstBackendPid = result.rows[0]?.pid;
+        });
+    });
+    secondPool.on("connect", (client) => {
+      void client
+        .query<{ pid: number }>("SELECT pg_backend_pid() AS pid")
+        .then((result) => {
+          secondBackendPid = result.rows[0]?.pid;
+        });
+    });
+    const blocker = await userPool.connect();
+    let blockerReleased = false;
+    let calls:
+      | readonly [
+          ReturnType<typeof createCustomer>,
+          ReturnType<typeof createCustomer>,
+        ]
+      | undefined;
+
+    const input = {
+      organizationId,
+      verifiedUserId: ownerId,
+      clientOperationId,
+      correlationId,
+      displayName: `Concurrent customer ${applicationSuffix}`,
+      kind: "BUSINESS" as const,
+    };
+
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query(
+        `SELECT
+           set_config('app.mode', 'USER', true),
+           set_config('app.organization_id', $1, true),
+           set_config('app.user_id', $2, true),
+           set_config('app.capability_id', '', true),
+           set_config('app.system_operation', '', true),
+           set_config('app.claim_id', '', true),
+           set_config('app.claim_token', '', true),
+           set_config('app.claim_generation', '', true),
+           set_config('app.command_name', 'CreateCustomer', true)`,
+        [organizationId, ownerId],
+      );
+      await blocker.query("SELECT app_private.lock_organization()");
+
+      calls = [
+        createCustomer(firstPool, input),
+        createCustomer(secondPool, input),
+      ] as const;
+
+      let waitingConnections = 0;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        if (firstBackendPid && secondBackendPid) {
+          const waiting = await blocker.query<{ count: string }>(
+            `SELECT count(DISTINCT pid)::text AS count
+             FROM pg_locks
+             WHERE pid = ANY($1::integer[])
+               AND granted = false`,
+            [[firstBackendPid, secondBackendPid]],
+          );
+          waitingConnections = Number(waiting.rows[0]?.count ?? "0");
+        }
+        if (waitingConnections === 2) break;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      expect(waitingConnections).toBe(2);
+
+      await blocker.query("ROLLBACK");
+      blocker.release();
+      blockerReleased = true;
+
+      const [first, second] = await Promise.all(calls);
+      expect(first.entityId).toBe(second.entityId);
+      expect([first.replayed, second.replayed].sort()).toEqual([false, true]);
+
+      const counts = runTestSql(`
+        SELECT
+          (SELECT count(*) FROM app.customers
+           WHERE organization_id = '${organizationId}'
+             AND client_operation_id = '${clientOperationId}') || '|' ||
+          (SELECT count(*) FROM app.command_receipts
+           WHERE organization_id = '${organizationId}'
+             AND command_name = 'CreateCustomer'
+             AND client_operation_id = '${clientOperationId}') || '|' ||
+          (SELECT count(*) FROM app.audit_events
+           WHERE organization_id = '${organizationId}'
+             AND command_name = 'CreateCustomer'
+             AND client_operation_id = '${clientOperationId}');
+      `);
+      expect(counts).toBe("1|1|1");
+    } finally {
+      if (!blockerReleased) {
+        await blocker.query("ROLLBACK");
+        blocker.release();
+      }
+      if (calls) await Promise.allSettled(calls);
+      await Promise.all([firstPool.end(), secondPool.end()]);
+    }
+  });
+
   test("creates, updates, and archives a customer with idempotency and audit trail", async () => {
     const opId = randomUUID();
     const corrId = randomUUID();
@@ -383,7 +501,7 @@ describe("M3.1 CRM Commands and Concurrency", () => {
     expect(archiveResult.replayed).toBe(false);
   });
 
-  test("customerSearch performs prefix search and pagination", async () => {
+  test("customerSearch performs prefix search, status filtering, and pagination", async () => {
     const searchPrefix = `PrefSearch${runKey.slice(0, 6)}`;
     await createCustomer(userPool, {
       organizationId,
@@ -409,14 +527,42 @@ describe("M3.1 CRM Commands and Concurrency", () => {
       displayName: `Other Client ${runKey}`,
       kind: "PERSON",
     });
+    const archived = await createCustomer(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      clientOperationId: randomUUID(),
+      correlationId: randomUUID(),
+      displayName: `${searchPrefix} Archived`,
+      kind: "BUSINESS",
+    });
+    await archiveCustomer(userPool, {
+      organizationId,
+      verifiedUserId: ownerId,
+      clientOperationId: randomUUID(),
+      correlationId: randomUUID(),
+      customerId: archived.entityId,
+      expectedVersion: "1",
+      reason: "Archived selector fixture",
+    });
 
     const searchResult = await customerSearch(
       userPool,
       { organizationId, verifiedUserId: ownerId },
       { prefix: searchPrefix.toLowerCase() },
     );
-    expect(searchResult.total).toBe(2);
-    expect(searchResult.items).toHaveLength(2);
+    expect(searchResult.total).toBe(3);
+    expect(searchResult.items).toHaveLength(3);
     expect(searchResult.items[0]?.display_name).toContain(searchPrefix);
+
+    const activeSearchResult = await customerSearch(
+      userPool,
+      { organizationId, verifiedUserId: ownerId },
+      { prefix: searchPrefix.toLowerCase(), status: "ACTIVE" },
+    );
+    expect(activeSearchResult.total).toBe(2);
+    expect(activeSearchResult.items).toHaveLength(2);
+    expect(
+      activeSearchResult.items.every((item) => item.status === "ACTIVE"),
+    ).toBe(true);
   });
 });
