@@ -127,3 +127,4 @@ Executed after clean database reset against PostgreSQL 18.6:
   tests and 10 Playwright E2E tests all passed. Format/check, lint, typecheck and
   `git diff --check` passed before final closure.
 - Remote CI was not inspected or claimed approved.
+- Implementation closure SHA: `91c1c05a4565f67cb4c21e18889f8003dc6f17f0`.

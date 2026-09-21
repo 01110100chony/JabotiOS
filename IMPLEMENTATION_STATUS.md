@@ -316,7 +316,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Freeze conflicts: none.
 - Residual limitations: this worktree is on detached `HEAD`; this is recorded state, not a blocker, and the user prohibited branch changes.
 
-### M3 review corrections — IN_PROGRESS
+### M3 review corrections — PASS
 
 - Starting SHA: `b73b4c8db292e3720134cf3a000528c29bdbdd85`; baseline `main`:
   `90fe3e49e30a18326d483e1de51d9acc3a23df94`.
@@ -329,3 +329,4 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   DB reset/migrate/check and `git diff --check` were also run; final post-format
   gate and closure SHA are recorded with the review commit.
 - Remote CI: not claimed; no remote execution was inspected for this review commit.
+- Implementation closure SHA: `91c1c05a4565f67cb4c21e18889f8003dc6f17f0`.
