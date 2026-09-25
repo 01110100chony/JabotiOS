@@ -1,0 +1,428 @@
+.errorMessage {
+  max-width: 720px;
+  margin-bottom: 24px;
+  border: 1px solid var(--status-danger-text);
+  border-radius: var(--radius-control);
+  padding: 12px 16px;
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  font-size: 15px;
+}
+
+.createDisclosure {
+  max-width: 720px;
+  margin-bottom: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.createDisclosure summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.createDisclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.createDisclosure summary::before {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border-control);
+  border-radius: 4px;
+  content: "+";
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.createDisclosure[open] summary::before {
+  content: "−";
+}
+
+.createDisclosure[open] summary {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.createBody {
+  padding: 24px;
+}
+
+.formHelp {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.createForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+
+.field,
+.fieldWide {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.fieldWide,
+.formActions {
+  grid-column: 1 / -1;
+}
+
+.createForm label,
+.searchForm label {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.createForm :is(input, select),
+.searchForm input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.createForm :is(input, select)::placeholder,
+.searchForm input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.formActions {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 24px;
+}
+
+.primaryButton {
+  min-height: 48px;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-control);
+  padding: 10px 20px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primaryButton:hover {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+.primaryButton:active {
+  border-color: var(--brand-pressed);
+  background: var(--brand-pressed);
+}
+
+.listSection {
+  min-width: 0;
+}
+
+.listHeading {
+  margin-bottom: 16px;
+}
+
+.listHeading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.listHeading p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.searchForm {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.searchField {
+  width: min(100%, 360px);
+  display: grid;
+  gap: 8px;
+}
+
+.searchButton,
+.pageLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  padding: 8px 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.searchButton:hover,
+.pageLink:hover {
+  background: var(--surface-subtle);
+}
+
+.tableWrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.customerTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.customerTable th {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 16px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: left;
+}
+
+.customerTable th:first-child {
+  width: 29%;
+}
+
+.customerTable th:nth-child(2) {
+  width: 13%;
+}
+
+.customerTable th:nth-child(3) {
+  width: 25%;
+}
+
+.customerTable th:nth-child(4) {
+  width: 20%;
+}
+
+.customerTable td {
+  min-height: 56px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 14px 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.customerTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.customerTable tbody tr:hover,
+.customerTable tbody tr:focus-within {
+  background: var(--surface-subtle);
+}
+
+.customerTable td:first-child {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.customerLink {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration-color: var(--border-control);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.customerLink:hover {
+  text-decoration-color: currentColor;
+}
+
+.contact {
+  display: grid;
+  gap: 2px;
+}
+
+.statusBadge {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-badge);
+  padding: 4px 8px;
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.mobileList {
+  display: none;
+}
+
+.emptyState {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  padding: 32px 24px;
+  background: var(--surface);
+}
+
+.emptyState h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.emptyState p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  .createDisclosure {
+    margin-bottom: 24px;
+  }
+
+  .createDisclosure summary {
+    padding: 12px 16px;
+  }
+
+  .createBody {
+    padding: 16px;
+  }
+
+  .createForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .searchForm {
+    display: grid;
+  }
+
+  .searchField {
+    width: 100%;
+  }
+
+  .searchButton,
+  .primaryButton {
+    width: 100%;
+  }
+
+  .tableWrap {
+    display: none;
+  }
+
+  .mobileList {
+    display: grid;
+    margin: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-surface);
+    padding: 0;
+    background: var(--surface);
+    list-style: none;
+  }
+
+  .mobileItem {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .mobileItem:last-child {
+    border-bottom: 0;
+  }
+
+  .mobileItemTop {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mobileItem p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .pagination {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 360px) {
+  .mobileItemTop {
+    display: grid;
+    gap: 8px;
+  }
+
+  .pagination {
+    display: grid;
+    justify-items: stretch;
+    text-align: center;
+  }
+}

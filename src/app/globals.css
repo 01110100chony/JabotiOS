@@ -1,5 +1,37 @@
 :root {
   color-scheme: light;
+  --canvas: #f7f7f4;
+  --sidebar: #efefeb;
+  --surface: #ffffff;
+  --surface-subtle: #f1f2ef;
+  --surface-raised: #ffffff;
+  --text-primary: #111318;
+  --text-secondary: #62666e;
+  --border-subtle: #e4e5e7;
+  --border-control: #858b94;
+  --brand: #b83280;
+  --brand-hover: #a1286f;
+  --brand-pressed: #8d215f;
+  --brand-subtle: #f6e7ef;
+  --on-brand: #ffffff;
+  --focus: #b83280;
+  --scrim: rgb(17 19 24 / 40%);
+  --status-neutral-text: #59616d;
+  --status-neutral-bg: #eef0f2;
+  --status-danger-text: #b42336;
+  --status-danger-bg: #fcecef;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-badge: 6px;
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --radius-overlay: 16px;
   font-family:
     Inter,
     ui-sans-serif,
