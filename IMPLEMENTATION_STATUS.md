@@ -2,16 +2,18 @@
 
 ## Execution authority
 
-- Authorized scope: milestones `M0`, `M1`, and `M2`; active authorization is
-  limited to `M2.1` followed by `M2.2` and the integrated M2 regression.
+- Authorized scope: milestones `M0`, `M1`, `M2`, and `M3`; active authorization is
+  limited to `M3.1` followed by `M3.2`, `M3.3` and the integrated M3 regression.
 - M1 authorization received: 2026-09-15 in the current Codex session.
 - M2 authorization received: 2026-09-16 in the current Codex session.
+- M3 authorization received: 2026-09-17 in the current Antigravity session (AGYTASK.txt).
 - Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version `1.1-final`.
 - Approved plan SHA-256 (canonical LF bytes): `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
 - M1 starting Git SHA: `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M2 starting Git SHA: `a321ed985144407eff01cfe607e6fe5052b53c9b`.
-- Branch at start: detached `HEAD`; the same commit is referenced by `codex/m0-1-execution-ledger` in a different worktree. No branch was created or switched.
-- Active worktree: `C:\Users\garot\.codex\worktrees\cbbe\JabotiOS`.
+- M3 starting Git SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
+- Branch at start: `01110100chony/m3-agy-orch`.
+- Active worktree: `C:\Users\garot\orca\workspaces\JabotiOS\m3-agy-orch`.
 - Authority mode / database role: local implementation session; M1 migrations
   use the isolated test administrator only to create the contract roles, then
   execute owned DDL as `app_migrator`. Runtime gates connect as the actual
@@ -47,27 +49,28 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M2`
-- Active step: M2 closed.
-- Milestone status: `PASS` (M2.1, M2.2 and integrated regression `PASS`).
-- M0 prerequisite: `PASS` at closure SHA
-  `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
-- Integrated implementation SHA: the M1.3 closure commit containing this
-  ledger; its exact SHA is returned in the execution handoff.
-- Final Git SHA: the evidence-closure commit containing this ledger; its exact
-  SHA is returned by `git rev-parse HEAD` and recorded in the execution handoff
-  because a commit cannot embed its own hash.
+- Milestone: `M3`
+- Active step: M3 targeted idempotency/intake correction (closed).
+- Milestone status: `PASS`
+- M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
+- M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
+- M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
+- Integrated implementation SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
 
-| Step | Status | Objective / contracts                                                                                         | Evidence                                          |
-| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`  |
-| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md` |
-| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md` |
-| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md` |
-| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md` |
-| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md` |
-| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md` |
-| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md` |
+| Step | Status | Objective / contracts                                                                                         | Evidence                                                   |
+| ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| M0.1 | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check` | `docs/implementation/evidence/M0.1/preflight.md`           |
+| M0.2 | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                              | `docs/implementation/evidence/M0.2/validation.md`          |
+| M0.3 | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path           | `docs/implementation/evidence/M0.3/validation.md`          |
+| M1.1 | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity              | `docs/implementation/evidence/M1.1/validation.md`          |
+| M1.2 | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                  | `docs/implementation/evidence/M1.2/validation.md`          |
+| M1.3 | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                            | `docs/implementation/evidence/M1.3/validation.md`          |
+| M2.1 | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                     | `docs/implementation/evidence/M2.1/validation.md`          |
+| M2.2 | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                        | `docs/implementation/evidence/M2.2/validation.md`          |
+| M3.1 | `PASS` | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                               | `docs/implementation/evidence/M3.1/validation.md`          |
+| M3.2 | `PASS` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                | `docs/implementation/evidence/M3.2/validation.md`          |
+| M3.3 | `PASS` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                 | `docs/implementation/evidence/M3.3/validation.md`          |
+| M3   | `PASS` | Integrated M3 regression: clean DB, forward-only migrations, full test matrix, production build               | `docs/implementation/evidence/M3/integrated-validation.md` |
 
 ## Change and evidence ledger
 
@@ -193,6 +196,69 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Format, lint, typecheck, production build and whitespace check `PASS`.
 - Evidence: `docs/implementation/evidence/M2/integrated-validation.md`.
 
+### M3.1 — PASS
+
+- Prerequisite: M2 integrated regression `PASS` at SHA
+  `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
+- Migration: `202609170001_m3_1_crm_foundation.sql`.
+- Application/database: T04 (`customers`), T05 (`contacts`), T06 (`service_locations`);
+  named commands (`CreateCustomer`, `UpdateCustomer`, `ArchiveCustomer`, `AddContact`,
+  `UpdateContact`, `ArchiveContact`, `AddServiceLocation`, `UpdateServiceLocation`,
+  `ArchiveServiceLocation`); queries (`CustomerSearch`, `CustomerHistory`,
+  `CustomerContacts`, `CustomerLocations`, `AssignedCustomerContext`,
+  `AssignedOperationalContacts`, `AssignedLocation`); tenant-safe composite FKs;
+  RLS CRM; optimistic concurrency; immutability triggers; atomic audit/receipts.
+- Tests: clean PostgreSQL reset and 5/5 migration chain `PASS`; DB check (9 app tables)
+  `PASS`; DB 17/17, RLS 19/19, concurrency 12/12, unit 10/10 `PASS`; format, lint,
+  typecheck and `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M3.1/validation.md`.
+
+### M3.2 — PASS
+
+- Prerequisite: M3.1 `PASS` at commit `48e10bb526a635848bb4ee6db0ef6ea2f861ba4f`.
+- Migration: `202609170002_m3_2_intake_and_catalog.sql`.
+- Application/database: T07 (`service_requests`) permitted prefix and T08 (`catalog_items`);
+  named commands (`CreateServiceRequest`, `QualifyRequest`, `CloseRequest`, `CreateCatalogItem`,
+  `UpdateCatalogItem`, `ArchiveCatalogItem`); queries (`OpenIntake`, `ServiceRequestById`,
+  `ActiveCatalog`, `CatalogItemById`, `CatalogTemplate`); library `MONEY-001` with BRL currency
+  invariant, 9e15 ceiling, exact lexical decimal validation, scale bounds 0..6, standard unit
+  defaults, single HALF_UP line subtotal rounding, discount deduction validation, and
+  Hamilton-Hare deterministic rate distribution with position and UUID tie-breaking; RLS SALES;
+  optimistic concurrency; immutability triggers; atomic audit and receipts.
+- Tests: clean PostgreSQL reset and 6/6 migration chain `PASS`; DB check (11 app tables)
+  `PASS`; DB 23/23, RLS 32/32, concurrency 16/16, unit 26/26 `PASS`; format, lint,
+  typecheck, build, and `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M3.2/validation.md`.
+
+### M3.3 — PASS
+
+- Prerequisite: M3.2 `PASS` at commit `495ef30e527f3747d7c17d23d86f79024f22ae1e`.
+- Migration: None (UI and BFF server actions over existing T04–T08 schema).
+- Application/BFF: Server actions for CRM (`createCustomerAction`, `updateCustomerAction`, `archiveCustomerAction`, `addContactAction`, `archiveContactAction`, `addServiceLocationAction`, `archiveServiceLocationAction`), Intake (`createServiceRequestAction`, `qualifyRequestAction`, `closeRequestAction`), and Catalog (`createCatalogItemAction`, `updateCatalogItemAction`, `archiveCatalogItemAction`); pages for `/o/[slug]/customers`, `/o/[slug]/customers/[customerId]`, `/o/[slug]/intake`, and `/o/[slug]/catalog`; strict tenant context and OWNER/MANAGER authorization on every action and page; WORKER broad CRM/intake access denied; responsive mobile-first UI with no future milestone features.
+- Tests: unit 26/26, DB 23/23, RLS 32/32, concurrency 16/16, Playwright E2E 10/10 `PASS` (including `m3-3-flow.spec.ts` proving full customer -> contact/location -> catalog -> request -> qualified lifecycle, direct database state assertion, tenant B isolation, altered slug rejection, and WORKER access denial); format, lint, typecheck, production build, and `git diff --check` `PASS`.
+- Evidence: `docs/implementation/evidence/M3.3/validation.md`.
+
+### M3 Integrated Regression — PASS
+
+- Prerequisite: M3.1, M3.2, and M3.3 `PASS`.
+- Starting SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442` (Merge M2).
+- M3 Commits: `48e10bb` (M3.1), `495ef30` (M3.2), `fff35eb` (M3.3).
+- Clean database reset and 7 forward-only migrations applied without warning; schema verification passed with 11 app tables, 0 public relations.
+- Suites executed:
+  - `pnpm format:check` (Prettier): `PASS`
+  - `pnpm lint` (ESLint): `PASS` (0 warnings, 0 errors)
+  - `pnpm typecheck` (TypeScript strict): `PASS`
+  - `pnpm test:unit`: 5 files, 26 tests `PASS`
+  - `pnpm test:db`: 5 files, 23 tests `PASS`
+  - `pnpm test:rls`: 4 files, 32 tests `PASS`
+  - `pnpm test:concurrency`: 4 files, 16 tests `PASS`
+  - `pnpm test:e2e`: 3 files, 10 tests `PASS` (Playwright chromium)
+  - `pnpm build`: Next.js 16 production build `PASS`
+  - `git diff --check`: `PASS`
+- Main gate proven: `customer -> service request -> qualified request` verified end-to-end in database, RLS, and UI.
+- Strict scope boundary verified: no quotes, quote revisions, convert request, jobs, visits, orders, payments, anonymization, or automated dedupe.
+- Evidence: `docs/implementation/evidence/M3/integrated-validation.md`.
+
 ## Decisions, deviations and findings
 
 - Implementation decisions:
@@ -249,3 +315,62 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Plan blockers: none.
 - Freeze conflicts: none.
 - Residual limitations: this worktree is on detached `HEAD`; this is recorded state, not a blocker, and the user prohibited branch changes.
+
+### M3 review corrections — PASS
+
+- Starting SHA: `b73b4c8db292e3720134cf3a000528c29bdbdd85`; baseline `main`:
+  `90fe3e49e30a18326d483e1de51d9acc3a23df94`.
+- Scope: E2E SQL JSON result, catalog zero/null money handling and exact formatting,
+  client operation keys across M3 Server Actions, list pagination, and only the
+  confirmed M3 text/unit/template-config validation divergences.
+- Database: forward-only migration `202609210001_m3_review_contract_corrections.sql`.
+- Evidence completed on the integrated worktree: build `PASS`; unit 27/27; DB 24/24;
+  RLS 32/32; concurrency 17/17; E2E 10/10. Format, format check, lint, typecheck,
+  DB reset/migrate/check and `git diff --check` were also run; final post-format
+  gate and closure SHA are recorded with the review commit.
+- Remote CI: not claimed; no remote execution was inspected for this review commit.
+- Implementation closure SHA: `91c1c05a4565f67cb4c21e18889f8003dc6f17f0`.
+
+### M3 targeted idempotency/intake correction — PASS
+
+- Authorization: user-requested minimal corrective work on M3 only.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, version
+  `1.1-final`, canonical LF SHA-256
+  `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting branch/SHA: `01110100chony/m3-agy-orch` at
+  `c026a14af0b4f97ff57de53922b55ea0a6162d67` with a clean worktree.
+- Targeted contracts: universal command idempotency; E04/T04 customers;
+  E07/T07 service requests; E08/T08 catalog; M3.1-M3.3 acceptance evidence.
+- Objective: prove same-operation concurrent replay with two real PostgreSQL
+  connections; correct only affected M3 command ordering if reproduced; exclude
+  archived customers from intake creation/qualification selectors by reusing the
+  active-customer query; rerun applicable M3 gates.
+- Defect result: reproduced before the fix. Two controlled runtime connections both
+  observed the receipt as absent before the organization lock; the second transaction
+  later failed at `command_receipts_operation_uk` instead of returning replay.
+- Root cause: the 15 M3 CRM/intake/catalog commands checked the receipt only before
+  acquiring the organization lock. They serialized mutations but did not recheck the
+  receipt after the winning transaction committed.
+- Correction: all 15 affected commands now recheck the same receipt/hash immediately
+  after `lock_organization()` and before aggregate reads or mutations. The existing
+  initial lookup remains a replay fast path. No lock/helper/schema change was added.
+- Intake correction: the shared customer query used by both creation and qualification
+  selectors now passes the existing `status: "ACTIVE"` filter. Server-side active-state
+  validation remains unchanged.
+- Database objects/migrations: none.
+- Explicit non-goals: global idempotency refactor, new lock mechanism, autocomplete,
+  new pagination, new UI components, or any post-M3 capability.
+- Reproduction evidence before correction: targeted M3.1 concurrency run failed 1/5
+  with duplicate key `command_receipts_operation_uk` from `recordResult`.
+- Local validation on implementation SHA
+  `22e26db82920eee5e179fe53d55fb0bed6fa7401`: clean DB reset `PASS`; migrations
+  7/7 `PASS`; DB check `PASS` (PostgreSQL 18.6, 11 app tables, 0 public relations);
+  format, lint, typecheck and build `PASS`; unit 27/27, DB 24/24, RLS 32/32,
+  concurrency 18/18 and Playwright 10/10 `PASS`; `git diff --check` `PASS` before
+  the implementation commit.
+- Remote CI: not run or inspected; no remote approval is claimed.
+- Residual limitations: the concurrent regression exercises `CreateCustomer` as the
+  representative M3 command while static review verifies the identical post-lock
+  recheck in all 15 affected commands. No provider/production validation was in scope.
+- Evidence: `docs/implementation/evidence/M3/integrated-validation.md`.
+- Implementation closure SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.

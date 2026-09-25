@@ -13,6 +13,7 @@ const users = [
   "multi@example.test",
   "suspended@example.test",
   "suspended-owner@example.test",
+  "worker@example.test",
 ] as const;
 
 function runScript(script: string): void {
@@ -80,7 +81,8 @@ export default async function globalSetup(): Promise<void> {
       ('${userId("one@example.test")}', 'one@example.test'),
       ('${userId("multi@example.test")}', 'multi@example.test'),
       ('${userId("suspended@example.test")}', 'suspended@example.test'),
-      ('${userId("suspended-owner@example.test")}', 'suspended-owner@example.test');
+      ('${userId("suspended-owner@example.test")}', 'suspended-owner@example.test'),
+      ('${userId("worker@example.test")}', 'worker@example.test');
 
     INSERT INTO app.organizations (
       id, organization_id, provenance_source, correlation_id,
@@ -101,6 +103,19 @@ export default async function globalSetup(): Promise<void> {
        'Equipe Suspensa', 'equipe-suspensa', 'America/Sao_Paulo', 'BRL', 'ACTIVE', true, false,
        'MANUAL', 'ENABLED', 5, 1073741824);
 
+    INSERT INTO app.retention_policies (
+      id, organization_id, provenance_source, correlation_id, client_operation_id,
+      data_class, policy_version, status
+    )
+    SELECT
+      gen_random_uuid(), org.id, 'SYSTEM', '${correlation()}', '${operation()}',
+      cls, 1, 'DRAFT'
+    FROM app.organizations org
+    CROSS JOIN unnest(ARRAY[
+      'FINANCIAL', 'AUDIT', 'OPERATIONAL_FILE', 'ISSUED_DOCUMENT',
+      'RAW_PROVIDER', 'TEMPORARY', 'EXPORT', 'BACKUP'
+    ]) AS cls;
+
     INSERT INTO app.memberships (
       id, organization_id, provenance_source, correlation_id,
       client_operation_id, user_id, role, status, display_name, activated_at,
@@ -108,6 +123,8 @@ export default async function globalSetup(): Promise<void> {
     ) VALUES
       ('${membership()}', '${organizations.one}', 'SYSTEM', '${correlation()}', '${operation()}',
        '${userId("one@example.test")}', 'OWNER', 'ACTIVE', 'One Owner', transaction_timestamp(), NULL),
+      ('${membership()}', '${organizations.one}', 'SYSTEM', '${correlation()}', '${operation()}',
+       '${userId("worker@example.test")}', 'WORKER', 'ACTIVE', 'One Worker', transaction_timestamp(), NULL),
       ('${membership()}', '${organizations.multiAlpha}', 'SYSTEM', '${correlation()}', '${operation()}',
        '${userId("multi@example.test")}', 'OWNER', 'ACTIVE', 'Multi Owner', transaction_timestamp(), NULL),
       ('${membership()}', '${organizations.multiBeta}', 'SYSTEM', '${correlation()}', '${operation()}',
