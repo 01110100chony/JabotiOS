@@ -6,12 +6,17 @@ import {
   createServiceRequestAction,
   qualifyRequestAction,
 } from "@/app/actions/intake";
+import { AppShell } from "@/app/components/app-shell";
 import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
+import { PageHeader } from "@/app/components/page-header";
 import { resolveOrganizationBySlug } from "@/server/access/organization-context";
 import { requireVerifiedSession } from "@/server/auth/session";
 import { customerSearch } from "@/server/customers-sales/crm-queries";
 import { openIntake } from "@/server/customers-sales/intake-queries";
 import { getApplicationPool } from "@/server/db/pool";
+
+import workspace from "@/app/components/workspace.module.css";
+import styles from "./intake.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +30,18 @@ const PAGE_SIZE = 25;
 function pageNumber(value: string | undefined): number {
   const page = Number(value);
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+function sourceLabel(source: string): string {
+  const labels: Record<string, string> = {
+    WHATSAPP_LINK: "WhatsApp",
+    PHONE: "Telefone",
+    IN_PERSON: "Presencial",
+    EMAIL: "E-mail",
+    REFERRAL: "Indicação",
+    MANUAL: "Manual / Balcão",
+  };
+  return labels[source] ?? source;
 }
 
 export default async function IntakePage({
@@ -97,274 +114,300 @@ export default async function IntakePage({
   );
 
   return (
-    <main className="app-shell">
-      <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
-      <header className="shell-header">
-        <div>
-          <p className="eyebrow">Intake · Demandas</p>
-          <h1>Demandas de Serviço</h1>
-          <p className="supporting-copy">
-            {organization.name} · {visibleRequests.length} demanda(s) listada(s)
-          </p>
-        </div>
-        <Link className="secondary-button" href={`/o/${organization.slug}`}>
-          Voltar
-        </Link>
-      </header>
-
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
-
+    <AppShell
+      organization={organization}
+      userEmail={session.email}
+      currentPage="intake"
+    >
+      <ClientScopeCleaner scope={session.userId + ":" + organization.id} />
+      <PageHeader
+        context="Relacionamento"
+        title="Demandas"
+        description="Registre, qualifique e acompanhe as demandas abertas."
+      />
       {error ? (
-        <div className="form-message" role="alert">
-          Ocorreu um erro: {error}
+        <div className={workspace.errorMessage} role="alert">
+          Não foi possível processar a demanda. Revise os dados e tente
+          novamente.
         </div>
       ) : null}
 
-      {/* Formulário de nova demanda */}
-      <section className="workspace-card" aria-labelledby="new-request-title">
-        <h2 id="new-request-title">Nova demanda</h2>
-        <form action={createServiceRequestAction} className="stack-form">
-          <input type="hidden" name="slug" value={organization.slug} />
-          <input
-            type="hidden"
-            name="clientOperationId"
-            value={crypto.randomUUID()}
-          />
-
-          <div>
-            <label htmlFor="description">Descrição da demanda *</label>
+      <details
+        className={workspace.disclosure}
+        open={visibleRequests.length === 0}
+      >
+        <summary>Nova demanda</summary>
+        <div className={workspace.disclosureBody}>
+          <form action={createServiceRequestAction} className={workspace.form}>
+            <input type="hidden" name="slug" value={organization.slug} />
             <input
-              id="description"
-              name="description"
-              type="text"
-              required
-              maxLength={10000}
-              placeholder="Ex: Confecção de 500 camisetas em malha PV com estampa frontal"
+              type="hidden"
+              name="clientOperationId"
+              value={crypto.randomUUID()}
             />
-          </div>
+            <div className={workspace.fieldWide}>
+              <label htmlFor="description">Descrição da demanda *</label>
+              <input
+                id="description"
+                name="description"
+                type="text"
+                required
+                maxLength={10000}
+                placeholder="Ex: Confecção de 500 camisetas em malha PV com estampa frontal"
+              />
+            </div>
+            <div className={workspace.field}>
+              <label htmlFor="source">Canal de origem *</label>
+              <select id="source" name="source" defaultValue="WHATSAPP_LINK">
+                <option value="WHATSAPP_LINK">WhatsApp Link</option>
+                <option value="PHONE">Telefone</option>
+                <option value="IN_PERSON">Presencial</option>
+                <option value="EMAIL">E-mail</option>
+                <option value="REFERRAL">Indicação</option>
+                <option value="MANUAL">Manual / Balcão</option>
+              </select>
+            </div>
+            <div className={workspace.field}>
+              <label htmlFor="customerId">Cliente associado (opcional)</label>
+              <select id="customerId" name="customerId" defaultValue="">
+                <option value="">Demanda sem cliente identificado</option>
+                {customers.map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.display_name} ({customer.kind})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={workspace.formActions}>
+              <button className={workspace.primaryButton} type="submit">
+                Registrar demanda
+              </button>
+            </div>
+          </form>
+        </div>
+      </details>
 
+      <section
+        className={workspace.section}
+        aria-labelledby="intake-list-title"
+      >
+        <div className={workspace.sectionHeader}>
           <div>
-            <label htmlFor="source">Canal de origem *</label>
-            <select id="source" name="source" defaultValue="WHATSAPP_LINK">
-              <option value="WHATSAPP_LINK">WhatsApp Link</option>
-              <option value="PHONE">Telefone</option>
-              <option value="IN_PERSON">Presencial</option>
-              <option value="EMAIL">E-mail</option>
-              <option value="REFERRAL">Indicação</option>
-              <option value="MANUAL">Manual / Balcão</option>
-            </select>
+            <h2 id="intake-list-title">Demandas abertas</h2>
+            <p>{visibleRequests.length} nesta página</p>
           </div>
-
-          <div>
-            <label htmlFor="customerId">Cliente associado (opcional)</label>
-            <select id="customerId" name="customerId" defaultValue="">
-              <option value="">-- Demanda sem cliente identificado --</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.display_name} ({c.kind})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button type="submit">Registrar demanda</button>
-        </form>
-      </section>
-
-      {/* Lista de demandas com filtro de status */}
-      <section className="workspace-card" aria-labelledby="list-title">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "1rem",
-          }}
-        >
-          <h2 id="list-title">Lista de demandas</h2>
-          <div className="action-row">
+          <nav className={workspace.filterNav} aria-label="Filtrar demandas">
             <Link
-              className={`badge ${!statusFilter ? "badge-qualified" : ""}`}
-              href={`/o/${organization.slug}/intake`}
+              className={
+                workspace.filterLink +
+                (!filterParam ? " " + workspace.filterActive : "")
+              }
+              href={"/o/" + organization.slug + "/intake"}
+              aria-current={!filterParam ? "page" : undefined}
             >
               Todas abertas
             </Link>
             <Link
-              className={`badge ${statusFilter === "OPEN" ? "badge-open" : ""}`}
-              href={`/o/${organization.slug}/intake?status=OPEN`}
+              className={
+                workspace.filterLink +
+                (filterParam === "OPEN" ? " " + workspace.filterActive : "")
+              }
+              href={"/o/" + organization.slug + "/intake?status=OPEN"}
+              aria-current={filterParam === "OPEN" ? "page" : undefined}
             >
-              Apenas Novas (OPEN)
+              Novas
             </Link>
             <Link
-              className={`badge ${statusFilter === "QUALIFIED" ? "badge-qualified" : ""}`}
-              href={`/o/${organization.slug}/intake?status=QUALIFIED`}
+              className={
+                workspace.filterLink +
+                (filterParam === "QUALIFIED"
+                  ? " " + workspace.filterActive
+                  : "")
+              }
+              href={"/o/" + organization.slug + "/intake?status=QUALIFIED"}
+              aria-current={filterParam === "QUALIFIED" ? "page" : undefined}
             >
-              Apenas Qualificadas (QUALIFIED)
+              Qualificadas
             </Link>
+          </nav>
+        </div>
+
+        {visibleRequests.length === 0 ? (
+          <div className={workspace.emptyState}>
+            <h3>
+              {filterParam
+                ? "Nenhuma demanda neste filtro"
+                : "Nenhuma demanda aberta"}
+            </h3>
+            <p>
+              {filterParam
+                ? "Escolha outro filtro para ver as demandas abertas."
+                : "Registre a primeira demanda para começar."}
+            </p>
           </div>
-        </div>
-
-        <div className="entity-list">
-          {visibleRequests.length === 0 ? (
-            <p className="empty-state">Nenhuma demanda encontrada.</p>
-          ) : (
-            visibleRequests.map((req) => (
-              <article key={req.id} className="entity-card">
-                <div>
+        ) : (
+          <div className={styles.requestList}>
+            {visibleRequests.map((request) => (
+              <article key={request.id} className={styles.request}>
+                <div className={styles.requestHeader}>
                   <span
-                    className={`badge ${req.status === "OPEN" ? "badge-open" : req.status === "QUALIFIED" ? "badge-qualified" : "badge-closed"}`}
+                    className={
+                      request.status === "OPEN"
+                        ? workspace.statusNeutral
+                        : workspace.statusInfo
+                    }
                   >
-                    {req.status}
+                    {request.status === "OPEN" ? "Nova" : "Qualificada"}
                   </span>
-                  <span className="badge">{req.source}</span>
-                  <strong>{req.description}</strong>
-                </div>
-
-                <div className="supporting-copy">
-                  {req.customerDisplayName ? (
-                    <span>
-                      Cliente: <strong>{req.customerDisplayName}</strong> ·{" "}
-                    </span>
-                  ) : (
-                    <span>Cliente ainda não identificado · </span>
-                  )}
-                  <span>Versão {req.version} · </span>
-                  <span>
-                    Criada em{" "}
-                    {new Date(req.createdAt).toLocaleDateString("pt-BR")}
+                  <span className={styles.source}>
+                    {sourceLabel(request.source)}
                   </span>
-                  {req.qualifiedAt ? (
-                    <span>
-                      {" "}
-                      · Qualificada em{" "}
-                      {new Date(req.qualifiedAt).toLocaleDateString("pt-BR")}
-                    </span>
-                  ) : null}
+                  <span className={styles.date}>
+                    {new Date(request.createdAt).toLocaleDateString("pt-BR")}
+                  </span>
                 </div>
-
-                {/* Ações disponíveis: Qualificar (se OPEN) e Fechar */}
-                <div className="action-row">
-                  {req.status === "OPEN" ? (
-                    <form action={qualifyRequestAction} className="inline-form">
-                      <input
-                        type="hidden"
-                        name="slug"
-                        value={organization.slug}
-                      />
-                      <input
-                        type="hidden"
-                        name="clientOperationId"
-                        value={crypto.randomUUID()}
-                      />
-                      <input type="hidden" name="requestId" value={req.id} />
-                      <input
-                        type="hidden"
-                        name="expectedVersion"
-                        value={req.version}
-                      />
-                      {!req.customerId ? (
-                        <select
-                          name="customerId"
-                          defaultValue=""
-                          style={{
-                            minHeight: "2.2rem",
-                            fontSize: "0.85rem",
-                            padding: "0.2rem 0.5rem",
-                          }}
+                <h3>{request.description}</h3>
+                <p className={styles.meta}>
+                  {request.customerDisplayName
+                    ? "Cliente: " + request.customerDisplayName
+                    : "Cliente ainda não identificado"}
+                  {" · "}Versão {request.version}
+                  {request.qualifiedAt
+                    ? " · Qualificada em " +
+                      new Date(request.qualifiedAt).toLocaleDateString("pt-BR")
+                    : null}
+                </p>
+                <details className={workspace.inlineDisclosure}>
+                  <summary>Gerenciar demanda</summary>
+                  <div className={workspace.disclosureBody}>
+                    {request.status === "OPEN" ? (
+                      <form
+                        action={qualifyRequestAction}
+                        className={workspace.form}
+                      >
+                        <input
+                          type="hidden"
+                          name="slug"
+                          value={organization.slug}
+                        />
+                        <input
+                          type="hidden"
+                          name="clientOperationId"
+                          value={crypto.randomUUID()}
+                        />
+                        <input
+                          type="hidden"
+                          name="requestId"
+                          value={request.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="expectedVersion"
+                          value={request.version}
+                        />
+                        {!request.customerId ? (
+                          <div className={workspace.fieldWide}>
+                            <label htmlFor={"qualify-customer-" + request.id}>
+                              Associar cliente para qualificar
+                            </label>
+                            <select
+                              id={"qualify-customer-" + request.id}
+                              name="customerId"
+                              defaultValue=""
+                            >
+                              <option value="">Selecione um cliente</option>
+                              {customers.map((customer) => (
+                                <option key={customer.id} value={customer.id}>
+                                  {customer.display_name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ) : null}
+                        <div className={workspace.formActions}>
+                          <button
+                            className={workspace.primaryButton}
+                            type="submit"
+                          >
+                            Qualificar demanda
+                          </button>
+                        </div>
+                      </form>
+                    ) : null}
+                    <details className={styles.closeDisclosure}>
+                      <summary>Encerrar demanda</summary>
+                      <form
+                        action={closeRequestAction}
+                        className={styles.closeForm}
+                      >
+                        <input
+                          type="hidden"
+                          name="slug"
+                          value={organization.slug}
+                        />
+                        <input
+                          type="hidden"
+                          name="clientOperationId"
+                          value={crypto.randomUUID()}
+                        />
+                        <input
+                          type="hidden"
+                          name="requestId"
+                          value={request.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="expectedVersion"
+                          value={request.version}
+                        />
+                        <label htmlFor={"close-reason-" + request.id}>
+                          Motivo do encerramento (opcional)
+                        </label>
+                        <input
+                          id={"close-reason-" + request.id}
+                          name="reason"
+                          type="text"
+                          placeholder="Descreva o motivo, se necessário"
+                        />
+                        <button
+                          className={workspace.dangerButton}
+                          type="submit"
                         >
-                          <option value="">Associar cliente...</option>
-                          {customers.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.display_name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : null}
-                      <button
-                        type="submit"
-                        style={{
-                          fontSize: "0.85rem",
-                          minHeight: "2.2rem",
-                          padding: "0.3rem 0.8rem",
-                        }}
-                      >
-                        Qualificar demanda
-                      </button>
-                    </form>
-                  ) : null}
-
-                  {req.status === "OPEN" || req.status === "QUALIFIED" ? (
-                    <form action={closeRequestAction} className="inline-form">
-                      <input
-                        type="hidden"
-                        name="slug"
-                        value={organization.slug}
-                      />
-                      <input
-                        type="hidden"
-                        name="clientOperationId"
-                        value={crypto.randomUUID()}
-                      />
-                      <input type="hidden" name="requestId" value={req.id} />
-                      <input
-                        type="hidden"
-                        name="expectedVersion"
-                        value={req.version}
-                      />
-                      <input
-                        name="reason"
-                        type="text"
-                        placeholder="Motivo do encerramento (opcional)"
-                        style={{
-                          minHeight: "2.2rem",
-                          fontSize: "0.85rem",
-                          padding: "0.2rem 0.5rem",
-                        }}
-                      />
-                      <button
-                        className="secondary-button"
-                        type="submit"
-                        style={{
-                          fontSize: "0.85rem",
-                          minHeight: "2.2rem",
-                          padding: "0.3rem 0.8rem",
-                          color: "#c5221f",
-                        }}
-                      >
-                        Fechar
-                      </button>
-                    </form>
-                  ) : null}
-                </div>
+                          Fechar demanda
+                        </button>
+                      </form>
+                    </details>
+                  </div>
+                </details>
               </article>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
         {page > 1 || hasNext ? (
-          <nav className="action-row" aria-label="Paginação de demandas">
+          <nav
+            className={workspace.pagination}
+            aria-label="Paginação de demandas"
+          >
             {page > 1 ? (
-              <Link className="secondary-button" href={pageHref(page - 1)}>
+              <Link
+                className={workspace.secondaryButton}
+                href={pageHref(page - 1)}
+              >
                 Página anterior
               </Link>
             ) : null}
-            <span className="supporting-copy">Página {page}</span>
+            <span>Página {page}</span>
             {hasNext ? (
-              <Link className="secondary-button" href={pageHref(page + 1)}>
+              <Link
+                className={workspace.secondaryButton}
+                href={pageHref(page + 1)}
+              >
                 Próxima página
               </Link>
             ) : null}
           </nav>
         ) : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

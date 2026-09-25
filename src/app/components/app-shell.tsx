@@ -9,7 +9,7 @@ import styles from "./app-shell.module.css";
 type AppShellProps = Readonly<{
   organization: OrganizationChoice;
   userEmail: string | null;
-  currentPage: "overview" | "customers";
+  currentPage: "overview" | "customers" | "intake" | "catalog";
   children: React.ReactNode;
 }>;
 
@@ -106,7 +106,12 @@ export function AppShell({
   currentPage,
   children,
 }: AppShellProps) {
-  const pageLabel = currentPage === "overview" ? "Visão geral" : "Clientes";
+  const pageLabel = {
+    overview: "Visão geral",
+    customers: "Clientes",
+    intake: "Demandas",
+    catalog: "Catálogo",
+  }[currentPage];
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#conteudo">

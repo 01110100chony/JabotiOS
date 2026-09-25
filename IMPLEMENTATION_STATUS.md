@@ -2,8 +2,9 @@
 
 ## Execution authority
 
-- Authorized scope: milestones `M0`, `M1`, `M2`, and `M3`, followed by the
-  2026-09-25 first visual pilot `VIS-01`, `VIS-02`, and `VIS-03A` only.
+- Authorized scope: milestones `M0`, `M1`, `M2`, and `M3`, the first visual pilot
+  `VIS-01`–`VIS-03A`, and the explicitly approved visual expansion
+  `VIS-03B`–`VIS-05`.
 - M1 authorization received: 2026-09-15 in the current Codex session.
 - M2 authorization received: 2026-09-16 in the current Codex session.
 - M3 authorization received: 2026-09-17 in the current Antigravity session (AGYTASK.txt).
@@ -57,25 +58,43 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
 - Integrated implementation SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
 
-| Step       | Status | Objective / contracts                                                                                          | Evidence                                                   |
-| ---------- | ------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| M0.1       | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check`  | `docs/implementation/evidence/M0.1/preflight.md`           |
-| M0.2       | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                               | `docs/implementation/evidence/M0.2/validation.md`          |
-| M0.3       | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path            | `docs/implementation/evidence/M0.3/validation.md`          |
-| M1.1       | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity               | `docs/implementation/evidence/M1.1/validation.md`          |
-| M1.2       | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                   | `docs/implementation/evidence/M1.2/validation.md`          |
-| M1.3       | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                             | `docs/implementation/evidence/M1.3/validation.md`          |
-| M2.1       | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                      | `docs/implementation/evidence/M2.1/validation.md`          |
-| M2.2       | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                         | `docs/implementation/evidence/M2.2/validation.md`          |
-| M3.1       | `PASS` | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                                | `docs/implementation/evidence/M3.1/validation.md`          |
-| M3.2       | `PASS` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                 | `docs/implementation/evidence/M3.2/validation.md`          |
-| M3.3       | `PASS` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                  | `docs/implementation/evidence/M3.3/validation.md`          |
-| M3         | `PASS` | Integrated M3 regression: clean DB, forward-only migrations, full test matrix, production build                | `docs/implementation/evidence/M3/integrated-validation.md` |
-| VIS-01–03A | `PASS` | First visual pilot: baseline, tokens, AppShell, Customers list and screenshots; expansion awaits visual review | `docs/implementation/evidence/VIS-03A/pilot-validation.md` |
+| Step       | Status | Objective / contracts                                                                                          | Evidence                                                      |
+| ---------- | ------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| M0.1       | `PASS` | Confirm adopted plan and errata; create ledger; record hashes, Git/worktree and inventory; `git diff --check`  | `docs/implementation/evidence/M0.1/preflight.md`              |
+| M0.2       | `PASS` | Minimal pinned pnpm/Next.js/strict TypeScript toolchain and server-only boundary                               | `docs/implementation/evidence/M0.2/validation.md`             |
+| M0.3       | `PASS` | Reproducible PostgreSQL, real test wrappers/harness, CI, isolated fixtures and opt-in Supabase path            | `docs/implementation/evidence/M0.3/validation.md`             |
+| M1.1       | `PASS` | Schemas/roles/default privileges; T01/T02/T43/T49/T50; first-stage fail-closed RLS and integrity               | `docs/implementation/evidence/M1.1/validation.md`             |
+| M1.2       | `PASS` | Context/authz/bootstrap/row-lock helpers and same-handle transaction wrapper                                   | `docs/implementation/evidence/M1.2/validation.md`             |
+| M1.3       | `PASS` | Organization commands, queries, retention bootstrap, audit/receipt and idempotency                             | `docs/implementation/evidence/M1.3/validation.md`             |
+| M2.1       | `PASS` | T03; invitation/team commands and queries; INV RLS; last-owner and acceptance concurrency                      | `docs/implementation/evidence/M2.1/validation.md`             |
+| M2.2       | `PASS` | Authenticated transport, explicit tenant selection, shell/settings and session cleanup                         | `docs/implementation/evidence/M2.2/validation.md`             |
+| M3.1       | `PASS` | T04–T06; CRM commands/queries, tenant-safe FKs, optimistic concurrency, RLS CRM                                | `docs/implementation/evidence/M3.1/validation.md`             |
+| M3.2       | `PASS` | T07/T08 prefix; Intake and Catalog commands/queries; MONEY-001                                                 | `docs/implementation/evidence/M3.2/validation.md`             |
+| M3.3       | `PASS` | BFF/UI for CRM, Intake, Catalog; E2E customer -> service request -> qualified                                  | `docs/implementation/evidence/M3.3/validation.md`             |
+| M3         | `PASS` | Integrated M3 regression: clean DB, forward-only migrations, full test matrix, production build                | `docs/implementation/evidence/M3/integrated-validation.md`    |
+| VIS-01–03A | `PASS` | First visual pilot: baseline, tokens, AppShell, Customers list and screenshots; expansion awaits visual review | `docs/implementation/evidence/VIS-03A/pilot-validation.md`    |
+| VIS-03B    | `PASS` | Customer Detail under the approved shell; preserved CRM commands and forms                                     | `docs/implementation/evidence/VIS-05/expansion-validation.md` |
+| VIS-04     | `PASS` | Intake and Catalog under the approved visual language                                                          | `docs/implementation/evidence/VIS-05/expansion-validation.md` |
+| VIS-05     | `PASS` | Expanded visual and functional validation, evidence and closure                                                | `docs/implementation/evidence/VIS-05/expansion-validation.md` |
 
 ## Change and evidence ledger
 
-### VIS-01 / VIS-02 / VIS-03A — PASS; VIS-03B/VIS-04 WAITING_FOR_VISUAL_APPROVAL
+### VIS-03B / VIS-04 / VIS-05 — PASS
+
+- Visual approval: the user explicitly approved continuing the visual implementation after reviewing the pilot, with the instruction to remove the magenta corner continuity mark. The magenta palette remains the approved direction; the corner motif is rejected.
+- Starting branch/SHA: `codex/vis-pilot` at `7bbfe7a1581370bafff62a4b57512eb88b201186`, clean worktree.
+- Visual source: `C:/Users/garot/.codex/worktrees/8096/JabotiOS/FRONTEND_VISUAL_DIRECTION_PLAN.md`, SHA-256 `9ff24bd2515bf105df194c2674063e879c9a5174947456b13aa88c3fe2884760`, sections D, F–I, L `VIS-03B`–`VIS-05`, and M.
+- Normative source: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, canonical LF SHA-256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`, M3.1–M3.3; E04–E08/T04–T08.
+- VIS-03B scope: Customer Detail composition, contacts, service locations and archive actions; shared shell/navigation and route-local CSS; existing Actions, field names, operation IDs, version fields, redirects, queries and authorization remain unchanged. Prerequisite VIS-03A `PASS` and explicit visual approval are satisfied.
+- VIS-04 scope: Intake and Catalog presentation, existing filters/search/pagination/forms/actions and exact minor-unit display. No new domain behavior, migrations, packages, queries or transport changes. Prerequisite VIS-03B completion.
+- VIS-05 exit: desktop/mobile screenshots with synthetic fixtures, keyboard/reflow and accessible semantics review, M2/M3 functional regression, DB/RLS/concurrency gates, format/lint/typecheck/build, `git diff --check`, documented limits, and atomic commit.
+- Explicit non-goals: login, organization selection, Settings redesign, search/selector behavior changes, conversion, BRL input parsing, checklist editor, timezone correction, or visual work on future milestones.
+- Changed files: shared shell/tokens and new workspace CSS; Customer Detail, Intake and Catalog pages with route CSS; M3 flow selector adaptation and expanded visual E2E; this ledger and `docs/implementation/evidence/VIS-05/`.
+- Visual outcome: corner continuity mark removed on explicit user instruction; Customer Detail, Intake and Catalog use the approved shell, disclosure forms and responsive compositions. All three routes remain server components. No Actions, queries, schema, migrations or packages changed.
+- Final gates: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, 27/27 unit, 24/24 DB, 32/32 RLS, 18/18 concurrency, 13 active E2E passed (one opt-in baseline skipped), `pnpm db:check` with PostgreSQL 18.6 and 7/7 migrations; `git diff --check` at closure. The first DB run after restart timed out once; unchanged repeat passed. See evidence for fixtures, screenshots, JS measurement and limitations.
+- Closure ref: atomic `VIS-03B+VIS-04+VIS-05` implementation commit on `codex/vis-pilot`; use `git rev-parse HEAD` for its full SHA after commit.
+
+### VIS-01 / VIS-02 / VIS-03A — PASS; expansion approval recorded above
 
 - Authorization: user requested the first visual pilot on 2026-09-25.
 - Visual plan: `FRONTEND_VISUAL_DIRECTION_PLAN.md` supplied from the planning worktree (`C:/Users/garot/.codex/worktrees/8096/JabotiOS/FRONTEND_VISUAL_DIRECTION_PLAN.md`), SHA-256 `9ff24bd2515bf105df194c2674063e879c9a5174947456b13aa88c3fe2884760`; scope is section L, acceptance is section M.
@@ -89,7 +108,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Evidence: `docs/implementation/evidence/VIS-03A/pilot-validation.md`, eight M3 baseline screenshots and fifteen pilot screenshots, with synthetic fixtures, viewports, local JS measurements and accessibility limits documented.
 - Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` PASS; unit 27/27, DB 24/24, RLS 32/32, concurrency 18/18, E2E 11 passed / one opt-in baseline capture skipped. `git diff --check` PASS. E2E starts from clean isolated test DB and applies 7/7 migrations.
 - Database objects/migrations: none. Existing application runtime roles and tenancy gates remain unchanged.
-- Deferred decision: review screenshots and explicitly maintain, adjust or remove the continuity mark before adopting it; no Customer Detail, Intake or Catalog visual expansion until the user's approval of this pilot.
+- At this pilot closure, the corner-mark decision and Customer Detail/Intake/Catalog expansion awaited explicit visual approval. The user subsequently approved expansion and directed removal of the mark, recorded in the VIS-03B/VIS-04/VIS-05 section above.
 - Closure ref: the atomic `VIS-03A` implementation commit on `codex/vis-pilot`; use `git rev-parse HEAD` after commit for its full SHA.
 
 ### M0.1 — PASS

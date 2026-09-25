@@ -18,6 +18,8 @@
   --scrim: rgb(17 19 24 / 40%);
   --status-neutral-text: #59616d;
   --status-neutral-bg: #eef0f2;
+  --status-info-text: #375b78;
+  --status-info-bg: #edf2f7;
   --status-danger-text: #b42336;
   --status-danger-bg: #fcecef;
   --space-1: 4px;

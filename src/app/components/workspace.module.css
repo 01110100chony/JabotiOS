@@ -1,0 +1,348 @@
+.section,
+.disclosure {
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.section {
+  padding: var(--space-6);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.sectionHeader p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.disclosure > summary,
+.inlineDisclosure > summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.disclosure > summary::-webkit-details-marker,
+.inlineDisclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary::before,
+.inlineDisclosure > summary::before {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border-control);
+  border-radius: 4px;
+  content: "+";
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.disclosure[open] > summary::before,
+.inlineDisclosure[open] > summary::before {
+  content: "−";
+}
+
+.disclosure[open] > summary,
+.inlineDisclosure[open] > summary {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.disclosureBody {
+  padding: var(--space-6);
+}
+
+.inlineDisclosure {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.inlineDisclosure > summary {
+  min-height: 48px;
+  padding: var(--space-3) 0;
+  font-size: 14px;
+}
+
+.inlineDisclosure[open] > summary {
+  border-bottom: 0;
+}
+
+.inlineDisclosure .disclosureBody {
+  padding: 0 0 var(--space-4);
+}
+
+.form {
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+}
+
+.field,
+.fieldWide {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.fieldWide,
+.formActions {
+  grid-column: 1 / -1;
+}
+
+.field label,
+.fieldWide label,
+.checkboxField label {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.field :is(input, select, textarea),
+.fieldWide :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.field textarea,
+.fieldWide textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.field :is(input, textarea)::placeholder,
+.fieldWide :is(input, textarea)::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.fieldHelp {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.checkboxField {
+  grid-column: 1 / -1;
+}
+
+.checkboxField label {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.checkboxField input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-6);
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.filterLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  padding: 8px 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryButton {
+  min-height: 48px;
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.primaryButton:hover {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+.secondaryButton:hover,
+.filterLink:hover {
+  background: var(--surface-subtle);
+}
+
+.dangerButton {
+  border-color: var(--status-danger-text);
+  color: var(--status-danger-text);
+}
+
+.dangerButton:hover {
+  background: var(--status-danger-bg);
+}
+
+.filterNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filterLink {
+  min-height: 44px;
+}
+
+.filterActive {
+  border-color: var(--brand);
+  background: var(--brand-subtle);
+  color: var(--text-primary);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.emptyState {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  padding: var(--space-8) var(--space-6);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.emptyState h2,
+.emptyState h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.emptyState p {
+  margin: 0;
+}
+
+.errorMessage {
+  max-width: 720px;
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--status-danger-text);
+  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+
+.statusNeutral,
+.statusInfo {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-badge);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.statusNeutral {
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+}
+
+.statusInfo {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: var(--space-4);
+  }
+
+  .sectionHeader {
+    display: grid;
+    margin-bottom: var(--space-4);
+  }
+
+  .disclosure > summary {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .disclosureBody {
+    padding: var(--space-4);
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formActions {
+    display: grid;
+  }
+
+  .pagination {
+    justify-content: space-between;
+  }
+}

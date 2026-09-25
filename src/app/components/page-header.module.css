@@ -11,23 +11,10 @@
 }
 
 .context {
-  position: relative;
   margin: 0 0 12px;
-  padding-left: 24px;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
-}
-
-.context::before {
-  position: absolute;
-  top: 5px;
-  left: 0;
-  width: 16px;
-  height: 6px;
-  border-top: 3px solid var(--brand);
-  border-left: 3px solid var(--brand);
-  content: "";
 }
 
 .copy h1 {

@@ -9,7 +9,9 @@ import {
   archiveServiceLocationAction,
   updateCustomerAction,
 } from "@/app/actions/crm";
+import { AppShell } from "@/app/components/app-shell";
 import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
+import { PageHeader } from "@/app/components/page-header";
 import { resolveOrganizationBySlug } from "@/server/access/organization-context";
 import { requireVerifiedSession } from "@/server/auth/session";
 import {
@@ -18,6 +20,9 @@ import {
   customerLocations,
 } from "@/server/customers-sales/crm-queries";
 import { getApplicationPool } from "@/server/db/pool";
+
+import ui from "@/app/components/workspace.module.css";
+import styles from "./detail.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -84,226 +89,270 @@ export default async function CustomerDetailPage({
   );
 
   return (
-    <main className="app-shell">
+    <AppShell
+      organization={organization}
+      userEmail={session.email}
+      currentPage="customers"
+    >
       <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
-      <header className="shell-header">
-        <div>
-          <p className="eyebrow">CRM · Detalhes do cliente</p>
-          <h1>{customer.display_name}</h1>
-          <p className="supporting-copy">
-            {customer.kind} · Versão {customer.version} ·{" "}
-            <span
-              className={`badge ${customer.status === "ACTIVE" ? "badge-open" : "badge-closed"}`}
-            >
-              {customer.status}
-            </span>
-          </p>
-        </div>
-        <Link
-          className="secondary-button"
-          href={`/o/${organization.slug}/customers`}
-        >
-          Voltar à lista
-        </Link>
-      </header>
-
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
+      <PageHeader
+        context="Clientes / Detalhe"
+        title={customer.display_name}
+        description={`${customer.kind === "BUSINESS" ? "Empresa" : "Pessoa física"} · Versão ${customer.version}`}
+        action={
+          <Link
+            className={ui.secondaryButton}
+            href={`/o/${organization.slug}/customers`}
+          >
+            Voltar à lista
+          </Link>
+        }
+      />
+      <div className={styles.identityStatus}>
+        <span className={ui.statusNeutral}>
+          {customer.status === "ACTIVE" ? "Ativo" : "Arquivado"}
+        </span>
+      </div>
 
       {error ? (
-        <div className="form-message" role="alert">
+        <div className={ui.errorMessage} role="alert">
           Ocorreu um erro: {error}
         </div>
       ) : null}
 
-      {customer.status === "ACTIVE" ? (
-        <section
-          className="workspace-card"
-          aria-labelledby="edit-customer-title"
-        >
-          <h2 id="edit-customer-title">Editar dados do cliente</h2>
-          <form action={updateCustomerAction} className="stack-form">
-            <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
-            <input type="hidden" name="customerId" value={customer.id} />
-            <input
-              type="hidden"
-              name="expectedVersion"
-              value={customer.version}
-            />
+      <section className={ui.section} aria-labelledby="edit-customer-title">
+        <div className={ui.sectionHeader}>
+          <div>
+            <h2 id="edit-customer-title">Dados cadastrais</h2>
+            <p>Informações principais deste cliente.</p>
+          </div>
+        </div>
+        <dl className={styles.facts}>
+          <div>
+            <dt>Tipo</dt>
+            <dd>
+              {customer.kind === "BUSINESS" ? "Empresa" : "Pessoa física"}
+            </dd>
+          </div>
+          <div>
+            <dt>Documento</dt>
+            <dd>{customer.document_number ?? "Não informado"}</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd>{customer.email ?? "Não informado"}</dd>
+          </div>
+          <div>
+            <dt>Telefone</dt>
+            <dd>{customer.phone ?? "Não informado"}</dd>
+          </div>
+        </dl>
+        {customer.status === "ACTIVE" ? (
+          <>
+            <details className={ui.inlineDisclosure}>
+              <summary>Editar dados do cliente</summary>
+              <div className={ui.disclosureBody}>
+                <form
+                  action={updateCustomerAction}
+                  className={`${ui.form} ${styles.formFields}`}
+                >
+                  <input type="hidden" name="slug" value={organization.slug} />
+                  <input
+                    type="hidden"
+                    name="clientOperationId"
+                    value={crypto.randomUUID()}
+                  />
+                  <input type="hidden" name="customerId" value={customer.id} />
+                  <input
+                    type="hidden"
+                    name="expectedVersion"
+                    value={customer.version}
+                  />
 
-            <div>
-              <label htmlFor="displayName">Nome / Razão Social</label>
-              <input
-                id="displayName"
-                name="displayName"
-                type="text"
-                required
-                maxLength={200}
-                defaultValue={customer.display_name}
-              />
-            </div>
+                  <div>
+                    <label htmlFor="displayName">Nome / Razão Social</label>
+                    <input
+                      id="displayName"
+                      name="displayName"
+                      type="text"
+                      required
+                      maxLength={200}
+                      defaultValue={customer.display_name}
+                    />
+                  </div>
 
-            <div>
-              <label htmlFor="kind">Tipo</label>
-              <select id="kind" name="kind" defaultValue={customer.kind}>
-                <option value="BUSINESS">Pessoa Jurídica (Empresa)</option>
-                <option value="PERSON">Pessoa Física</option>
-              </select>
-            </div>
+                  <div>
+                    <label htmlFor="kind">Tipo</label>
+                    <select id="kind" name="kind" defaultValue={customer.kind}>
+                      <option value="BUSINESS">
+                        Pessoa Jurídica (Empresa)
+                      </option>
+                      <option value="PERSON">Pessoa Física</option>
+                    </select>
+                  </div>
 
-            <div>
-              <label htmlFor="email">E-mail</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                defaultValue={customer.email ?? ""}
-              />
-            </div>
+                  <div>
+                    <label htmlFor="email">E-mail</label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      defaultValue={customer.email ?? ""}
+                    />
+                  </div>
 
-            <div>
-              <label htmlFor="phone">Telefone</label>
-              <input
-                id="phone"
-                name="phone"
-                type="text"
-                defaultValue={customer.phone ?? ""}
-              />
-            </div>
+                  <div>
+                    <label htmlFor="phone">Telefone</label>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="text"
+                      defaultValue={customer.phone ?? ""}
+                    />
+                  </div>
 
-            <div>
-              <label htmlFor="documentNumber">CPF / CNPJ</label>
-              <input
-                id="documentNumber"
-                name="documentNumber"
-                type="text"
-                defaultValue={customer.document_number ?? ""}
-              />
-            </div>
+                  <div>
+                    <label htmlFor="documentNumber">CPF / CNPJ</label>
+                    <input
+                      id="documentNumber"
+                      name="documentNumber"
+                      type="text"
+                      defaultValue={customer.document_number ?? ""}
+                    />
+                  </div>
 
-            <div className="action-row">
-              <button type="submit">Salvar alterações</button>
-            </div>
-          </form>
+                  <div className={ui.formActions}>
+                    <button className={ui.primaryButton} type="submit">
+                      Salvar alterações
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </details>
 
-          <form action={archiveCustomerAction} className="inline-form">
-            <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
-            <input type="hidden" name="customerId" value={customer.id} />
-            <input
-              type="hidden"
-              name="expectedVersion"
-              value={customer.version}
-            />
-            <button
-              className="secondary-button"
-              type="submit"
-              style={{ color: "#c5221f" }}
+            <form
+              action={archiveCustomerAction}
+              className={styles.archiveAction}
             >
-              Arquivar cliente
-            </button>
-          </form>
-        </section>
-      ) : null}
+              <input type="hidden" name="slug" value={organization.slug} />
+              <input
+                type="hidden"
+                name="clientOperationId"
+                value={crypto.randomUUID()}
+              />
+              <input type="hidden" name="customerId" value={customer.id} />
+              <input
+                type="hidden"
+                name="expectedVersion"
+                value={customer.version}
+              />
+              <button className={ui.dangerButton} type="submit">
+                Arquivar cliente
+              </button>
+            </form>
+          </>
+        ) : null}
+      </section>
 
-      {/* Contatos */}
-      <section className="workspace-card" aria-labelledby="contacts-title">
-        <h2 id="contacts-title">Contatos ({contacts.length})</h2>
+      <section className={ui.section} aria-labelledby="contacts-title">
+        <div className={ui.sectionHeader}>
+          <div>
+            <h2 id="contacts-title">Contatos ({contacts.length})</h2>
+            <p>Pessoas vinculadas ao cliente.</p>
+          </div>
+        </div>
 
         {customer.status === "ACTIVE" ? (
-          <form action={addContactAction} className="stack-form">
-            <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
-            <input type="hidden" name="customerId" value={customer.id} />
-
-            <div>
-              <label htmlFor="contactName">Nome do contato *</label>
-              <input
-                id="contactName"
-                name="name"
-                type="text"
-                required
-                maxLength={200}
-                placeholder="Ex: João Silva"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="contactEmail">E-mail</label>
-              <input
-                id="contactEmail"
-                name="email"
-                type="email"
-                placeholder="joao@empresa.com"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="contactPhone">Telefone</label>
-              <input
-                id="contactPhone"
-                name="phone"
-                type="text"
-                placeholder="(43) 98888-7777"
-              />
-            </div>
-
-            <div>
-              <label>
+          <details className={ui.inlineDisclosure}>
+            <summary>Adicionar contato</summary>
+            <div className={ui.disclosureBody}>
+              <form
+                action={addContactAction}
+                className={`${ui.form} ${styles.formFields}`}
+              >
+                <input type="hidden" name="slug" value={organization.slug} />
                 <input
-                  type="checkbox"
-                  name="operationalVisible"
-                  value="true"
-                  defaultChecked
-                />{" "}
-                Visível para operação em campo
-              </label>
-            </div>
+                  type="hidden"
+                  name="clientOperationId"
+                  value={crypto.randomUUID()}
+                />
+                <input type="hidden" name="customerId" value={customer.id} />
 
-            <button type="submit">Adicionar contato</button>
-          </form>
+                <div>
+                  <label htmlFor="contactName">Nome do contato *</label>
+                  <input
+                    id="contactName"
+                    name="name"
+                    type="text"
+                    required
+                    maxLength={200}
+                    placeholder="Ex: João Silva"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="contactEmail">E-mail</label>
+                  <input
+                    id="contactEmail"
+                    name="email"
+                    type="email"
+                    placeholder="joao@empresa.com"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="contactPhone">Telefone</label>
+                  <input
+                    id="contactPhone"
+                    name="phone"
+                    type="text"
+                    placeholder="(43) 98888-7777"
+                  />
+                </div>
+
+                <div className={styles.checkboxRow}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="operationalVisible"
+                      value="true"
+                      defaultChecked
+                    />{" "}
+                    Visível para operação em campo
+                  </label>
+                </div>
+
+                <div className={ui.formActions}>
+                  <button className={ui.primaryButton} type="submit">
+                    Adicionar contato
+                  </button>
+                </div>
+              </form>
+            </div>
+          </details>
         ) : null}
 
-        <div className="entity-list">
+        <div className={styles.relatedList}>
           {contacts.length === 0 ? (
-            <p className="empty-state">Nenhum contato cadastrado.</p>
+            <p className={styles.emptyRelated}>Nenhum contato cadastrado.</p>
           ) : (
             contacts.map((contact) => (
-              <article key={contact.id} className="entity-card">
-                <div>
+              <article key={contact.id} className={styles.relatedItem}>
+                <div className={styles.relatedHeading}>
                   <strong>{contact.name}</strong>
-                  <span
-                    className={`badge ${contact.status === "ACTIVE" ? "badge-open" : "badge-closed"}`}
-                  >
-                    {contact.status}
+                  <span className={ui.statusNeutral}>
+                    {contact.status === "ACTIVE" ? "Ativo" : "Arquivado"}
                   </span>
                 </div>
-                <div className="supporting-copy">
+                <div className={styles.relatedMeta}>
                   {contact.email ? <span>{contact.email} </span> : null}
                   {contact.phone ? <span>· {contact.phone}</span> : null}
                 </div>
                 {contact.status === "ACTIVE" ? (
-                  <form action={archiveContactAction} className="inline-form">
+                  <form
+                    action={archiveContactAction}
+                    className={styles.relatedAction}
+                  >
                     <input
                       type="hidden"
                       name="slug"
@@ -325,11 +374,7 @@ export default async function CustomerDetailPage({
                       name="expectedVersion"
                       value={contact.version}
                     />
-                    <button
-                      className="secondary-button"
-                      type="submit"
-                      style={{ fontSize: "0.8rem", minHeight: "2rem" }}
-                    >
+                    <button className={ui.dangerButton} type="submit">
                       Arquivar contato
                     </button>
                   </form>
@@ -340,103 +385,121 @@ export default async function CustomerDetailPage({
         </div>
       </section>
 
-      {/* Locais de Serviço */}
-      <section className="workspace-card" aria-labelledby="locations-title">
-        <h2 id="locations-title">Locais de Serviço ({locations.length})</h2>
+      <section className={ui.section} aria-labelledby="locations-title">
+        <div className={ui.sectionHeader}>
+          <div>
+            <h2 id="locations-title">Locais de serviço ({locations.length})</h2>
+            <p>Endereços usados na operação.</p>
+          </div>
+        </div>
 
         {customer.status === "ACTIVE" ? (
-          <form action={addServiceLocationAction} className="stack-form">
-            <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
-            <input type="hidden" name="customerId" value={customer.id} />
+          <details className={ui.inlineDisclosure}>
+            <summary>Adicionar local de serviço</summary>
+            <div className={ui.disclosureBody}>
+              <form
+                action={addServiceLocationAction}
+                className={`${ui.form} ${styles.formFields}`}
+              >
+                <input type="hidden" name="slug" value={organization.slug} />
+                <input
+                  type="hidden"
+                  name="clientOperationId"
+                  value={crypto.randomUUID()}
+                />
+                <input type="hidden" name="customerId" value={customer.id} />
 
-            <div>
-              <label htmlFor="locationLabel">Identificação / Rótulo *</label>
-              <input
-                id="locationLabel"
-                name="label"
-                type="text"
-                required
-                placeholder="Ex: Matriz / Galpão 2"
-              />
+                <div>
+                  <label htmlFor="locationLabel">
+                    Identificação / Rótulo *
+                  </label>
+                  <input
+                    id="locationLabel"
+                    name="label"
+                    type="text"
+                    required
+                    placeholder="Ex: Matriz / Galpão 2"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="addressLine">Endereço *</label>
+                  <input
+                    id="addressLine"
+                    name="addressLine"
+                    type="text"
+                    required
+                    placeholder="Rua das Indústrias, 500"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="city">Cidade *</label>
+                  <input
+                    id="city"
+                    name="city"
+                    type="text"
+                    required
+                    defaultValue="Apucarana"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="region">UF / Estado *</label>
+                  <input
+                    id="region"
+                    name="region"
+                    type="text"
+                    required
+                    defaultValue="PR"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="postalCode">CEP</label>
+                  <input
+                    id="postalCode"
+                    name="postalCode"
+                    type="text"
+                    placeholder="86800-000"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="instructions">Instruções de acesso</label>
+                  <input
+                    id="instructions"
+                    name="instructions"
+                    type="text"
+                    placeholder="Entrada pelo portão lateral"
+                  />
+                </div>
+
+                <div className={ui.formActions}>
+                  <button className={ui.primaryButton} type="submit">
+                    Adicionar local
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <div>
-              <label htmlFor="addressLine">Endereço *</label>
-              <input
-                id="addressLine"
-                name="addressLine"
-                type="text"
-                required
-                placeholder="Rua das Indústrias, 500"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="city">Cidade *</label>
-              <input
-                id="city"
-                name="city"
-                type="text"
-                required
-                defaultValue="Apucarana"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="region">UF / Estado *</label>
-              <input
-                id="region"
-                name="region"
-                type="text"
-                required
-                defaultValue="PR"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="postalCode">CEP</label>
-              <input
-                id="postalCode"
-                name="postalCode"
-                type="text"
-                placeholder="86800-000"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="instructions">Instruções de acesso</label>
-              <input
-                id="instructions"
-                name="instructions"
-                type="text"
-                placeholder="Entrada pelo portão lateral"
-              />
-            </div>
-
-            <button type="submit">Adicionar local</button>
-          </form>
+          </details>
         ) : null}
 
-        <div className="entity-list">
+        <div className={styles.relatedList}>
           {locations.length === 0 ? (
-            <p className="empty-state">Nenhum local de serviço cadastrado.</p>
+            <p className={styles.emptyRelated}>
+              Nenhum local de serviço cadastrado.
+            </p>
           ) : (
             locations.map((loc) => (
-              <article key={loc.id} className="entity-card">
-                <div>
+              <article key={loc.id} className={styles.relatedItem}>
+                <div className={styles.relatedHeading}>
                   <strong>{loc.label}</strong>
-                  <span
-                    className={`badge ${loc.status === "ACTIVE" ? "badge-open" : "badge-closed"}`}
-                  >
-                    {loc.status}
+                  <span className={ui.statusNeutral}>
+                    {loc.status === "ACTIVE" ? "Ativo" : "Arquivado"}
                   </span>
                 </div>
-                <div className="supporting-copy">
+                <div className={styles.relatedMeta}>
                   {loc.address_line}, {loc.city} - {loc.region}
                   {loc.postal_code ? ` (CEP: ${loc.postal_code})` : ""}
                   {loc.instructions ? ` · Obs: ${loc.instructions}` : ""}
@@ -444,7 +507,7 @@ export default async function CustomerDetailPage({
                 {loc.status === "ACTIVE" ? (
                   <form
                     action={archiveServiceLocationAction}
-                    className="inline-form"
+                    className={styles.relatedAction}
                   >
                     <input
                       type="hidden"
@@ -467,11 +530,7 @@ export default async function CustomerDetailPage({
                       name="expectedVersion"
                       value={loc.version}
                     />
-                    <button
-                      className="secondary-button"
-                      type="submit"
-                      style={{ fontSize: "0.8rem", minHeight: "2rem" }}
-                    >
+                    <button className={ui.dangerButton} type="submit">
                       Arquivar local
                     </button>
                   </form>
@@ -481,6 +540,6 @@ export default async function CustomerDetailPage({
           )}
         </div>
       </section>
-    </main>
+    </AppShell>
   );
 }

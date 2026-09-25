@@ -75,7 +75,10 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
       throw new Error("Customer ID could not be parsed from URL");
 
     // 4. Add contact and service location to customer
-    const contactsSection = page.locator("section", { hasText: "Contatos" });
+    const contactsSection = page.getByRole("region", { name: /Contatos/u });
+    await contactsSection
+      .locator("summary", { hasText: "Adicionar contato" })
+      .click();
     await contactsSection.getByLabel(/Nome do contato/u).fill("Carlos Gerente");
     await contactsSection.getByLabel("E-mail").fill("carlos@estrela.test");
     await contactsSection.getByLabel("Telefone").fill("(43) 98888-3333");
@@ -86,9 +89,12 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
       timeout: serverActionTimeout,
     });
 
-    const locationsSection = page.locator("section", {
-      hasText: "Locais de Serviço",
+    const locationsSection = page.getByRole("region", {
+      name: /Locais de serviço/u,
     });
+    await locationsSection
+      .locator("summary", { hasText: "Adicionar local de serviço" })
+      .click();
     await locationsSection
       .getByLabel(/Identificação \/ Rótulo/u)
       .fill("Galpão Principal");
@@ -108,6 +114,16 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     await expect(page).toHaveURL(/\/o\/equipe-unica\/catalog$/u, {
       timeout: serverActionTimeout,
     });
+    const newCatalogItem = page.locator("details", {
+      has: page.locator("summary", { hasText: "Novo item do catálogo" }),
+    });
+    if (
+      !(await newCatalogItem.evaluate((element) =>
+        element.hasAttribute("open"),
+      ))
+    ) {
+      await newCatalogItem.locator("summary").click();
+    }
 
     const catalogCode = `SRV-${Date.now()}`;
     await page.getByLabel(/Código de referência/u).fill(catalogCode);
@@ -127,6 +143,14 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     await expect(page).toHaveURL(/\/o\/equipe-unica\/intake$/u, {
       timeout: serverActionTimeout,
     });
+    const newRequest = page.locator("details", {
+      has: page.locator("summary", { hasText: "Nova demanda" }),
+    });
+    if (
+      !(await newRequest.evaluate((element) => element.hasAttribute("open")))
+    ) {
+      await newRequest.locator("summary").click();
+    }
 
     const requestDesc = `Lote de 500 bermudas brim ${Date.now()}`;
     await page.getByLabel(/Descrição da demanda/u).fill(requestDesc);
@@ -141,13 +165,20 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
 
     // 7. Qualify the request
     const requestArticle = page.locator("article", { hasText: requestDesc });
-    await expect(requestArticle.getByText("OPEN")).toBeVisible();
+    await expect(
+      requestArticle.getByText("Nova", { exact: true }),
+    ).toBeVisible();
+    await requestArticle
+      .locator("summary", { hasText: "Gerenciar demanda" })
+      .click();
     await requestArticle
       .getByRole("button", { name: "Qualificar demanda" })
       .click();
 
     // Verify status transitions to QUALIFIED in UI
-    await expect(requestArticle.getByText("QUALIFIED")).toBeVisible({
+    await expect(
+      requestArticle.getByText("Qualificada", { exact: true }),
+    ).toBeVisible({
       timeout: serverActionTimeout,
     });
 

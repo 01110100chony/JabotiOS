@@ -9,7 +9,7 @@
   line-height: 1.5;
 }
 
-.shell :is(a, button, input, select, summary):focus-visible {
+.shell :is(a, button, input, select, textarea, summary):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -113,7 +113,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  padding: 9px 12px 9px 28px;
+  padding: 9px 12px;
   border-radius: var(--radius-control);
   color: var(--text-primary);
   font-size: 14px;
@@ -128,17 +128,6 @@
 .navLinkActive {
   background: var(--brand-subtle);
   font-weight: 600;
-}
-
-.navLinkActive::before {
-  position: absolute;
-  top: 16px;
-  left: 11px;
-  width: 16px;
-  height: 6px;
-  border-top: 3px solid var(--brand);
-  border-left: 3px solid var(--brand);
-  content: "";
 }
 
 .navigationFooter {
