@@ -52,3 +52,11 @@ M5.1 contract map from specialist (read-only, no M5 code written):
 - Required evidence: empty/upgrade migrations, min1 revision deferred failure, A/B FKs and same-series links, numbering/revision/position uniqueness, one-SENT, sealed edits denied, exact money/scale failures, concurrent conversion returns one destination, stale/hash mismatch, atomic rollback, W/P/S denial, context/pool/savepoint/token negatives.
 
 No M5 implementation has been started in this summary. The coordinator owns ledger/completion. AGENTS permits up to3 bounded agents; one read-only specialist was used for adversarial evidence and is now idle. Do not parallelize writers on migrations/shared types/lock helpers.
+
+## Active update after compact handoff
+
+M4 closed in `d362860e0b602c57b8b9b272133c86a8df94d7ce` (documentation only after validated code8ff3274). Branch `codex/m5-commercial-quotes` now exists at that SHA, and M5.1 is IN_PROGRESS in the ledger. This compact handoff remains the source for prior execution facts; do not redo M4.
+
+### Live M5.1 draft state
+
+New uncommitted `202610160003_m5_1_quote_foundation.sql` is written and applied to isolated PostgreSQL (10 migrations /17 app tables), but must be reset/replayed after draft review edits. Adds T09–T12/T48,T07 conversion,T43 public actor/provenance; public context remains disabled. `quote-commands.ts` and `quote-queries.ts` written, intake integration in progress. No M5.1 test/gate PASS yet. Two read-only scouts completed: schema reviewer found T43 PUBLIC_LINK provenance missing and fixed; storage report is saved in `evidence/M5.1/storage-scout.md`. Root remains sole writer.

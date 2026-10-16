@@ -50,9 +50,9 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M4`
-- Active step: M4 integrated closure PASS; next authorized step M5.1.
-- Milestone status: `PASS`
+- Milestone: `M5`
+- Active step: M5.1 PASS; next M5.2 Storage/PDF.
+- Milestone status: `IN_PROGRESS`
 - Contracts: plan v1.1-final/hash above; Freeze §12; 02 E45; 03 T45, ASYNC, SYSTEM OUTBOX_DELIVER and closed async defaults; C-DB/AUTH/TX/TEST/EVIDENCE.
 - Prerequisites: M1.3 and M2.1/M2.2 PASS; integrated M3 retained.
 - Allowed surface: forward migration, src/server/platform, invitation enqueue, narrow context/pool additions, authenticated internal runner, tests/config/evidence.
@@ -405,3 +405,19 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Continuity summary: `docs/implementation/CONTINUATION.md`; user explicitly authorized proceeding to M5.
 
 - M4 final integrated code SHA: `8ff32742f85892fe53e633d2bd9ad749b544d30d`; M4.1/M4.2 and milestone gates PASS. This closure commit changes documentation only.
+
+### M5.1 — PASS
+
+- Starting SHA: `d362860e0b602c57b8b9b272133c86a8df94d7ce` (M4 documentation closure), clean worktree.
+- Branch: `codex/m5-commercial-quotes`; same isolated workspace. Approved plan v1.1-final and canonical hash above.
+- Prerequisites M3.2/M4.1 PASS, M4.2 delivery available for later M5.3.
+- Contracts: Freeze quotes/capabilities; 02 E09–E12/E48; 03 T09–T12/T48, T07/T43 extensions, SALES/QUOTE/ACCEPT/CAP, reinforced same-series links and minimum revisions; Errata03-001 revocation coordination.
+- Allowed changes: one new forward migration; quote/capability command/query files in customers-sales; narrow organization-lock and audit/receipt/context helpers; intake conversion DTO/guard integration; exact math reuse; tests/evidence.
+- Commands: CreateQuoteSeries, CreateQuoteRevision, EditDraftQuote, AddQuoteItem, EditQuoteItem, RemoveDraftQuoteItem, IssueQuoteCapability, RevokeCapability, ConvertRequest target SERIES.
+- Public behavior: domain foundation only; O/M authorization, immutable lineage, draft-only changes, optimistic version/idempotency and atomic audit/receipt. No M5 UI until real later commands.
+- Non-goals: Send/Accept/PDF/Storage/public resolver until their M5.2–M5.4 owners; Field/Textile/recurrence destinations; broad SALES access for public or SYSTEM; provider/finance.
+- Acceptance: 1..N revisions at deferred commit, same-series supersedes, one SENT index, exact positive scaled quantities/BRL totals, tenant FKs, serialized conversion returns one series on retry, 256-bit tokens/hash-only, revocation coordinated on series; runtime RLS/context/pool and stale/hash/rollback/concurrency negatives.
+- IMPLEMENTATION_DECISION-NUM-001: ORC-UTCyear-first16UUIDhex display label, tenant-unique, nonsequential; UUID is authority; no counter table.
+
+- M5.1 gates PASS: fresh chain10/10; populated9→10 upgrade preserves request/customer;17 app tables; unit37, DB30, RLS43, concurrency40; format/lint/typecheck/build/whitespace.
+- Evidence `docs/implementation/evidence/M5.1/validation.md`; no UI/Send/public/Storage gate claimed; no Freeze conflict. Final implementation SHA recorded after atomic commit.

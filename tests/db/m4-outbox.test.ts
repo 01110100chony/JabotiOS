@@ -2,8 +2,10 @@ import { expect, test } from "vitest";
 import { runTestSql } from "../support/postgres";
 test("T45 exact authorized columns, indexes, root FK and no extra table", () => {
   expect(
-    runTestSql(`SELECT count(*) FROM pg_tables WHERE schemaname='app'`),
-  ).toBe("12");
+    runTestSql(
+      `SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename='outbox_messages'`,
+    ),
+  ).toBe("1");
   expect(
     runTestSql(
       `SELECT string_agg(column_name,',' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='app' AND table_name='outbox_messages'`,

@@ -15,6 +15,8 @@ export type OpenIntakeItem = Readonly<{
   version: string;
   customerId: string | null;
   customerDisplayName: string | null;
+  convertedSeriesId: string | null;
+  convertedAt: string | null;
   description: string;
   source: ServiceRequestSource;
   status: ServiceRequestStatus;
@@ -59,7 +61,7 @@ export async function openIntake(
         ServiceRequestRow & { customer_display_name: string | null }
       >(
         `SELECT sr.id, sr.organization_id, sr.version, sr.customer_id, sr.description,
-                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.created_at, sr.updated_at,
+                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.converted_series_id, sr.converted_at, sr.created_at, sr.updated_at,
                 c.display_name AS customer_display_name
          FROM app.service_requests AS sr
          LEFT JOIN app.customers AS c
@@ -77,6 +79,8 @@ export async function openIntake(
         version: row.version,
         customerId: row.customer_id,
         customerDisplayName: row.customer_display_name,
+        convertedSeriesId: row.converted_series_id,
+        convertedAt: row.converted_at?.toISOString() ?? null,
         description: row.description,
         source: row.source,
         status: row.status,
@@ -110,7 +114,7 @@ export async function serviceRequestById(
         ServiceRequestRow & { customer_display_name: string | null }
       >(
         `SELECT sr.id, sr.organization_id, sr.version, sr.customer_id, sr.description,
-                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.created_at, sr.updated_at,
+                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.converted_series_id, sr.converted_at, sr.created_at, sr.updated_at,
                 c.display_name AS customer_display_name
          FROM app.service_requests AS sr
          LEFT JOIN app.customers AS c
@@ -129,6 +133,8 @@ export async function serviceRequestById(
         version: row.version,
         customerId: row.customer_id,
         customerDisplayName: row.customer_display_name,
+        convertedSeriesId: row.converted_series_id,
+        convertedAt: row.converted_at?.toISOString() ?? null,
         description: row.description,
         source: row.source,
         status: row.status,

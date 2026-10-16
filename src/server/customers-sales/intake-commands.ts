@@ -42,7 +42,8 @@ export const VALID_SOURCES: readonly ServiceRequestSource[] = [
   "IMPORT",
 ] as const;
 
-export type ServiceRequestStatus = "OPEN" | "QUALIFIED" | "CLOSED";
+export type ServiceRequestStatus =
+  "OPEN" | "QUALIFIED" | "CONVERTED" | "CLOSED";
 
 export type ServiceRequestRow = Readonly<{
   id: string;
@@ -54,6 +55,8 @@ export type ServiceRequestRow = Readonly<{
   status: ServiceRequestStatus;
   qualified_at: Date | null;
   closed_at: Date | null;
+  converted_series_id: string | null;
+  converted_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }>;
@@ -231,7 +234,7 @@ async function lockedServiceRequest(
 ): Promise<ServiceRequestRow> {
   const result = await client.query<ServiceRequestRow>(
     `SELECT id, organization_id, version, customer_id, description,
-            source, status, qualified_at, closed_at, created_at, updated_at
+            source, status, qualified_at, closed_at, converted_series_id, converted_at, created_at, updated_at
      FROM app.service_requests
      WHERE id = $1
      FOR UPDATE`,
@@ -307,7 +310,7 @@ export async function createServiceRequest(
           $1, $2, 'USER_ENTRY', $3, $4, $5, $6, $7, 'OPEN'
         )
         RETURNING id, organization_id, version, customer_id, description,
-                  source, status, qualified_at, closed_at, created_at, updated_at`,
+                  source, status, qualified_at, closed_at, converted_series_id, converted_at, created_at, updated_at`,
         [
           requestId,
           input.organizationId,
@@ -422,7 +425,7 @@ export async function qualifyRequest(
              version = version + 1
          WHERE id = $2
          RETURNING id, organization_id, version, customer_id, description,
-                   source, status, qualified_at, closed_at, created_at, updated_at`,
+                   source, status, qualified_at, closed_at, converted_series_id, converted_at, created_at, updated_at`,
         [customerId, requestId],
       );
       const updated = updateResult.rows[0];
@@ -508,7 +511,7 @@ export async function closeRequest(
         throw new DomainCommandError("STALE_VERSION");
       }
 
-      if (request.status === "CLOSED") {
+      if (request.status === "CLOSED" || request.status === "CONVERTED") {
         throw new DomainCommandError("INVALID_STATE_TRANSITION");
       }
 
@@ -519,7 +522,7 @@ export async function closeRequest(
              version = version + 1
          WHERE id = $1
          RETURNING id, organization_id, version, customer_id, description,
-                   source, status, qualified_at, closed_at, created_at, updated_at`,
+                   source, status, qualified_at, closed_at, converted_series_id, converted_at, created_at, updated_at`,
         [requestId],
       );
       const updated = updateResult.rows[0];
