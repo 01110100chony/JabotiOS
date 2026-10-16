@@ -2,8 +2,9 @@
 
 ## Execution authority
 
-- Authorized scope: milestones `M0`, `M1`, `M2`, and `M3`; active authorization is
-  limited to `M3.1` followed by `M3.2`, `M3.3` and the integrated M3 regression.
+- Authorized scope: user renewed implementation authority on 2026-10-16 to advance through a reasonable milestone using independent branches/worktrees. Active target: M4.1, M4.2 and integrated M4 regression. No release/deployment.
+- M4 starting Git SHA: `5004b86dec2ed98e5f4e320189c95d6d5ae65e43` (clean, matches remote main).
+- M4 branch/worktree: `codex/m4-transactional-outbox`, `C:/Users/garot/.codex/worktrees/cd3d/JabotiOS`.
 - M1 authorization received: 2026-09-15 in the current Codex session.
 - M2 authorization received: 2026-09-16 in the current Codex session.
 - M3 authorization received: 2026-09-17 in the current Antigravity session (AGYTASK.txt).
@@ -49,9 +50,14 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M3`
-- Active step: M3 targeted idempotency/intake correction (closed).
-- Milestone status: `PASS`
+- Milestone: `M4`
+- Active step: `M4.2` authenticated runner and protected invitation delivery.
+- Milestone status: `IN_PROGRESS`
+- Contracts: plan v1.1-final/hash above; Freeze §12; 02 E45; 03 T45, ASYNC, SYSTEM OUTBOX_DELIVER and closed async defaults; C-DB/AUTH/TX/TEST/EVIDENCE.
+- Prerequisites: M1.3 and M2.1/M2.2 PASS; integrated M3 retained.
+- Allowed surface: forward migration, src/server/platform, invitation enqueue, narrow context/pool additions, authenticated internal runner, tests/config/evidence.
+- Non-goals: M5, PSP, public capabilities, tenant-null tasks, deployment or infrastructure replacement.
+- Acceptance: atomic enqueue; bounded SKIP LOCKED claims/CAS; stale claimant denied; cumulative retry/replay; protected SMTP invocation outside locks; awaited runner; real SQL roles and integrated regression.
 - M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
 - M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
@@ -374,3 +380,11 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   recheck in all 15 affected commands. No provider/production validation was in scope.
 - Evidence: `docs/implementation/evidence/M3/integrated-validation.md`.
 - Implementation closure SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
+
+### M4.1 — PASS
+
+- Starting SHA `5004b86dec2ed98e5f4e320189c95d6d5ae65e43`; plan/hash above.
+- Migration `202610160001_m4_1_transactional_outbox.sql`: T45 and restricted claim/context/evidence helpers.
+- Gates: fresh migrate 8/8; catalog 1/1, RLS 4/4, concurrency 7/7, unit 28/28; formatting/lint/typecheck/build/whitespace PASS.
+- Evidence: `docs/implementation/evidence/M4.1/validation.md`.
+- M4.2 starts only after these gates. Final integrated SHA/counts recorded at milestone closure.

@@ -20,8 +20,18 @@ type SystemTransactionContext = Readonly<{
   commandName: string;
 }>;
 
+type OutboxTransactionContext = Readonly<{
+  mode: "SYSTEM";
+  organizationId: string;
+  systemOperation: "OUTBOX_DELIVER";
+  commandName: "ReadClaimedOutbox" | "FinalizeOutbox";
+  claimId: string;
+  claimToken: string;
+  claimGeneration: string;
+}>;
+
 export type TransactionContext =
-  UserTransactionContext | SystemTransactionContext;
+  UserTransactionContext | SystemTransactionContext | OutboxTransactionContext;
 
 export type TransactionWork<Result> = (client: PoolClient) => Promise<Result>;
 
@@ -32,6 +42,15 @@ function assertUuid(value: string, field: string): void {
 }
 
 function assertContext(context: TransactionContext): void {
+  if (
+    context.mode === "SYSTEM" &&
+    context.systemOperation === "OUTBOX_DELIVER"
+  ) {
+    assertUuid(context.claimId, "claimId");
+    assertUuid(context.claimToken, "claimToken");
+    if (!/^[1-9][0-9]*$/u.test(context.claimGeneration))
+      throw new TypeError("Invalid claim generation");
+  }
   assertUuid(context.organizationId, "organizationId");
   if (!COMMAND_PATTERN.test(context.commandName)) {
     throw new TypeError("commandName has an invalid format");
@@ -56,9 +75,9 @@ async function setTransactionContext(
        set_config('app.user_id', $3, true),
        set_config('app.capability_id', '', true),
        set_config('app.system_operation', $4, true),
-       set_config('app.claim_id', '', true),
-       set_config('app.claim_token', '', true),
-       set_config('app.claim_generation', '', true),
+       set_config('app.claim_id', $6, true),
+       set_config('app.claim_token', $7, true),
+       set_config('app.claim_generation', $8, true),
        set_config('app.command_name', $5, true)`,
     [
       context.mode,
@@ -66,6 +85,9 @@ async function setTransactionContext(
       userId,
       systemOperation,
       context.commandName,
+      "claimId" in context ? context.claimId : "",
+      "claimToken" in context ? context.claimToken : "",
+      "claimGeneration" in context ? context.claimGeneration : "",
     ],
   );
 

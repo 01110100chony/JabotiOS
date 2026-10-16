@@ -81,7 +81,8 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
             'app.command_receipts'::regclass,
             'app.retention_policies'::regclass
           )
-            AND polname !~ '_bootstrap_accept';
+            AND polname !~ '_bootstrap_accept'
+            AND polname !~ '(outbox|queue)';
         `),
       ),
     ).toBe(24);
