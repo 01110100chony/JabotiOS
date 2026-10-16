@@ -9,6 +9,8 @@ const providerFixtureSql = `
     id uuid PRIMARY KEY,
     email text UNIQUE
   );
+  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $uid$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $uid$;
+  CREATE ROLE authenticated NOLOGIN NOBYPASSRLS;
   REVOKE ALL ON SCHEMA auth FROM PUBLIC;
   REVOKE ALL ON TABLE auth.users FROM PUBLIC;
 `;

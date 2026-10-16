@@ -52,6 +52,8 @@ jobs:
           pnpm test:rls
           pnpm test:concurrency
           pnpm test:golden
+      - name: Real Supabase Storage policies
+        run: pnpm test:storage
       - name: Production build
         run: pnpm build
       - name: Install Chromium

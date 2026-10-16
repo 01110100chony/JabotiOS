@@ -18,9 +18,11 @@ beforeAll(() =>
  ('${quoteA}','${org}','SYSTEM',gen_random_uuid(),gen_random_uuid(),'${seriesA}',1,'DRAFT','BRL',0,'','Schema customer','v1'),('${quoteB}','${org}','SYSTEM',gen_random_uuid(),gen_random_uuid(),'${seriesB}',1,'DRAFT','BRL',0,'','Schema customer','v1');
  COMMIT;`),
 );
-test("authorized prefix has17 tables and exactly five new FORCE RLS tables owned by migrator", () => {
+test("M5.1 prefix retains its17 tables and five FORCE RLS tables owned by migrator", () => {
   expect(
-    runTestSql("SELECT count(*) FROM pg_tables WHERE schemaname='app'"),
+    runTestSql(
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments')",
+    ),
   ).toBe("17");
   expect(
     runTestSql(

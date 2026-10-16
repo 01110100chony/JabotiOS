@@ -26,16 +26,20 @@
     "db:migrate:test": "node scripts/db/migrate-test-db.mjs",
     "db:check": "node scripts/db/check-test-db.mjs",
     "supabase:test:start": "npx --no-install supabase start -x realtime,studio,mailpit,imgproxy,edge-runtime,logflare,vector",
-    "supabase:test:stop": "npx --no-install supabase stop --no-backup"
+    "supabase:test:stop": "npx --no-install supabase stop --no-backup",
+    "test:storage": "node scripts/test/run-storage.mjs"
   },
   "dependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.116.0",
     "next": "16.3.5",
     "pg": "8.23.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.3.5",

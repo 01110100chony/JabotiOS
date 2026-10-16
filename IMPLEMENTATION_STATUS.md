@@ -51,7 +51,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M5`
-- Active step: M5.1 PASS; next M5.2 Storage/PDF.
+- Active step: `M5.2` private Storage and deterministic PDF.
 - Milestone status: `IN_PROGRESS`
 - Contracts: plan v1.1-final/hash above; Freeze §12; 02 E45; 03 T45, ASYNC, SYSTEM OUTBOX_DELIVER and closed async defaults; C-DB/AUTH/TX/TEST/EVIDENCE.
 - Prerequisites: M1.3 and M2.1/M2.2 PASS; integrated M3 retained.
@@ -421,3 +421,23 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 - M5.1 gates PASS: fresh chain10/10; populated9→10 upgrade preserves request/customer;17 app tables; unit37, DB30, RLS43, concurrency40; format/lint/typecheck/build/whitespace.
 - Evidence `docs/implementation/evidence/M5.1/validation.md`; no UI/Send/public/Storage gate claimed; no Freeze conflict. Final implementation SHA recorded after atomic commit.
+
+### M5.1 final code / M5.2 start
+
+- M5.1 final implementation SHA: `de1eac10901ea402ecb11bfce22b102ff6b411c3`; PASS.
+- M5.2 starting SHA: `de1eac10901ea402ecb11bfce22b102ff6b411c3`; branch `codex/m5-commercial-quotes`; user authorization continues through the plan.
+- M5.2 status: `IN_PROGRESS`.
+- Objective/contracts: plan M5.2; Freeze Storage/quote snapshot;02 E36/E37;03 T36/T37,OBJECT/LINK,independent Storage policies,exact object lock/quota/lifecycle and bounded type validation; common C-DB/AUTH/TX/EVIDENCE.
+- Prerequisite M5.1 PASS, M4 durable queue available. Allowed surface: one forward schema/Storage policy chain, storage/PDF adapters and named file commands/queries, narrow SYSTEM claim/context/evidence extensions, private provider config, isolated real Storage test harness, justified pinned processing dependencies and evidence.
+- Acceptance: exact19-table prefix; tenant-safe metadata/link and single attachment; reservation+link before bytes; atomic quota; uploader/visibility/key immutability; READY sealed; real authenticated Storage INSERT/SELECT/UPDATE/DELETE cases; deterministic PDF snapshot/hash; decode/type/size/time bounds; no network inside long transactions; RLS/claims and rollback.
+- Non-goals: future attachment tables, public upload, broad service_role proxy, quote Send/Accept UI before M5.3/.4, active preview/sanitization claims, retention purge before M16, PSP or production activation.
+
+### M5.2 — PASS
+
+- Final prefix:12 migrations,19 application tables,0 public relations. Fresh replay and populated10→12 preservation PASS.
+- Gates: unit44, DB33, RLS48, concurrency45, real Supabase Storage4, E2E11;185 applicable cases PASS,0 failures/skips. Last DB addition proves actual cross-tenant uploader/replacement/retention foreign-key failures. Format/lint/typecheck/build/diff-check PASS.
+- T36/T37, lifecycle/quota/immutable bytes, exact quote links, JWT-independent provider policies, bounded file inspection and deterministic controlled PDF. No SYSTEM file writer/public upload yet; generated-PDF outbox integration is M5.3.
+- Dependencies: @cantoo/pdf-lib2.11.1, @cantoo/fontkit2.0.12, sharp0.35.5 (patched; deduplicated through Next too); controlled digest-verified NotoSans2.015 with SIL OFL1.1.
+- Decisions FILE-001/002 and PDF-001; inherited Next/source-map security advisories recorded as DEFERRED_FINDING-M5-SEC-001 for mandatory release remediation. This is not a commercial/security release PASS.
+- Evidence: docs/implementation/evidence/M5.2/validation.md and reproducible upgrade fixture. No Freeze conflict or remote/production mutation. Final code SHA recorded after atomic commit.
+- User steering: explicitly requested completion of all M5; continue M5.3 then M5.4 without fresh scope confirmation.
