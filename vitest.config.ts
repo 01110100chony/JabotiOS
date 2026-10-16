@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    setupFiles: ["tests/support/invitation-environment.ts"],
     include: ["tests/unit/**/*.test.ts"],
   },
 });

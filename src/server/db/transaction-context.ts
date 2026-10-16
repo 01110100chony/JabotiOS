@@ -28,6 +28,7 @@ type OutboxTransactionContext = Readonly<{
   claimId: string;
   claimToken: string;
   claimGeneration: string;
+  deadlineAt?: number;
 }>;
 
 export type TransactionContext =
@@ -64,6 +65,21 @@ async function setTransactionContext(
   client: PoolClient,
   context: TransactionContext,
 ): Promise<void> {
+  if (
+    context.mode === "SYSTEM" &&
+    context.systemOperation === "OUTBOX_DELIVER" &&
+    context.deadlineAt !== undefined
+  ) {
+    const remaining = Math.min(
+      5000,
+      Math.floor(context.deadlineAt - Date.now()),
+    );
+    if (remaining <= 0) throw new Error("OUTBOX_BUDGET_EXHAUSTED");
+    await client.query(
+      "SELECT set_config('transaction_timeout',$1,true),set_config('statement_timeout',$1,true)",
+      [String(remaining)],
+    );
+  }
   const userId = context.mode === "USER" ? context.userId : "";
   const systemOperation =
     context.mode === "SYSTEM" ? context.systemOperation : "";
@@ -107,6 +123,11 @@ export async function withTransactionContext<Result>(
   assertContext(context);
   const client = await pool.connect();
   let clientDestroyed = false;
+  let connectionFailed = false;
+  const onConnectionError = () => {
+    connectionFailed = true;
+  };
+  client.on("error", onConnectionError);
 
   try {
     await client.query("BEGIN");
@@ -115,6 +136,16 @@ export async function withTransactionContext<Result>(
     await client.query("COMMIT");
     return result;
   } catch (error) {
+    if (
+      connectionFailed ||
+      (error instanceof Error &&
+        "severity" in error &&
+        error.severity === "FATAL")
+    ) {
+      clientDestroyed = true;
+      client.release(true);
+      throw error;
+    }
     try {
       await client.query("ROLLBACK");
     } catch {
@@ -124,6 +155,7 @@ export async function withTransactionContext<Result>(
     }
     throw error;
   } finally {
-    if (!clientDestroyed) client.release();
+    if (!clientDestroyed) client.release(connectionFailed);
+    client.removeListener("error", onConnectionError);
   }
 }

@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    setupFiles: ["tests/support/invitation-environment.ts"],
     fileParallelism: false,
     include: ["tests/concurrency/**/*.test.ts"],
     testTimeout: 20_000,

@@ -18,3 +18,23 @@ export function getApplicationPool(): Pool {
   });
   return applicationPool;
 }
+
+let systemPool: Pool | undefined;
+export function getSystemPool(): Pool {
+  if (systemPool) return systemPool;
+  const connectionString = process.env.SYSTEM_DATABASE_URL;
+  if (!connectionString)
+    throw new Error("SYSTEM_DATABASE_CONFIGURATION_MISSING");
+  systemPool = new Pool({
+    connectionString,
+    max: 10,
+    application_name: "jabotios-outbox",
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 30000,
+    statement_timeout: 5000,
+  });
+  systemPool.on("error", () => {
+    console.error("outbox.database.idle_connection_failed");
+  });
+  return systemPool;
+}

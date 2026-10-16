@@ -1,6 +1,9 @@
 import { spawnSync } from "node:child_process";
 
 const supabaseCli = "node_modules/supabase/dist/supabase.js";
+const supabaseScope = process.env.JABOTIOS_TEST_SUPABASE_WORKDIR
+  ? ["--workdir", process.env.JABOTIOS_TEST_SUPABASE_WORKDIR]
+  : [];
 const playwrightCli = "node_modules/@playwright/test/cli.js";
 
 function runNode(arguments_, options = {}) {
@@ -12,6 +15,7 @@ function runNode(arguments_, options = {}) {
 
 const start = runNode([
   supabaseCli,
+  ...supabaseScope,
   "start",
   "-x",
   "realtime,studio,mailpit,imgproxy,edge-runtime,logflare,vector",
@@ -24,7 +28,13 @@ if (start.status !== 0) {
 
 let exitCode = 1;
 try {
-  const status = runNode([supabaseCli, "status", "--output", "json"]);
+  const status = runNode([
+    supabaseCli,
+    ...supabaseScope,
+    "status",
+    "--output",
+    "json",
+  ]);
   if (status.status !== 0) {
     process.stderr.write(status.stderr);
     process.exitCode = status.status ?? 1;
@@ -44,7 +54,7 @@ try {
     exitCode = test.status ?? 1;
   }
 } finally {
-  const stop = runNode([supabaseCli, "stop", "--no-backup"]);
+  const stop = runNode([supabaseCli, ...supabaseScope, "stop", "--no-backup"]);
   if (stop.status !== 0) {
     process.stderr.write(stop.stderr);
     exitCode = exitCode || stop.status || 1;

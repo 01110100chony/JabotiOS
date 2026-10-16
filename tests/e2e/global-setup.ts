@@ -6,6 +6,9 @@ import { createClient } from "@supabase/supabase-js";
 import { runTestSql } from "../support/postgres";
 
 const supabaseCli = "node_modules/supabase/dist/supabase.js";
+const supabaseScope = process.env.JABOTIOS_TEST_SUPABASE_WORKDIR
+  ? ["--workdir", process.env.JABOTIOS_TEST_SUPABASE_WORKDIR]
+  : [];
 const password = "JabotiOS-test-2026";
 const users = [
   "zero@example.test",
@@ -32,7 +35,7 @@ export default async function globalSetup(): Promise<void> {
   const status = JSON.parse(
     execFileSync(
       process.execPath,
-      [supabaseCli, "status", "--output", "json"],
+      [supabaseCli, ...supabaseScope, "status", "--output", "json"],
       { encoding: "utf8" },
     ),
   ) as { API_URL: string; SECRET_KEY: string };

@@ -2,7 +2,7 @@
 
 ## Execution authority
 
-- Authorized scope: user renewed implementation authority on 2026-10-16 to advance through a reasonable milestone using independent branches/worktrees. Active target: M4.1, M4.2 and integrated M4 regression. No release/deployment.
+- Authorized scope: on 2026-10-16 the user authorized autonomous implementation in independent branches/worktrees, then explicitly extended it through completion of the implementation plan: finish M4, compact continuity and proceed with M5. No new milestone confirmation is required. Release/deployment/production/LIVE actions remain separately controlled.
 - M4 starting Git SHA: `5004b86dec2ed98e5f4e320189c95d6d5ae65e43` (clean, matches remote main).
 - M4 branch/worktree: `codex/m4-transactional-outbox`, `C:/Users/garot/.codex/worktrees/cd3d/JabotiOS`.
 - M1 authorization received: 2026-09-15 in the current Codex session.
@@ -13,8 +13,8 @@
 - M1 starting Git SHA: `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M2 starting Git SHA: `a321ed985144407eff01cfe607e6fe5052b53c9b`.
 - M3 starting Git SHA: `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`.
-- Branch at start: `01110100chony/m3-agy-orch`.
-- Active worktree: `C:\Users\garot\orca\workspaces\JabotiOS\m3-agy-orch`.
+- M3 branch at start: `01110100chony/m3-agy-orch`.
+- M3 worktree at start: `C:\Users\garot\orca\workspaces\JabotiOS\m3-agy-orch`.
 - Authority mode / database role: local implementation session; M1 migrations
   use the isolated test administrator only to create the contract roles, then
   execute owned DDL as `app_migrator`. Runtime gates connect as the actual
@@ -51,8 +51,8 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 ## Current execution
 
 - Milestone: `M4`
-- Active step: `M4.2` authenticated runner and protected invitation delivery.
-- Milestone status: `IN_PROGRESS`
+- Active step: M4 integrated closure PASS; next authorized step M5.1.
+- Milestone status: `PASS`
 - Contracts: plan v1.1-final/hash above; Freeze §12; 02 E45; 03 T45, ASYNC, SYSTEM OUTBOX_DELIVER and closed async defaults; C-DB/AUTH/TX/TEST/EVIDENCE.
 - Prerequisites: M1.3 and M2.1/M2.2 PASS; integrated M3 retained.
 - Allowed surface: forward migration, src/server/platform, invitation enqueue, narrow context/pool additions, authenticated internal runner, tests/config/evidence.
@@ -61,7 +61,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
 - M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
-- Integrated implementation SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
+- M3 integrated implementation SHA: `22e26db82920eee5e179fe53d55fb0bed6fa7401`.
 
 | Step | Status | Objective / contracts                                                                                         | Evidence                                                   |
 | ---- | ------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -388,3 +388,18 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Gates: fresh migrate 8/8; catalog 1/1, RLS 4/4, concurrency 7/7, unit 28/28; formatting/lint/typecheck/build/whitespace PASS.
 - Evidence: `docs/implementation/evidence/M4.1/validation.md`.
 - M4.2 starts only after these gates. Final integrated SHA/counts recorded at milestone closure.
+
+### M4.2 and integrated M4 — PASS
+
+- Prerequisite M4.1 PASS at `d4128fa300c6b357c98513b7ab07840d95b14053`.
+- Migration `202610160002_m4_2_invitation_delivery.sql`; transactional encrypted invitation enqueue, claim-scoped eligibility, awaited cron route, SMTP adapter and separate SYSTEM pool.
+- Changed surface: server/platform + invitation command; db pool/context; internal route and exact proxy bypass; environment/cron config; unit/DB/RLS/concurrency/E2E evidence and isolated-workdir E2E harness. No normative or lockfile changes.
+- Full integrated gates: unit 37/37; DB 25/25; RLS 36/36; concurrency 31/31; E2E 11/11. Total 140, zero fail/skip and no unhandled errors. Format/lint/typecheck/build/whitespace PASS.
+- Fresh chain 9/9, 12 app tables, zero public relations. Upgrade drill from committed M3 prefix 7/7 to 9/9 preserved one customer and one QUALIFIED request with timestamp intact; `M4_UPGRADE_PRESERVATION=PASS`.
+- Versions: Node 24.14.1, pnpm 11.19.0, PostgreSQL 18.6, Docker 29.7.2, Next.js 16.3.5, Vitest 5.0.0, Playwright 1.63.0, Supabase CLI 2.117.0.
+- Evidence: `docs/implementation/evidence/M4/integrated-validation.md`, M4.1/M4.2 validations and M4.2 operations.
+- Decisions ASYNC-001..004; deviation M4-001 for isolated E2E Supabase workdir; deferred finding M4-001 for invitation UI. No Freeze conflict.
+- Limits: SMTP protocol/simulated retries verified; no external deliverability, hosted cron, production pooler, production deployment or remote Git mutation claimed. Key erasure/retention operational proof remains M16.
+- Financial/analytics goldens NOT_APPLICABLE to M4 (not a financial PASS).
+- Final code SHA is recorded immediately after the atomic M4.2 commit; the subsequent closure is documentation-only.
+- Continuity summary: `docs/implementation/CONTINUATION.md`; user explicitly authorized proceeding to M5.

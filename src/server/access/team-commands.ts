@@ -4,6 +4,9 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import type { Pool, PoolClient } from "pg";
 
+import { enqueueEffect } from "../platform/outbox";
+import { protectInvitation } from "../platform/invitation-protection";
+
 import { withTransactionContext } from "../db/transaction-context";
 import { DomainCommandError } from "./organization-commands";
 import { hashCommandRequest } from "./request-hash";
@@ -379,6 +382,21 @@ export async function createInvitation(
       );
       const invitation = inserted.rows[0];
       if (!invitation) throw new DomainCommandError("CREATE_INVITATION_FAILED");
+      const outboxId = await enqueueEffect(client, {
+        organizationId: input.organizationId,
+        messageType: "INVITATION_EMAIL",
+        payloadVersion: 1,
+        payload: protectInvitation({
+          organizationId: input.organizationId,
+          invitationId: invitation.id,
+          recipientEmail,
+          token: input.token,
+          expiresAt: expiresAt.toISOString(),
+        }),
+        idempotencyKey: invitation.id,
+        correlationId: input.correlationId,
+        clientOperationId: input.clientOperationId,
+      });
       await appendAudit(
         client,
         input,
@@ -386,7 +404,7 @@ export async function createInvitation(
         invitation.id,
         "invitation.create",
         null,
-        invitationSummary(invitation),
+        { ...invitationSummary(invitation), outboxMessageId: outboxId },
         null,
       );
       await recordResult(client, input, requestHash, "invitation", [

@@ -84,12 +84,28 @@ export async function enqueueEffect(
 export async function claimOutbox(
   pool: Pool,
   limit = 20,
+  deadlineAt?: number,
 ): Promise<OutboxClaim[]> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 20)
     throw new DomainCommandError("INVALID_BATCH_LIMIT");
   const client = await pool.connect();
+  let destroyed = false;
+  let connectionFailed = false;
+  const onConnectionError = () => {
+    connectionFailed = true;
+  };
+  client.on("error", onConnectionError);
   try {
     await client.query("BEGIN");
+    const remaining = Math.min(
+      5000,
+      Math.floor((deadlineAt ?? Date.now() + 5000) - Date.now()),
+    );
+    if (remaining <= 0) throw new DomainCommandError("OUTBOX_BUDGET_EXHAUSTED");
+    await client.query(
+      "SELECT set_config('transaction_timeout',$1,true),set_config('statement_timeout',$1,true)",
+      [String(remaining)],
+    );
     const rows = await client.query<{
       organization_id: string;
       id: string;
@@ -104,16 +120,33 @@ export async function claimOutbox(
       generation: r.claim_generation,
     }));
   } catch (error) {
-    await client.query("ROLLBACK");
+    if (
+      connectionFailed ||
+      (error instanceof Error &&
+        "severity" in error &&
+        error.severity === "FATAL")
+    ) {
+      destroyed = true;
+      client.release(true);
+      throw error;
+    }
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      destroyed = true;
+      client.release(true);
+    }
     throw error;
   } finally {
-    client.release();
+    if (!destroyed) client.release(connectionFailed);
+    client.removeListener("error", onConnectionError);
   }
 }
 
 function claimContext(
   claim: OutboxClaim,
   commandName: "ReadClaimedOutbox" | "FinalizeOutbox",
+  deadlineAt?: number,
 ) {
   return {
     mode: "SYSTEM",
@@ -123,15 +156,17 @@ function claimContext(
     claimId: claim.id,
     claimToken: claim.token,
     claimGeneration: claim.generation,
+    ...(deadlineAt === undefined ? {} : { deadlineAt }),
   } as const;
 }
 export async function readClaimedOutbox(
   pool: Pool,
   claim: OutboxClaim,
+  deadlineAt?: number,
 ): Promise<OutboxMessage> {
   return withTransactionContext(
     pool,
-    claimContext(claim, "ReadClaimedOutbox"),
+    claimContext(claim, "ReadClaimedOutbox", deadlineAt),
     async (client) => {
       const result = await client.query<OutboxMessage>(
         `SELECT id,organization_id,message_type,payload_version,payload,idempotency_key,attempts,retry_limit,correlation_id,status FROM app.outbox_messages WHERE id=$1`,
@@ -192,6 +227,7 @@ export async function finalizeOutbox(
   pool: Pool,
   claim: OutboxClaim,
   outcome: OutboxOutcome,
+  deadlineAt?: number,
 ): Promise<void> {
   if (
     outcome.errorCode !== undefined &&
@@ -206,7 +242,7 @@ export async function finalizeOutbox(
   });
   await withTransactionContext(
     pool,
-    claimContext(claim, "FinalizeOutbox"),
+    claimContext(claim, "FinalizeOutbox", deadlineAt),
     async (client) => {
       const receipt = await client.query<{ request_hash: Buffer }>(
         "SELECT request_hash FROM app_private.lookup_command_result($1)",

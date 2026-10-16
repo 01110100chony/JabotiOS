@@ -21,6 +21,11 @@ const user = runtimePool("user"),
   system = runtimePool("system");
 let f: Awaited<ReturnType<typeof outboxFixture>>;
 beforeAll(async () => {
+  for (let i = 0; i < 10; i++) {
+    const pending = await claimOutbox(system);
+    if (pending.length === 0) break;
+    for (const c of pending) await finalizeOutbox(system, c, { kind: "DONE" });
+  }
   f = await outboxFixture(user);
 });
 afterAll(async () => {
