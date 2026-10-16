@@ -2,7 +2,7 @@
 
 Plan v1.1-final: `docs/implementation/06_IMPLEMENTATION_PLAN.md`, canonical SHA256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
 Starting SHA: `5004b86dec2ed98e5f4e320189c95d6d5ae65e43`. Branch: `codex/m4-transactional-outbox`.
-M4.1 code commit: `d4128fa300c6b357c98513b7ab07840d95b14053`. Final integrated code SHA is recorded in IMPLEMENTATION_STATUS at closure.
+M4.1 code commit: `d4128fa300c6b357c98513b7ab07840d95b14053`. Final integrated code SHA: `8ff32742f85892fe53e633d2bd9ad749b544d30d`; closure is documentation-only.
 
 ## Results at the integrated M4 surface
 

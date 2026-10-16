@@ -403,3 +403,5 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Financial/analytics goldens NOT_APPLICABLE to M4 (not a financial PASS).
 - Final code SHA is recorded immediately after the atomic M4.2 commit; the subsequent closure is documentation-only.
 - Continuity summary: `docs/implementation/CONTINUATION.md`; user explicitly authorized proceeding to M5.
+
+- M4 final integrated code SHA: `8ff32742f85892fe53e633d2bd9ad749b544d30d`; M4.1/M4.2 and milestone gates PASS. This closure commit changes documentation only.

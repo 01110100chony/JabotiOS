@@ -10,7 +10,7 @@ Workspace: `C:/Users/garot/.codex/worktrees/cd3d/JabotiOS`. Remote: `01110100cho
 
 Read repository `AGENTS.md`. Canonical plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, canonical-LF SHA256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`. All normative hashes and three identical plan copies were verified at preflight. Source hierarchy/errata are in AGENTS and IMPLEMENTATION_STATUS. Normative documents were not modified.
 
-M4 branch: `codex/m4-transactional-outbox`. M4.1 commit: `d4128fa300c6b357c98513b7ab07840d95b14053`. M4.2/final closure SHA and counts are in IMPLEMENTATION_STATUS and evidence/M4/integrated-validation.md when closed.
+M4 branch: `codex/m4-transactional-outbox`. M4.1 commit: `d4128fa300c6b357c98513b7ab07840d95b14053`. M4.2 integrated code SHA: `8ff32742f85892fe53e633d2bd9ad749b544d30d`. M4 is PASS: unit37, DB25, RLS36, concurrency31, E2E11, build/static gates and empty/upgrade migration preservation all PASS. The next closure is documentation-only.
 
 ## M4 implementation
 
@@ -26,11 +26,11 @@ Pinned Node24.14.1/pnpm11.19.0/Next16.3.5/PostgreSQL18.6. Dependencies installed
 
 Full E2E requires isolated Supabase because unrelated project `advocacia` uses54321/54322. Do not stop it. Temporary config lives under `$env:TEMP/jabotios-m4-e2e-cd3d/supabase/config.toml`, project_id `jabotios-m4-e2e-cd3d`, api55321/db55322/shadow55320. Before `pnpm test:e2e`, set `$env:JABOTIOS_TEST_SUPABASE_WORKDIR=Join-Path $env:TEMP 'jabotios-m4-e2e-cd3d'`. Wrapper/global setup both honor it; wrapper stops only this instance. Global setup resets/replays the isolated PostgreSQL test DB, so never run it concurrently with DB/RLS/concurrency suites. Build and dev must also not run concurrently against .next. Initial isolated E2E completed11/11 PASS.
 
-Final integrated target counts are unit37, DB25, RLS36, concurrency31, E2E11, all0fail/0skip. Confirm actual closure evidence before asserting completion. Financial/analytics goldens are NOT_APPLICABLE at M4; the historical wrapper still labels this M0, which is not a financial PASS.
+Final integrated verified counts are unit37, DB25, RLS36, concurrency31, E2E11, all0fail/0skip. The final ledger/evidence confirm all140 tests with zero fail/skip. Financial/analytics goldens are NOT_APPLICABLE at M4; the historical wrapper still labels this M0, which is not a financial PASS.
 
 ## Next authorized work: M5
 
-Finish/commit M4 with ledger/final evidence first. Create a separate `codex/m5-commercial-quotes` branch from the local M4 closure. Record its starting SHA and M5.1 IN_PROGRESS before editing. No separate worktree is required because this worktree is isolated and user-authorized.
+M4 is closed. Create a separate `codex/m5-commercial-quotes` branch from the local M4 closure. Record its starting SHA and M5.1 IN_PROGRESS before editing. No separate worktree is required because this worktree is isolated and user-authorized.
 
 M5 plan lines252–268:
 
