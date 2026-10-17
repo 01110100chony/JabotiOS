@@ -93,4 +93,22 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
   expect(
     runTestSql(`SELECT total_minor FROM app.quotes WHERE id='${quoteId}'`),
   ).toBe("12");
+  await page
+    .getByRole("button", {
+      name: "Criar serviço do orçamento aceito",
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}$/u, { timeout: 15000 });
+  const jobId = page.url().split("/").at(-1);
+  if (!jobId || !/^[0-9a-f-]{36}$/u.test(jobId)) throw Error("JOB_ID_MISSING");
+  expect(
+    runTestSql(
+      `SELECT converted_job_id FROM app.quote_acceptances WHERE quote_id='${quoteId}'`,
+    ),
+  ).toBe(jobId);
+  await page.goto(`/o/equipe-unica/quotes/${quoteId}`);
+  await expect(
+    page.getByRole("link", { name: "Abrir serviço convertido" }),
+  ).toHaveAttribute("href", `/o/equipe-unica/jobs/${jobId}`);
 });

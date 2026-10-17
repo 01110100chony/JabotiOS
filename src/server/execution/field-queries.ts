@@ -5,6 +5,7 @@ import {
   fieldRole,
   visitWindow,
   jobColumns,
+  fieldId,
   type JobRow,
 } from "./field-commands";
 export type FieldQuery = { organizationId: string; verifiedUserId: string };
@@ -55,6 +56,11 @@ export async function jobDetail(
   pool: Pool,
   input: FieldQuery & { jobId: string },
 ): Promise<JobRow | null> {
+  try {
+    fieldId(input.jobId);
+  } catch {
+    return null;
+  }
   return query(
     pool,
     input,

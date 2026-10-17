@@ -68,6 +68,8 @@ type Effect = {
   entityId: string;
   jobId: string;
   kind: string;
+  auditKind?: string;
+  auditId?: string;
   before?: Record<string, unknown>;
   after: Record<string, unknown>;
   reason?: string;
@@ -77,6 +79,15 @@ export function fieldText(value: string, max = 10000, empty = false): string {
   if ((!empty && !clean) || clean.length > max)
     throw new DomainCommandError("INVALID_FIELD_TEXT");
   return clean;
+}
+export function fieldId(value: string): string {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
+      value,
+    )
+  )
+    throw new DomainCommandError("INVALID_ID_FORMAT");
+  return value.toLowerCase();
 }
 export function checkVersion(actual: string, expected: string): void {
   if (actual !== expected) throw new DomainCommandError("STALE_VERSION");
@@ -102,6 +113,14 @@ export async function fieldCommand(
   work: (c: PoolClient) => Promise<Effect>,
   worker = false,
 ): Promise<FieldResult> {
+  fieldId(input.clientOperationId);
+  fieldId(input.correlationId);
+  for (const [key, value] of Object.entries(payload))
+    if (key.endsWith("Id") && value !== null && value !== undefined) {
+      if (typeof value !== "string")
+        throw new DomainCommandError("INVALID_ID_FORMAT");
+      fieldId(value);
+    }
   const hash = hashCommandRequest({ command: name, ...payload });
   return withTransactionContext(
     pool,
@@ -146,8 +165,8 @@ export async function fieldCommand(
         "SELECT app_private.append_audit($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10)",
         [
           randomUUID(),
-          r.kind,
-          r.entityId,
+          r.auditKind ?? r.kind,
+          r.auditId ?? r.entityId,
           `field.${name}`,
           r.before ? JSON.stringify(r.before) : null,
           JSON.stringify(r.after),
@@ -198,6 +217,7 @@ export async function insertJob(
   sourceRequestId: string | null = null,
   previousJobId: string | null = null,
   returnReason: string | null = null,
+  generatedId: string = randomUUID(),
 ): Promise<string> {
   const title = fieldText(input.title, 200),
     description = fieldText(input.description ?? "", 10000, true);
@@ -215,7 +235,7 @@ export async function insertJob(
   if (!org.rows[0]?.field_enabled)
     throw new DomainCommandError("FIELD_DISABLED");
   let address = input.addressSnapshot
-    ? fieldText(input.addressSnapshot, 2048)
+    ? fieldText(input.addressSnapshot, 10000)
     : null;
   if (input.serviceLocationId) {
     const loc = await c.query<{
@@ -229,7 +249,7 @@ export async function insertJob(
     if (!loc.rows[0]) throw new DomainCommandError("LOCATION_NOT_FOUND");
     address ??= `${loc.rows[0].address_line}, ${loc.rows[0].city} - ${loc.rows[0].region}`;
   }
-  const id = randomUUID();
+  const id = generatedId;
   await c.query(
     "INSERT INTO app.jobs(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,service_location_id,public_number,title,description,status,address_snapshot,evidence_required_count,source_request_id,previous_job_id,return_reason) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,'DRAFT',$10,$11,$12,$13,$14)",
     [
@@ -568,6 +588,7 @@ export async function instantiateChecklist(
       if (j.status !== "DRAFT")
         throw new DomainCommandError("CHECKLIST_DEFINITION_SEALED");
       for (const item of input.items) {
+        if (item.visitId) fieldId(item.visitId);
         if (
           !Number.isInteger(item.position) ||
           item.position < 1 ||
@@ -604,9 +625,21 @@ export function visitWindow(start: string, end: string): [Date, Date] {
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/u;
   const a = new Date(start),
     b = new Date(end);
+  const validCivil = (value: string) => {
+    const day = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+    return (
+      Number.isFinite(day.getTime()) &&
+      day.toISOString().slice(0, 10) === value.slice(0, 10) &&
+      Number(value.slice(11, 13)) < 24 &&
+      Number(value.slice(14, 16)) < 60 &&
+      (value[16] !== ":" || Number(value.slice(17, 19)) < 60)
+    );
+  };
   if (
     !pattern.test(start) ||
     !pattern.test(end) ||
+    !validCivil(start) ||
+    !validCivil(end) ||
     !Number.isFinite(a.getTime()) ||
     !Number.isFinite(b.getTime()) ||
     b <= a
@@ -648,7 +681,7 @@ export async function scheduleVisit(
         id = randomUUID();
       const address = fieldText(
         input.addressSnapshot ?? j.address_snapshot ?? "",
-        2048,
+        10000,
       );
       await c.query(
         "INSERT INTO app.visits(id,organization_id,provenance_source,correlation_id,client_operation_id,job_id,kind,status,scheduled_start,scheduled_end,address_snapshot) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,'SCHEDULED',$7,$8,$9)",

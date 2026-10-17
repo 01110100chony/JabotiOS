@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const supabaseCli = "node_modules/supabase/dist/supabase.js";
 const supabaseScope = process.env.JABOTIOS_TEST_SUPABASE_WORKDIR
@@ -40,15 +42,35 @@ try {
     process.exitCode = status.status ?? 1;
   } else {
     const local = JSON.parse(status.stdout);
-    const test = runNode([playwrightCli, "test"], {
+    const config = readFileSync(
+        join(
+          process.env.JABOTIOS_TEST_SUPABASE_WORKDIR ?? process.cwd(),
+          "supabase/config.toml",
+        ),
+        "utf8",
+      ),
+      project = /^project_id\s*=\s*"(jabotios[-a-z0-9]+)"/mu.exec(config)?.[1];
+    const migrationUrl = new URL(local.DB_URL),
+      apiUrl = new URL(local.API_URL);
+    if (
+      !project ||
+      migrationUrl.hostname !== "127.0.0.1" ||
+      apiUrl.hostname !== "127.0.0.1"
+    )
+      throw Error("UNEXPECTED_E2E_PROVIDER_PROJECT");
+    function runtimeUrl(mode) {
+      const u = new URL(migrationUrl);
+      u.username = `app_${mode}_runtime`;
+      u.password = "jabotios_test";
+      return u.toString();
+    }
+    const test = runNode([playwrightCli, "test", ...process.argv.slice(2)], {
       env: {
         ...process.env,
-        DATABASE_URL:
-          "postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
-        SYSTEM_DATABASE_URL:
-          "postgresql://app_system_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
-        PUBLIC_DATABASE_URL:
-          "postgresql://app_public_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
+        DATABASE_URL: runtimeUrl("user"),
+        SYSTEM_DATABASE_URL: runtimeUrl("system"),
+        PUBLIC_DATABASE_URL: runtimeUrl("public"),
+        JABOTIOS_E2E_PROVIDER_CONTAINER: `supabase_db_${project}`,
         STORAGE_ADMIN_KEY: local.SERVICE_ROLE_KEY,
         CRON_SECRET: "jabotios-local-e2e-cron-secret-2026",
         SUPABASE_URL: local.API_URL,
@@ -60,10 +82,17 @@ try {
     exitCode = test.status ?? 1;
   }
 } finally {
-  const stop = runNode([supabaseCli, ...supabaseScope, "stop", "--no-backup"]);
-  if (stop.status !== 0) {
-    process.stderr.write(stop.stderr);
-    exitCode = exitCode || stop.status || 1;
+  if (process.env.JABOTIOS_KEEP_TEST_SUPABASE !== "1") {
+    const stop = runNode([
+      supabaseCli,
+      ...supabaseScope,
+      "stop",
+      "--no-backup",
+    ]);
+    if (stop.status !== 0) {
+      process.stderr.write(stop.stderr);
+      exitCode = exitCode || stop.status || 1;
+    }
   }
 }
 

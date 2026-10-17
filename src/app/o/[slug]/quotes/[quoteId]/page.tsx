@@ -8,6 +8,7 @@ import {
   quoteLines,
   quoteSeriesHistory,
   quoteCapabilityMetadata,
+  acceptedExecution,
   type QuoteLineRow,
 } from "@/server/customers-sales/quote-queries";
 import { getApplicationPool } from "@/server/db/pool";
@@ -31,6 +32,8 @@ import {
   quoteStatusLabel,
 } from "@/app/components/quote-presentation";
 import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
+import { convertAcceptedQuoteToFieldAction } from "@/app/actions/field";
+import { acceptedOperationalDescription } from "@/server/execution/field-lifecycle";
 export const dynamic = "force-dynamic";
 function Hidden({
   slug,
@@ -161,10 +164,11 @@ export default async function QuotePage({
   const identity = { organizationId: org.id, verifiedUserId: session.userId },
     q = await presentedQuote(pool, { ...identity, quoteId });
   if (!q) notFound();
-  const [lines, history, capabilities] = await Promise.all([
+  const [lines, history, capabilities, execution] = await Promise.all([
     quoteLines(pool, { ...identity, quoteId }),
     quoteSeriesHistory(pool, { ...identity, seriesId: q.series_id }),
     quoteCapabilityMetadata(pool, { ...identity, quoteId: q.id }),
+    acceptedExecution(pool, { ...identity, quoteId: q.id }),
   ]);
   const issued =
       q.presented_snapshot !== null
@@ -207,6 +211,60 @@ export default async function QuotePage({
           </Link>
         ))}
       </nav>
+      {q.status === "ACCEPTED" && execution ? (
+        <section className="workspace-card">
+          <h2>Execução do orçamento aceito</h2>
+          {execution.jobId ? (
+            <Link href={`/o/${org.slug}/jobs/${execution.jobId}`}>
+              Abrir serviço convertido
+            </Link>
+          ) : (
+            <form
+              action={convertAcceptedQuoteToFieldAction}
+              className="stack-form"
+            >
+              <input type="hidden" name="slug" value={org.slug} />
+              <input
+                type="hidden"
+                name="acceptanceId"
+                value={execution.acceptanceId}
+              />
+              <input
+                type="hidden"
+                name="expectedVersion"
+                value={execution.version}
+              />
+              <input
+                type="hidden"
+                name="clientOperationId"
+                value={crypto.randomUUID()}
+              />
+              <label htmlFor="execution-title">Título operacional</label>
+              <input
+                id="execution-title"
+                name="title"
+                defaultValue={`Serviço ${q.public_number}`}
+                maxLength={200}
+              />
+              <label htmlFor="execution-description">
+                Instruções operacionais para a equipe
+              </label>
+              <textarea
+                id="execution-description"
+                name="description"
+                maxLength={10000}
+                defaultValue={
+                  issued ? acceptedOperationalDescription(issued) : ""
+                }
+              />
+              <p>
+                O orçamento aceito preserva o escopo e os valores originais.
+              </p>
+              <button>Criar serviço do orçamento aceito</button>
+            </form>
+          )}
+        </section>
+      ) : null}
       {q.status === "DRAFT" ? (
         <>
           <section className="workspace-card">

@@ -117,6 +117,7 @@ export async function requestConversion(
 ): Promise<{
   requestId: string;
   seriesId: string | null;
+  jobId: string | null;
   convertedAt: string | null;
 } | null> {
   return withTransactionContext(
@@ -131,9 +132,10 @@ export async function requestConversion(
       const r = await c.query<{
         id: string;
         converted_series_id: string | null;
+        converted_job_id: string | null;
         converted_at: Date | null;
       }>(
-        "SELECT id,converted_series_id,converted_at FROM app.service_requests WHERE id=$1",
+        "SELECT id,converted_series_id,converted_job_id,converted_at FROM app.service_requests WHERE id=$1",
         [input.requestId],
       );
       const row = r.rows[0];
@@ -141,6 +143,7 @@ export async function requestConversion(
         ? {
             requestId: row.id,
             seriesId: row.converted_series_id,
+            jobId: row.converted_job_id,
             convertedAt: row.converted_at?.toISOString() ?? null,
           }
         : null;
@@ -148,6 +151,45 @@ export async function requestConversion(
   );
 }
 
+export async function acceptedExecution(
+  pool: Pool,
+  input: TenantQuery & { quoteId: string },
+): Promise<{
+  acceptanceId: string;
+  version: string;
+  jobId: string | null;
+  convertedAt: string | null;
+} | null> {
+  return withTransactionContext(
+    pool,
+    {
+      mode: "USER",
+      organizationId: input.organizationId,
+      userId: input.verifiedUserId,
+      commandName: "AcceptedExecution",
+    },
+    async (c) => {
+      const r = await c.query<{
+          id: string;
+          version: string;
+          converted_job_id: string | null;
+          converted_at: Date | null;
+        }>(
+          "SELECT id,version,converted_job_id,converted_at FROM app.quote_acceptances WHERE quote_id=$1",
+          [input.quoteId],
+        ),
+        a = r.rows[0];
+      return a
+        ? {
+            acceptanceId: a.id,
+            version: a.version,
+            jobId: a.converted_job_id,
+            convertedAt: a.converted_at?.toISOString() ?? null,
+          }
+        : null;
+    },
+  );
+}
 export type QuoteDetail = QuoteRow &
   Readonly<{
     public_number: string;

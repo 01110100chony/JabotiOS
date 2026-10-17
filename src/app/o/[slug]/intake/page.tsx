@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { convertRequestToQuoteAction } from "@/app/actions/quotes";
+import { convertRequestToFieldAction } from "@/app/actions/field";
 import { redirect } from "next/navigation";
 
 import {
@@ -345,6 +346,68 @@ export default async function IntakePage({
                       ) : null}
                       <button type="submit">Criar orçamento da demanda</button>
                     </form>
+                  ) : null}
+                  {req.status === "OPEN" || req.status === "QUALIFIED" ? (
+                    req.status === "QUALIFIED" ? (
+                      <form
+                        action={convertRequestToFieldAction}
+                        className="stack-form"
+                      >
+                        <input
+                          type="hidden"
+                          name="slug"
+                          value={organization.slug}
+                        />
+                        <input type="hidden" name="requestId" value={req.id} />
+                        <input
+                          type="hidden"
+                          name="expectedVersion"
+                          value={req.version}
+                        />
+                        <input
+                          type="hidden"
+                          name="clientOperationId"
+                          value={crypto.randomUUID()}
+                        />
+                        {!req.customerId ? (
+                          <>
+                            <label htmlFor={`field-customer-${req.id}`}>
+                              Cliente do serviço
+                            </label>
+                            <select
+                              id={`field-customer-${req.id}`}
+                              name="customerId"
+                              required
+                            >
+                              {customers.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.display_name}
+                                </option>
+                              ))}
+                            </select>
+                          </>
+                        ) : null}
+                        <label htmlFor={`field-title-${req.id}`}>
+                          Título do serviço
+                        </label>
+                        <input
+                          id={`field-title-${req.id}`}
+                          name="title"
+                          required
+                          defaultValue="Serviço da demanda"
+                          maxLength={200}
+                        />
+                        <label htmlFor={`field-address-${req.id}`}>
+                          Endereço do serviço
+                        </label>
+                        <textarea
+                          id={`field-address-${req.id}`}
+                          name="addressSnapshot"
+                          maxLength={10000}
+                        />
+                        <button>Criar serviço da demanda</button>
+                      </form>
+                    ) : null
                   ) : null}
                   {req.status === "OPEN" || req.status === "QUALIFIED" ? (
                     <form action={closeRequestAction} className="inline-form">

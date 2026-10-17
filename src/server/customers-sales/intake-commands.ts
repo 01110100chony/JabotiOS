@@ -56,6 +56,7 @@ export type ServiceRequestRow = Readonly<{
   qualified_at: Date | null;
   closed_at: Date | null;
   converted_series_id: string | null;
+  converted_job_id: string | null;
   converted_at: Date | null;
   created_at: Date;
   updated_at: Date;

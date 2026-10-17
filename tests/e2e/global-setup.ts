@@ -1,5 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -29,8 +31,13 @@ function runScript(script: string): void {
 
 export default async function globalSetup(): Promise<void> {
   if (process.env.JABOTIOS_E2E_AUTH !== "1") return;
-  runScript("scripts/db/reset-test-db.mjs");
-  runScript("scripts/db/migrate-test-db.mjs");
+  const provider = process.env.JABOTIOS_E2E_PROVIDER_CONTAINER;
+  if (provider && !/^supabase_db_jabotios[-a-z0-9]+$/u.test(provider))
+    throw Error("UNEXPECTED_E2E_DATABASE_CONTAINER");
+  if (!provider) {
+    runScript("scripts/db/reset-test-db.mjs");
+    runScript("scripts/db/migrate-test-db.mjs");
+  }
 
   const status = JSON.parse(
     execFileSync(
@@ -39,22 +46,63 @@ export default async function globalSetup(): Promise<void> {
       { encoding: "utf8" },
     ),
   ) as { API_URL: string; SECRET_KEY: string };
+  if (provider) {
+    const api = new URL(status.API_URL),
+      config = readFileSync(
+        join(
+          process.env.JABOTIOS_TEST_SUPABASE_WORKDIR ?? process.cwd(),
+          "supabase/config.toml",
+        ),
+        "utf8",
+      ),
+      project = /^project_id\s*=\s*"(jabotios[-a-z0-9]+)"/mu.exec(config)?.[1];
+    if (
+      api.hostname !== "127.0.0.1" ||
+      !project ||
+      provider !== `supabase_db_${project}`
+    )
+      throw Error("UNEXPECTED_E2E_PROVIDER_PROJECT");
+  }
   const admin = createClient(status.API_URL, status.SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // The E2E domain DB is standalone; the separate Storage gate proves colocated JWT policies.
-  // This disposable provider fixture still needs the real private bucket for admin PDF delivery.
-  const bucket = await admin.storage.createBucket("jabotios-private", {
-    public: false,
-    fileSizeLimit: 15728640,
-    allowedMimeTypes: [
-      "application/pdf",
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ],
-  });
+  if (provider) {
+    // Only the validated disposable jabotios provider container is reachable through this path.
+    const old = await admin.storage.getBucket("jabotios-private");
+    if (old.data) {
+      const empty = await admin.storage.emptyBucket("jabotios-private");
+      if (empty.error) throw Error("E2E_STORAGE_RESET_FAILED");
+      const removed = await admin.storage.deleteBucket("jabotios-private");
+      if (removed.error) throw Error("E2E_STORAGE_RESET_FAILED");
+    }
+    runTestSql(`
+      DROP POLICY IF EXISTS jabotios_object_insert ON storage.objects;
+      DROP POLICY IF EXISTS jabotios_object_select ON storage.objects;
+      DROP POLICY IF EXISTS jabotios_object_update ON storage.objects;
+      DROP POLICY IF EXISTS jabotios_object_delete ON storage.objects;
+      DROP SCHEMA IF EXISTS app,app_private,app_read CASCADE;
+    `);
+    for (const file of readdirSync("supabase/migrations")
+      .filter((f) => f.endsWith(".sql"))
+      .sort())
+      runTestSql(readFileSync(join("supabase/migrations", file), "utf8"));
+    runTestSql(
+      "ALTER ROLE app_user_runtime PASSWORD 'jabotios_test';ALTER ROLE app_public_runtime PASSWORD 'jabotios_test';ALTER ROLE app_system_runtime PASSWORD 'jabotios_test';",
+    );
+  }
+  const bucket = provider
+    ? await admin.storage.getBucket("jabotios-private")
+    : await admin.storage.createBucket("jabotios-private", {
+        public: false,
+        fileSizeLimit: 15728640,
+        allowedMimeTypes: [
+          "application/pdf",
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+        ],
+      });
   if (bucket.error) throw Error("E2E_STORAGE_BUCKET_FAILED");
 
   const existing = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
@@ -92,7 +140,8 @@ export default async function globalSetup(): Promise<void> {
   const correlation = () => randomUUID();
   const operation = () => randomUUID();
 
-  runTestSql(`
+  if (!provider)
+    runTestSql(`
     INSERT INTO auth.users(id, email) VALUES
       ('${userId("zero@example.test")}', 'zero@example.test'),
       ('${userId("one@example.test")}', 'one@example.test'),
@@ -100,7 +149,8 @@ export default async function globalSetup(): Promise<void> {
       ('${userId("suspended@example.test")}', 'suspended@example.test'),
       ('${userId("suspended-owner@example.test")}', 'suspended-owner@example.test'),
       ('${userId("worker@example.test")}', 'worker@example.test');
-
+  `);
+  runTestSql(`
     INSERT INTO app.organizations (
       id, organization_id, provenance_source, correlation_id,
       client_operation_id, name, slug, timezone, currency, status,

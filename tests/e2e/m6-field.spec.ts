@@ -1,0 +1,175 @@
+import { expect, test, type Page } from "@playwright/test";
+import { runTestSql } from "../support/postgres";
+async function login(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Senha", { exact: true }).fill("JabotiOS-test-2026");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL(/\/organizations/u, { timeout: 15000 });
+}
+test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calendar and immediate revocation", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(150000);
+  await login(page, "one@example.test");
+  await page.goto("/o/equipe-unica/customers");
+  const name = `Cliente Field ${Date.now()}`;
+  await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
+  await page.getByLabel(/Tipo/u).selectOption("PERSON");
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click();
+  await expect(page.getByRole("link", { name, exact: true })).toBeVisible({
+    timeout: 15000,
+  });
+  await page.goto("/o/equipe-unica/jobs");
+  const title = `Atendimento ${Date.now()}`;
+  await page
+    .getByLabel("Cliente", { exact: true })
+    .selectOption({ label: name });
+  await page.getByLabel("Título do serviço", { exact: true }).fill(title);
+  await page
+    .getByLabel("Descrição operacional", { exact: true })
+    .fill("Trabalho autorizado");
+  await page
+    .getByLabel("Endereço do atendimento", { exact: true })
+    .fill("Rua Field E2E, 20");
+  await page
+    .getByRole("button", { name: "Criar serviço", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}$/u, { timeout: 15000 });
+  const jobId = page.url().split("/").at(-1);
+  if (!jobId || !/^[0-9a-f-]{36}$/u.test(jobId)) throw Error("JOB_ID_MISSING");
+  const path = `/o/equipe-unica/jobs/${jobId}`;
+  for (const day of ["20", "21"]) {
+    const form = page.getByRole("form", {
+      name: "Agendar visita",
+      exact: true,
+    });
+    await form.getByLabel("Início da visita").fill(`2026-10-${day}T10:00`);
+    await form.getByLabel("Fim da visita").fill(`2026-10-${day}T11:00`);
+    await form
+      .getByRole("button", { name: "Agendar visita", exact: true })
+      .click();
+    await expect(
+      page.getByRole("article", {
+        name: day === "20" ? "Visita 1" : "Visita 2",
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 15000 });
+  }
+  await page
+    .getByLabel("Item do checklist", { exact: true })
+    .fill("Conferir equipamento");
+  await page.getByLabel("Escopo do item").selectOption({ label: "Visita 1" });
+  await page
+    .getByRole("button", { name: "Adicionar item ao checklist", exact: true })
+    .click();
+  await expect(page.getByText(/Pendente: Conferir equipamento/u)).toBeVisible({
+    timeout: 15000,
+  });
+  const first = page.getByRole("article", { name: "Visita 1", exact: true });
+  await first
+    .getByLabel("Integrante da visita")
+    .selectOption({ label: "One Worker" });
+  await first
+    .getByRole("button", { name: "Atribuir visita", exact: true })
+    .click();
+  await expect(
+    first.locator("span").filter({ hasText: /^One Worker$/u }),
+  ).toBeVisible({
+    timeout: 15000,
+  });
+  await page
+    .getByRole("button", { name: "Preparar serviço", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Iniciar serviço", exact: true }),
+  ).toBeVisible({ timeout: 15000 });
+  await page
+    .getByRole("button", { name: "Iniciar serviço", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Iniciar visita", exact: true }),
+  ).toHaveCount(2, { timeout: 15000 });
+  const workerContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    }),
+    worker = await workerContext.newPage();
+  try {
+    await login(worker, "worker@example.test");
+    await worker.goto(path);
+    await expect(
+      worker.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    await expect(
+      worker.getByRole("article", { name: "Visita 2", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      worker.getByRole("button", { name: "Iniciar serviço", exact: true }),
+    ).toHaveCount(0);
+    await worker
+      .getByLabel("Nota operacional", { exact: true })
+      .fill("Nota inicial preservada");
+    await worker
+      .getByRole("button", { name: "Iniciar visita", exact: true })
+      .click();
+    await expect(
+      worker.getByLabel("Resultado da visita", { exact: true }),
+    ).toBeVisible({ timeout: 15000 });
+    await worker
+      .getByLabel("Resultado da visita", { exact: true })
+      .fill("Atendimento realizado");
+    await worker
+      .getByRole("button", { name: "Concluir visita", exact: true })
+      .click();
+    await expect(
+      worker.getByRole("heading", {
+        name: "Primeira visita · Concluído",
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(
+      worker.getByText("Nota inicial preservada", { exact: true }),
+    ).toBeVisible({ timeout: 15000 });
+    expect(runTestSql(`SELECT status FROM app.jobs WHERE id='${jobId}'`)).toBe(
+      "IN_PROGRESS",
+    );
+    expect(
+      runTestSql(
+        `SELECT count(*) FROM app.visits WHERE job_id='${jobId}' AND status='COMPLETED' AND operational_note='Nota inicial preservada'`,
+      ),
+    ).toBe("1");
+    expect(
+      await worker.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await worker.screenshot({
+      path: testInfo.outputPath("field-worker-mobile.png"),
+      fullPage: true,
+    });
+    await worker.goto("/o/equipe-unica/calendar?date=2026-10-21");
+    await expect(
+      worker.getByText("Nenhuma visita disponível neste dia."),
+    ).toBeVisible();
+    await page.goto(path);
+    await page
+      .getByRole("button", {
+        name: "Revogar atribuição da visita",
+        exact: true,
+      })
+      .click();
+    await expect(
+      page.getByRole("button", {
+        name: "Revogar atribuição da visita",
+        exact: true,
+      }),
+    ).toHaveCount(0, { timeout: 15000 });
+    await worker.goto(path);
+    await expect(
+      worker.getByRole("heading", { name: title, exact: true }),
+    ).toHaveCount(0);
+  } finally {
+    await workerContext.close();
+  }
+});

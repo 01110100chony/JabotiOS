@@ -79,7 +79,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   requires all three steps and integrated evidence, never code alone.
 
 - Milestone: `M6`
-- Active step: `M6.1` closed; M6.2 is next.
+- Active step: `M6.2` conversion, visit lifecycle and agenda.
 - Milestone status: `IN_PROGRESS`
 - Contracts, allowed surface, non-goals and acceptance: M6 preflight above.
 - Prerequisites: M5.3 PASS; integrated M5 retained with actual Storage evidence.
@@ -528,3 +528,33 @@ M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f
 - Inherited dependency advisory M5-SEC-001 remains before release. Production
   pooler, deployment, provider operations and finance/analytics gates not claimed.
 - Final implementation SHA is recorded at M6.2 start after this atomic commit.
+
+### M6.2 — IN_PROGRESS
+
+- M6.1 final/start SHA `891c4d217b27305fe03b7dd40ea2f8ffb32d3dea`, clean detached
+  worktree; approved plan/hash unchanged. User authorization continues.
+- Scope: ConvertAcceptedQuote/ConvertRequest FIELD, StartJob/HoldJob,
+  RescheduleVisit/StartVisit/CompleteVisit/MarkNoShow/CancelVisit; agenda and BFF.
+- Contracts: 02 E07/E12–E16;03 conversion XOR/write-once, FIELD/ASSIGN, job/visit
+  graph, FIRST/RETURN and start prerequisites; C-DB/AUTH/TX/TEST/EVIDENCE.
+- Allowed: one forward guard migration, execution lifecycle service, narrow legacy
+  conversion DTO/query integration, authenticated Field actions/pages/navigation,
+  tests/evidence. No materials/checklist completion/job completion before M6.3.
+- Acceptance: one execution destination under races/new-key retries; preserve sealed
+  acceptance/PDF; same-customer source lineage; manual SERIES receipt compatibility;
+  worker assignment/auth per action, no auto StartJob, correct NO_SHOW/replacement,
+  stale/state failures and mobile agenda E2E. No finance, Textile or deployment.
+
+### M6.2 — PASS
+
+- Start891c4d217b27305fe03b7dd40ea2f8ffb32d3dea; three forward migrations007–009,
+  24 migrations/27 app tables. Conversion, named job/visit lifecycle and responsive
+  services/agenda pages complete; accepted history and legacy receipts preserved.
+- Unit50/DB40/RLS65/concurrency75/E2E14 PASS; affected mobile flow rerun PASS after
+  final pending-upload ownership policy. Prior real Storage7 remains M6.1 evidence.
+  Static checks/build/upgrade/diff-check PASS. Independent contract/security review
+  integrated; no source conflict or normative edit. Evidence M6.2/validation.md.
+- FIELD-004 bounded accepted operational description and M6-E2E-001 colocated
+  real provider fixture recorded. Preview3100 uses isolated synthetic accounts.
+- Inherited M5-SEC-001 remains before release; no production/remote mutation.
+  Final code SHA is recorded at M6.3 start after this atomic commit.

@@ -193,6 +193,7 @@ button,
 
 .shell-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1.5rem;
   border-bottom: 1px solid #c8d8cc;
@@ -323,4 +324,16 @@ button,
 }
 .quote-items details {
   margin: 1rem 0;
+}
+
+.field-page h1,
+.field-page p,
+.field-page .entity-card {
+  overflow-wrap: anywhere;
+}
+.field-page .entity-card {
+  min-width: 0;
+}
+.preserve-lines {
+  white-space: pre-wrap;
 }

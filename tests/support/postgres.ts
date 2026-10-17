@@ -1,17 +1,25 @@
 import { spawnSync } from "node:child_process";
 
 export function runTestSql(sql: string): string {
+  const provider = process.env.JABOTIOS_E2E_PROVIDER_CONTAINER;
+  if (provider && !/^supabase_db_jabotios[-a-z0-9]+$/u.test(provider))
+    throw Error("UNEXPECTED_E2E_DATABASE_CONTAINER");
+  const connectionArgs = provider
+    ? ["exec", "--interactive", provider]
+    : [
+        "compose",
+        "--file",
+        "compose.test.yaml",
+        "--project-name",
+        "jabotios-m1-test",
+        "exec",
+        "--no-TTY",
+        "postgres-test",
+      ];
   const result = spawnSync(
     "docker",
     [
-      "compose",
-      "--file",
-      "compose.test.yaml",
-      "--project-name",
-      "jabotios-m1-test",
-      "exec",
-      "--no-TTY",
-      "postgres-test",
+      ...connectionArgs,
       "psql",
       "--no-psqlrc",
       "--set",
@@ -20,9 +28,9 @@ export function runTestSql(sql: string): string {
       "--tuples-only",
       "--no-align",
       "--username",
-      "jabotios_test",
+      provider ? "supabase_admin" : "jabotios_test",
       "--dbname",
-      "jabotios_test",
+      provider ? "postgres" : "jabotios_test",
     ],
     { cwd: process.cwd(), encoding: "utf8", input: sql },
   );

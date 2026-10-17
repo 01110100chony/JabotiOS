@@ -22,6 +22,7 @@ import {
 import {
   reserveFieldUpload,
   fieldObjectMetadata,
+  rejectFieldUpload,
 } from "../../src/server/execution/field-files";
 import {
   setTransactionContext,
@@ -277,4 +278,63 @@ test("public/system cannot use Field grants and worker retention helper exposes 
       ).rows[0]?.id,
     ).toBeNull();
   });
+});
+
+test("assigned worker cannot inspect or reject another uploader's pending reservation", async () => {
+  const f = await fieldFixture(pool),
+    worker = fieldMember(f.organizationId);
+  await assignVisit(pool, {
+    ...fieldIdentity(f),
+    visitId: f.visitId,
+    membershipId: worker.membershipId,
+    expectedVersion: "1",
+  });
+  const reserved = await reserveFieldUpload(pool, {
+    ...fieldIdentity(f),
+    jobId: f.jobId,
+    visitId: f.visitId,
+    expectedVersion: "1",
+    declaredMime: "image/png",
+    reservedBytes: "100",
+    purpose: "EVIDENCE",
+  });
+  const workerIdentity = { ...fieldIdentity(f), verifiedUserId: worker.userId };
+  await expect(
+    fieldObjectMetadata(pool, {
+      ...workerIdentity,
+      objectId: reserved.entityId,
+    }),
+  ).rejects.toThrow("OBJECT_NOT_FOUND");
+  await expect(
+    rejectFieldUpload(pool, {
+      ...workerIdentity,
+      objectId: reserved.entityId,
+      expectedVersion: "1",
+      reason: "Not mine",
+    }),
+  ).rejects.toThrow("OBJECT_NOT_FOUND");
+  const own = await reserveFieldUpload(pool, {
+    ...workerIdentity,
+    jobId: f.jobId,
+    visitId: f.visitId,
+    expectedVersion: "1",
+    declaredMime: "image/png",
+    reservedBytes: "100",
+    purpose: "EVIDENCE",
+  });
+  await rejectFieldUpload(pool, {
+    ...workerIdentity,
+    clientOperationId: randomUUID(),
+    objectId: own.entityId,
+    expectedVersion: "1",
+    reason: "Own abandoned upload",
+  });
+  expect(
+    (
+      await fieldObjectMetadata(pool, {
+        ...fieldIdentity(f),
+        objectId: reserved.entityId,
+      })
+    ).status,
+  ).toBe("PENDING");
 });
