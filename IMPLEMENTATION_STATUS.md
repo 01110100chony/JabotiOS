@@ -613,3 +613,7 @@ M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f
   Inherited M5-SEC-001 and hosted pooler/release evidence remain later gates.
 - Final implementation SHA is recorded in the documentation closure immediately
   after the atomic M6.3 commit. Work is retained on `codex/m6-field-complete`.
+
+M6.3 final implementation SHA: `49a951c4ea87f142de4a74cbd820af727391426d`.
+M6.1–M6.3 PASS;263 applicable cases. The following closure changes documentation
+only and records this code revision for reproducibility.

@@ -4,7 +4,8 @@ Plan v1.1-final, canonical hash
 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
 M6.1 code `891c4d217b27305fe03b7dd40ea2f8ffb32d3dea`;
 M6.2 code `1b31189bcf76515ca7f54aac22ad2b6302409b98`.
-M6.3 implementation SHA is recorded after its atomic commit.
+M6.3 code `49a951c4ea87f142de4a74cbd820af727391426d`.
+Following closure changes documentation only.
 
 Delivered: request/accepted quote → one job → visits → acknowledged delivery and
 completion, with cancellation and fresh linked technical return. Workers operate

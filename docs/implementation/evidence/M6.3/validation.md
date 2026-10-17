@@ -98,7 +98,8 @@ for retained browser evidence. Shared previews on3100/56321 were preserved.
 Actual app_user_runtime,
 app_public_runtime and app_system_runtime; helper roles remain NOLOGIN/NOBYPASSRLS.
 The administrator sets up synthetic fixtures/schema only. No remote push, hosted
-database mutation or deployment. Final SHA recorded after the atomic step commit.
+database mutation or deployment. Final implementation SHA:
+`49a951c4ea87f142de4a74cbd820af727391426d`. Subsequent closure is documentation only.
 
 The later preview environment repair and real Auth/HTTP checks are documented in
 `local-preview-auth.md`. `.env.local` is ignored and never part of this evidence.
