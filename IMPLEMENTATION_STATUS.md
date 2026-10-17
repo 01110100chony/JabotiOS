@@ -50,14 +50,39 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-- Milestone: `M5`
-- Active step: `M5.2` private Storage and deterministic PDF.
+### M6 authorization and preflight — IN_PROGRESS (2026-10-17)
+
+- User explicitly authorized autonomous implementation, review and delivery of M6
+  and related necessary work in this chat, including local prerequisite integration.
+- Plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, canonical
+  SHA-256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Initial checkout: detached HEAD `5004b86dec2ed98e5f4e320189c95d6d5ae65e43`, clean;
+  fast-forwarded to completed M4/M5 `ef84b3a` without changing another checkout.
+- Active workspace: `C:/Users/garot/.codex/worktrees/1b55/JabotiOS`.
+- M6.1 starts at `ef84b3a`: T13–T18/T38/T39, converted-job FKs,
+  FIELD/ASSIGN/LINK, job preparation/assignment/checklist/scheduling commands and
+  named queries. M5.3 prerequisite PASS at `96be956`; integrated M5 PASS `18405ae`.
+- Sequence: M6.1 schema/authorization/commands and tests, M6.2 conversion and visit
+  lifecycle/agenda, M6.3 materials/checklist/completion/return/evidence/JOB_PDF.
+- Allowed surfaces: forward migrations; execution commands/queries; narrow CRM,
+  conversion, object and independent Storage selectors; authenticated Field BFF/UI;
+  applicable tests and implementation evidence. Shared interfaces have one writer.
+- Contracts: Freeze Field/Storage; 02 E07/E12–E18/E36/E38/E39; 03 corresponding
+  tables and FIELD/ASSIGN/OBJECT/LINK, tenant-safe parents, write-once conversion,
+  FIRST uniqueness, worker job-vs-visit scope, minimum DTO, C-DB/AUTH/TX/TEST.
+- Evidence required: fresh and populated upgrade, actual runtime RLS/context/pool,
+  assignment revocation/rollback, stale/idempotency/concurrent conversion and
+  transitions, completion negatives/READY evidence, actual Storage operations,
+  mobile authenticated E2E, static/build/full regression and clean diff.
+- Non-goals: Textile/M7, finance/receivables, recurrence schema, production release,
+  remote push/merge/deployment or unrelated dependency upgrades. Completion
+  requires all three steps and integrated evidence, never code alone.
+
+- Milestone: `M6`
+- Active step: `M6.1` closed; M6.2 is next.
 - Milestone status: `IN_PROGRESS`
-- Contracts: plan v1.1-final/hash above; Freeze §12; 02 E45; 03 T45, ASYNC, SYSTEM OUTBOX_DELIVER and closed async defaults; C-DB/AUTH/TX/TEST/EVIDENCE.
-- Prerequisites: M1.3 and M2.1/M2.2 PASS; integrated M3 retained.
-- Allowed surface: forward migration, src/server/platform, invitation enqueue, narrow context/pool additions, authenticated internal runner, tests/config/evidence.
-- Non-goals: M5, PSP, public capabilities, tenant-null tasks, deployment or infrastructure replacement.
-- Acceptance: atomic enqueue; bounded SKIP LOCKED claims/CAS; stale claimant denied; cumulative retry/replay; protected SMTP invocation outside locks; awaited runner; real SQL roles and integrated regression.
+- Contracts, allowed surface, non-goals and acceptance: M6 preflight above.
+- Prerequisites: M5.3 PASS; integrated M5 retained with actual Storage evidence.
 - M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
 - M1 prerequisite: `PASS` at closure SHA `a321ed985144407eff01cfe607e6fe5052b53c9b`.
 - M2 prerequisite: `PASS` at closure SHA `1044313b2d1ca6f131a4b9015c71aeb9f280a5e8` (merged in `90fe3e4d94b0d02462ad6aeb95ec37996c5aa442`).
@@ -484,3 +509,22 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Final implementation SHA recorded in documentation closure after atomic M5.4 commit.
 
 M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f0`. M5.1–M5.4 PASS;220 applicable cases. Subsequent closure changes documentation only.
+
+### M6.1 — PASS
+
+- Start `ef84b3aa3070275bcfa1e3c299fea471f383b961`, detached HEAD; user authorized
+  M6 autonomous implementation/review/delivery. Canonical plan and normative
+  hashes reverified; no normative changes or new dependencies.
+- Six forward migrations `202610170001`–`006`;21 migrations/27 tables/0 public
+  relations. T13–18/T38–39, conversion prefix FKs/unique, FIELD/ASSIGN/LINK and
+  independent JWT Storage selectors, strict visit-only scope/minimum DTOs.
+- Foundation commands, fifteen Field query entrypoints and field object lifecycle
+  implemented. No job/visit lifecycle/conversion/UI completion claimed yet.
+- Final gates: unit46/DB40/RLS64/concurrency68/actual Storage7 =225 PASS,0 final
+  failure/skip. Clean replay, populated15→21 preservation of every old column in
+  all19 prior tables, exact same-tenant wrong-job FK, static/build/diff-check PASS.
+- Independent read-only review findings corrected and tested; decisions FIELD-001
+  through003. Evidence `docs/implementation/evidence/M6.1/validation.md`.
+- Inherited dependency advisory M5-SEC-001 remains before release. Production
+  pooler, deployment, provider operations and finance/analytics gates not claimed.
+- Final implementation SHA is recorded at M6.2 start after this atomic commit.
