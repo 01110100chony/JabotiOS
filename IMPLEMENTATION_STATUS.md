@@ -462,3 +462,23 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Decision PDF-002: claimed processor reserves explicit PDF/link before bytes, then READY/audit/final receipts/outbox DONE commit atomically. Generated storage is separate from ordinary JWT uploads.
 - Limit: inherited release security finding M5-SEC-001 remains; local gateway timeout after denied large upload remains bounded/retriable, not a permissive fallback. No production/remote mutation or automatic quote email claimed.
 - Final code SHA recorded at next M5.4 start after atomic commit.
+
+### M5.4 — IN_PROGRESS
+
+- Starting SHA / M5.3 final SHA96be95624e40b022d638af1db0beb33a64e3a806; branch codex/m5-commercial-quotes. Approved plan v1.1-final/hash unchanged and reverified; prerequisite M5.3 PASS.
+- Objective: ResolvePresentedQuoteCapability, internal ConsumeAcceptanceCapability and AcceptQuote PUBLIC_LINK, public presented page/PDF and management issue/revoke controls.
+- Contracts:02E09–E12/E48/E49;03T09–T12/T43/T48/T49,QUOTE/ACCEPT/CAP/AUDIT/RECEIPT/OBJECT/LINK; exact ERRATA-03-001. Allowed files: one forward public authorization migration; separate public pool/context/service; quote public/management UI/actions; scoped header/logging config; required tests/evidence. No new tables.
+- Authority derives only from a256-bit token hash bootstrap on the same transaction/connection, then exact capability context. No client tenant/quote/series authority, Auth impersonation, broad SALES/series grant or public upload. Narrow row_locker helper locks own organization before series; public consumes only with immutable acceptance+snapshot+audit+receipt in the same commit.
+- Acceptance: actual app_public_runtime/FORCE RLS/context/pool/savepoint/A-B/VIEW/action/expiry/revocation/consumption/hash negatives; exact snapshot/PDF scope; double submit/revision/manual/revoke races; receipt mismatch/replay; rollback and row_locker real-update denial; anonymous browser E2E, full static/build/migration/upgrade/regression gates.
+- Non-goals: portal/customer account, public finance/receipts, external messaging, M6 onward or release/deploy.
+
+### M5.4 and integrated M5 — PASS
+
+- Starting/M5.3 SHA96be95624e40b022d638af1db0beb33a64e3a806; forward migration202610160008_m5_4_public_quote_acceptance.sql.15 migrations/19 app tables/0 public relations. No normative changes.
+- Completed hash-only public resolution, exact ERRATA-03-001 lock helper, dedicated PUBLIC pool/context and column-scoped FORCE RLS; immutable PUBLIC_LINK acceptance/own receipt/audit/consumption in one commit. Management encrypted-closure issue/revoke controls and anonymous sealed presentation/private PDF complete.
+- Integrated final gates: unit46, DB36, RLS58, concurrency62, actual Supabase Storage5, production-server E2E13 =220 PASS; zero final failures/skips. Final RLS7 extra assertions PASS. Full clean replay and populated14→15 preservation of every row/column in all19 tables (including real command-created MANUAL acceptance/READY PDF) PASS; disabled app triggers0.
+- Format/lint/typecheck/build/public-font trace/diff-check PASS. Anonymous390×844 flow has no horizontal overflow; screenshot visually inspected. Exact bytes, revocation, consumed denial and receipt reload tested.
+- Decisions CAP-001 (public bootstrap/column grants/own receipt) and TEST-002 (compiled E2E server after dev-manifest corruption). Initial broad grant proposal was auto-review rejected before writes; narrowed version approved and validated. User explicitly reaffirmed migration authorization. Browser test refinements respect at-least-once retry and Next streamed notFound semantics; no permissive fallback.
+- Evidence docs/implementation/evidence/M5.4/validation.md, upgrade scripts and docs/implementation/evidence/M5/integrated-validation.md. Independent read-only specialist found no confirmed blocking issue.
+- Limits: inherited dependency advisory M5-SEC-001 remains mandatory before release; hosted pooler/deployment/retention/provider operational evidence remains M16. No financial/analytics milestone, M6 execution, production migration/deploy, automatic quote email, remote push/merge/CI PASS claimed.
+- Final implementation SHA recorded in documentation closure after atomic M5.4 commit.

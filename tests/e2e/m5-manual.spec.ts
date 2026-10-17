@@ -1,3 +1,4 @@
+import { waitForIssuedQuotePdf } from "./quote-pdf-ready";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -58,19 +59,7 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
   await expect(
     page.getByRole("button", { name: "Registrar aceite", exact: true }),
   ).toBeDisabled();
-  const secret = process.env.CRON_SECRET;
-  if (!secret) throw Error("E2E_CRON_SECRET_MISSING");
-  const processed = await page.request.get("/api/internal/outbox", {
-    headers: { authorization: `Bearer ${secret}` },
-    timeout: 45000,
-  });
-  expect(processed.status()).toBe(200);
-  expect(await processed.json()).toMatchObject({
-    done: 1,
-    retried: 0,
-    terminal: 0,
-    stale: 0,
-  });
+  await waitForIssuedQuotePdf(page.request, quoteId);
   await page.reload();
   await expect(
     page.getByRole("link", { name: "Baixar PDF", exact: true }),

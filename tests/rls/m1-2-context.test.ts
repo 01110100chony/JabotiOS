@@ -274,7 +274,7 @@ describe("M1.2 context, RLS and same-handle transaction contract", () => {
     expect(result).toEqual({ lock: organizationA, visible: "1" });
   });
 
-  test("keeps PUBLIC_CAPABILITY invalid until its M5 actor exists", async () => {
+  test("structural PUBLIC context grants no rows for a nonexistent capability", async () => {
     const client = await publicPool.connect();
     try {
       await client.query("BEGIN");
@@ -294,7 +294,14 @@ describe("M1.2 context, RLS and same-handle transaction contract", () => {
       const validation = await client.query<{ valid: boolean }>(
         "SELECT app_private.context_is_valid() AS valid",
       );
-      expect(validation.rows[0]?.valid).toBe(false);
+      expect(validation.rows[0]?.valid).toBe(true);
+      expect(
+        (await client.query("SELECT id FROM app.quotes")).rows,
+      ).toHaveLength(0);
+      expect(
+        (await client.query("SELECT result_ids FROM app.command_receipts"))
+          .rows,
+      ).toHaveLength(0);
       await client.query("ROLLBACK");
     } finally {
       client.release();

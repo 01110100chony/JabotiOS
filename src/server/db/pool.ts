@@ -38,3 +38,22 @@ export function getSystemPool(): Pool {
   });
   return systemPool;
 }
+
+let publicPool: Pool | undefined;
+export function getPublicPool(): Pool {
+  if (publicPool) return publicPool;
+  const connectionString = process.env.PUBLIC_DATABASE_URL;
+  if (!connectionString) throw Error("PUBLIC_DATABASE_CONFIGURATION_MISSING");
+  publicPool = new Pool({
+    connectionString,
+    max: 10,
+    application_name: "jabotios-public-capability",
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 30000,
+    statement_timeout: 5000,
+  });
+  publicPool.on("error", () =>
+    console.error("public.database.idle_connection_failed"),
+  );
+  return publicPool;
+}

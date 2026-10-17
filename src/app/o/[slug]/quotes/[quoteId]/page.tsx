@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QuoteCapabilityControls } from "@/app/components/quote-capability-controls";
 import { notFound, redirect } from "next/navigation";
 import { requireVerifiedSession } from "@/server/auth/session";
 import { resolveOrganizationBySlug } from "@/server/access/organization-context";
@@ -6,6 +7,7 @@ import {
   presentedQuote,
   quoteLines,
   quoteSeriesHistory,
+  quoteCapabilityMetadata,
   type QuoteLineRow,
 } from "@/server/customers-sales/quote-queries";
 import { getApplicationPool } from "@/server/db/pool";
@@ -22,6 +24,7 @@ import {
   cancelQuoteAction,
   acceptQuoteManualAction,
   retryQuotePdfAction,
+  revokeQuoteLinkAction,
 } from "@/app/actions/quotes";
 import {
   QuotePresentation,
@@ -158,9 +161,10 @@ export default async function QuotePage({
   const identity = { organizationId: org.id, verifiedUserId: session.userId },
     q = await presentedQuote(pool, { ...identity, quoteId });
   if (!q) notFound();
-  const [lines, history] = await Promise.all([
+  const [lines, history, capabilities] = await Promise.all([
     quoteLines(pool, { ...identity, quoteId }),
     quoteSeriesHistory(pool, { ...identity, seriesId: q.series_id }),
+    quoteCapabilityMetadata(pool, { ...identity, quoteId: q.id }),
   ]);
   const issued =
       q.presented_snapshot !== null
@@ -359,6 +363,50 @@ export default async function QuotePage({
               ) : null}
             </>
           )}
+        </section>
+      ) : null}
+      {q.status === "SENT" && ready && !expired && q.valid_until ? (
+        <QuoteCapabilityControls
+          slug={org.slug}
+          quoteId={q.id}
+          expiresAt={q.valid_until.toISOString()}
+        />
+      ) : null}
+      {capabilities.length ? (
+        <section className="workspace-card">
+          <h2>Links emitidos</h2>
+          <ul>
+            {capabilities.map((cap) => (
+              <li key={cap.id}>
+                {cap.action === "ACCEPT_QUOTE" ? "Aceite" : "Visualização"} ·{" "}
+                {cap.consumed_at
+                  ? "Utilizado"
+                  : cap.revoked_at
+                    ? "Revogado"
+                    : cap.expires_at.getTime() <= Date.now()
+                      ? "Expirado"
+                      : "Ativo"}
+                {!cap.consumed_at && !cap.revoked_at ? (
+                  <form action={revokeQuoteLinkAction}>
+                    <Hidden
+                      slug={org.slug}
+                      quoteId={q.id}
+                      version={q.version}
+                    />
+                    <input type="hidden" name="capabilityId" value={cap.id} />
+                    <input
+                      type="hidden"
+                      name="capabilityVersion"
+                      value={cap.version}
+                    />
+                    <button type="submit" className="secondary-button">
+                      Revogar link
+                    </button>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
       {q.status === "SENT" ? (

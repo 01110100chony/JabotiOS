@@ -42,11 +42,19 @@ type PdfTransactionContext = Readonly<{
   deadlineAt?: number;
 }>;
 
+type PublicTransactionContext = Readonly<{
+  mode: "PUBLIC_CAPABILITY";
+  organizationId: string;
+  capabilityId: string;
+  commandName: "ResolvePresentedQuoteCapability" | "AcceptQuote";
+}>;
+
 export type TransactionContext =
   | UserTransactionContext
   | SystemTransactionContext
   | OutboxTransactionContext
-  | PdfTransactionContext;
+  | PdfTransactionContext
+  | PublicTransactionContext;
 
 export type TransactionWork<Result> = (client: PoolClient) => Promise<Result>;
 
@@ -67,6 +75,8 @@ function assertContext(context: TransactionContext): void {
     if (!/^[1-9][0-9]*$/u.test(context.claimGeneration))
       throw new TypeError("Invalid claim generation");
   }
+  if (context.mode === "PUBLIC_CAPABILITY")
+    assertUuid(context.capabilityId, "capabilityId");
   assertUuid(context.organizationId, "organizationId");
   if (!COMMAND_PATTERN.test(context.commandName)) {
     throw new TypeError("commandName has an invalid format");
@@ -106,7 +116,7 @@ export async function setTransactionContext(
        set_config('app.mode', $1, true),
        set_config('app.organization_id', $2, true),
        set_config('app.user_id', $3, true),
-       set_config('app.capability_id', '', true),
+       set_config('app.capability_id', $9, true),
        set_config('app.system_operation', $4, true),
        set_config('app.claim_id', $6, true),
        set_config('app.claim_token', $7, true),
@@ -121,6 +131,7 @@ export async function setTransactionContext(
       "claimId" in context ? context.claimId : "",
       "claimToken" in context ? context.claimToken : "",
       "claimGeneration" in context ? context.claimGeneration : "",
+      context.mode === "PUBLIC_CAPABILITY" ? context.capabilityId : "",
     ],
   );
 

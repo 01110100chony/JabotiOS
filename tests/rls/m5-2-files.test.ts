@@ -112,9 +112,12 @@ test("missing/empty/invalid context, worker, public and system cannot read quote
     expect((await system.query(`SELECT id FROM app.${table}`)).rowCount).toBe(
       0,
     );
-    await expect(pub.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
-      "permission denied",
-    );
+    if (table === "stored_objects")
+      expect((await pub.query(`SELECT id FROM app.${table}`)).rowCount).toBe(0);
+    else
+      await expect(pub.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
+        "permission denied",
+      );
   }
   await expect(
     reserveUpload(user, { ...input(a, quoteA), verifiedUserId: worker }),

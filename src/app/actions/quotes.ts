@@ -19,6 +19,7 @@ import {
   cancelQuote,
   acceptQuoteManual,
   convertRequest,
+  revokeCapability,
 } from "@/server/customers-sales/quote-commands";
 import { presentedQuote } from "@/server/customers-sales/quote-queries";
 import { replayOutbox } from "@/server/platform/outbox";
@@ -253,5 +254,19 @@ export async function retryQuotePdfAction(form: FormData) {
       reason: "Nova tentativa solicitada para o PDF do orçamento",
     });
   });
+  redirect(target);
+}
+
+export async function revokeQuoteLinkAction(form: FormData) {
+  const { pool, identity, back } = await management(form),
+    target = back + "/" + field(form, "quoteId");
+  await run(target, () =>
+    revokeCapability(pool, {
+      ...identity,
+      capabilityId: field(form, "capabilityId"),
+      expectedVersion: field(form, "capabilityVersion"),
+      reason: "Link revogado pela gestão",
+    }),
+  );
   redirect(target);
 }

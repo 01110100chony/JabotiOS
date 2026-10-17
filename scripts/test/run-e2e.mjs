@@ -47,6 +47,8 @@ try {
           "postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
         SYSTEM_DATABASE_URL:
           "postgresql://app_system_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
+        PUBLIC_DATABASE_URL:
+          "postgresql://app_public_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
         STORAGE_ADMIN_KEY: local.SERVICE_ROLE_KEY,
         CRON_SECRET: "jabotios-local-e2e-cron-secret-2026",
         SUPABASE_URL: local.API_URL,
