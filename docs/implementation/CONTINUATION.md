@@ -15,3 +15,5 @@ Reproduction: PowerShell; Node24.14.1/pnpm11.19.0/PG18.6/Next16.3.5/Vitest5/Play
 Secrets remain server-only: separate PUBLIC_DATABASE_URL (app_public_runtime), USER DATABASE_URL, SYSTEM_DATABASE_URL, STORAGE_ADMIN_KEY and cron config. No fallback across roles. Capability raw tokens are only transient encrypted Server Action closures/client link state; T48 hash-only. Public stream-notFound mayHTTP200 but contains no presentation; PDF route returns strict404. Bounded worker polling respects queue backoff and proves target READY+DONE and exact hash.
 
 Release limit: DEFERRED_FINDING-M5-SEC-001 inherited Next/source-map advisories requires remediation before production/security release. Hosted pooler, deployment keys/observability/retention and external provider release evidence are not claimed. Financial/analytics goldens not applicable. No automatic quote email or remote mutation. Next plan milestone is M6 Field; inspect its exact prerequisites/contracts and ledger before any later implementation.
+
+Final M5.4/integrated code SHA: `18405ae36663b98c8b38d688b2062a9fbab631f0`. The following closure is documentation-only; implementation and final gates are complete.

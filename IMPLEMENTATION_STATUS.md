@@ -482,3 +482,5 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Evidence docs/implementation/evidence/M5.4/validation.md, upgrade scripts and docs/implementation/evidence/M5/integrated-validation.md. Independent read-only specialist found no confirmed blocking issue.
 - Limits: inherited dependency advisory M5-SEC-001 remains mandatory before release; hosted pooler/deployment/retention/provider operational evidence remains M16. No financial/analytics milestone, M6 execution, production migration/deploy, automatic quote email, remote push/merge/CI PASS claimed.
 - Final implementation SHA recorded in documentation closure after atomic M5.4 commit.
+
+M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f0`. M5.1–M5.4 PASS;220 applicable cases. Subsequent closure changes documentation only.
