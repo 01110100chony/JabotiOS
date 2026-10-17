@@ -84,18 +84,23 @@ export default async function CustomerDetailPage({
   );
 
   return (
-    <main className="app-shell">
+    <main className="app-shell detail-page">
       <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
       <header className="shell-header">
         <div>
           <p className="eyebrow">CRM · Detalhes do cliente</p>
           <h1>{customer.display_name}</h1>
           <p className="supporting-copy">
-            {customer.kind} · Versão {customer.version} ·{" "}
+            {customer.kind === "BUSINESS" ? "Empresa" : "Pessoa física"} ·
+            Versão {customer.version} ·{" "}
             <span
               className={`badge ${customer.status === "ACTIVE" ? "badge-open" : "badge-closed"}`}
             >
-              {customer.status}
+              {customer.status === "ACTIVE"
+                ? "Ativo"
+                : customer.status === "ARCHIVED"
+                  ? "Arquivado"
+                  : "Anonimizado"}
             </span>
           </p>
         </div>
@@ -106,16 +111,6 @@ export default async function CustomerDetailPage({
           Voltar à lista
         </Link>
       </header>
-
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
 
       {error ? (
         <div className="form-message" role="alert">

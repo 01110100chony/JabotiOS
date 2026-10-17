@@ -156,7 +156,7 @@ export default async function QuotePage({
   if (!org) redirect("/organizations?error=membership_required");
   if (org.role !== "OWNER" && org.role !== "MANAGER")
     return (
-      <main className="app-shell">
+      <main className="app-shell detail-page">
         <h1>Acesso negado</h1>
         <Link href={`/o/${org.slug}`}>Voltar</Link>
       </main>
@@ -182,7 +182,7 @@ export default async function QuotePage({
     error = quoteErrorMessage(code),
     path = `/o/${org.slug}/quotes/${q.id}`;
   return (
-    <main className="app-shell">
+    <main className="app-shell detail-page">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
       <header className="shell-header">
         <div>
@@ -435,7 +435,7 @@ export default async function QuotePage({
           <h2>Links emitidos</h2>
           <ul>
             {capabilities.map((cap) => (
-              <li key={cap.id}>
+              <li key={cap.id} data-capability-id={cap.id}>
                 {cap.action === "ACCEPT_QUOTE" ? "Aceite" : "Visualização"} ·{" "}
                 {cap.consumed_at
                   ? "Utilizado"

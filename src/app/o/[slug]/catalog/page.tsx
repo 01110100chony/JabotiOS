@@ -1,3 +1,8 @@
+import {
+  CatalogPriceField,
+  CatalogChecklistField,
+} from "@/app/components/catalog-fields";
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -108,16 +113,6 @@ export default async function CatalogPage({
         </Link>
       </header>
 
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
-
       {error ? (
         <div className="form-message" role="alert">
           Ocorreu um erro: {error}
@@ -125,8 +120,11 @@ export default async function CatalogPage({
       ) : null}
 
       {/* Novo Item do Catálogo */}
-      <section className="workspace-card" aria-labelledby="new-item-title">
-        <h2 id="new-item-title">Novo item do catálogo</h2>
+      <CreatePanel
+        key={crypto.randomUUID()}
+        title="Novo item do catálogo"
+        trigger="Novo item"
+      >
         <form action={createCatalogItemAction} className="stack-form">
           <input type="hidden" name="slug" value={organization.slug} />
           <input
@@ -195,35 +193,13 @@ export default async function CatalogPage({
             />
           </div>
 
-          <div>
-            <label htmlFor="defaultUnitPriceMinor">
-              Preço padrão em centavos (opcional)
-            </label>
-            <input
-              id="defaultUnitPriceMinor"
-              name="defaultUnitPriceMinor"
-              type="number"
-              min={0}
-              placeholder="Ex: 5000 para R$ 50,00"
-            />
-          </div>
+          <CatalogPriceField />
 
-          <div>
-            <label htmlFor="templateConfig">
-              Configuração / Checklist JSON (opcional)
-            </label>
-            <input
-              id="templateConfig"
-              name="templateConfig"
-              type="text"
-              defaultValue="{}"
-              placeholder="{}"
-            />
-          </div>
+          <CatalogChecklistField />
 
-          <button type="submit">Cadastrar no catálogo</button>
+          <SubmitButton>Cadastrar no catálogo</SubmitButton>
         </form>
-      </section>
+      </CreatePanel>
 
       {/* Lista de itens ativos com busca e filtro */}
       <section className="workspace-card" aria-labelledby="catalog-list-title">
@@ -287,7 +263,7 @@ export default async function CatalogPage({
                   <span
                     className={`badge ${item.kind === "SERVICE" ? "badge-qualified" : "badge-open"}`}
                   >
-                    {item.kind}
+                    {item.kind === "SERVICE" ? "Serviço" : "Material"}
                   </span>
                   <strong>{item.name}</strong>
                 </div>
@@ -341,8 +317,9 @@ export default async function CatalogPage({
                     />
 
                     <div>
-                      <label>Nome</label>
+                      <label htmlFor={`catalog-name-${item.id}`}>Nome</label>
                       <input
+                        id={`catalog-name-${item.id}`}
                         name="name"
                         type="text"
                         required
@@ -350,15 +327,9 @@ export default async function CatalogPage({
                       />
                     </div>
 
-                    <div>
-                      <label>Preço padrão em centavos</label>
-                      <input
-                        name="defaultUnitPriceMinor"
-                        type="number"
-                        min={0}
-                        defaultValue={item.defaultUnitPriceMinor ?? ""}
-                      />
-                    </div>
+                    <CatalogPriceField
+                      initialMinor={item.defaultUnitPriceMinor ?? ""}
+                    />
 
                     <div className="action-row">
                       <button

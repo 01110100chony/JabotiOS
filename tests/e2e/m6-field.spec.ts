@@ -15,6 +15,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
   await login(page, "one@example.test");
   await page.goto("/o/equipe-unica/customers");
   const name = `Cliente Field ${Date.now()}`;
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("PERSON");
   await page.getByRole("button", { name: "Cadastrar cliente" }).click();
@@ -22,6 +23,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     timeout: 15000,
   });
   await page.goto("/o/equipe-unica/jobs");
+  await page.getByRole("button", { name: "Novo serviço", exact: true }).click();
   const title = `Atendimento ${Date.now()}`;
   await page
     .getByLabel("Cliente", { exact: true })

@@ -1,3 +1,4 @@
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createQuoteAction } from "@/app/actions/quotes";
@@ -58,18 +59,17 @@ export default async function QuotesPage({
         </div>
         <Link href={`/o/${org.slug}`}>Voltar</Link>
       </header>
-      <nav className="shell-nav">
-        <Link href={`/o/${org.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${org.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${org.slug}/catalog`}>Catálogo</Link>
-      </nav>
+
       {error ? (
         <p role="alert" className="form-message">
           {error}
         </p>
       ) : null}
-      <section className="workspace-card" aria-labelledby="new-quote-title">
-        <h2 id="new-quote-title">Novo orçamento</h2>
+      <CreatePanel
+        key={crypto.randomUUID()}
+        title="Novo orçamento"
+        trigger="Novo orçamento"
+      >
         {customers.items.length ? (
           <form action={createQuoteAction} className="stack-form">
             <input type="hidden" name="slug" value={org.slug} />
@@ -88,7 +88,7 @@ export default async function QuotesPage({
             </select>
             <label htmlFor="terms">Condições comerciais</label>
             <textarea id="terms" name="terms" maxLength={10000} />
-            <button type="submit">Criar orçamento</button>
+            <SubmitButton>Criar orçamento</SubmitButton>
           </form>
         ) : (
           <p>
@@ -97,7 +97,7 @@ export default async function QuotesPage({
             </Link>
           </p>
         )}
-      </section>
+      </CreatePanel>
       <section className="workspace-card" aria-labelledby="opportunities-title">
         <h2 id="opportunities-title">Oportunidades</h2>
         {quotes.length ? (

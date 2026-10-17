@@ -22,3 +22,6 @@ test-results/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+
+# Isolated frontend preview provider
+.preview-provider/

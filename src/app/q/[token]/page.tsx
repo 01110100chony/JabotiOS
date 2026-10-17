@@ -1,3 +1,4 @@
+import { Brand } from "@/app/components/brand";
 import { randomUUID } from "node:crypto";
 import { notFound, redirect } from "next/navigation";
 import { getPublicPool } from "@/server/db/pool";
@@ -33,7 +34,11 @@ export default async function PresentedQuotePage({
     );
     if (!accepted) notFound();
     return (
-      <main className="app-shell">
+      <main className="app-shell public-quote">
+        <header className="public-quote-header">
+          <Brand />
+          <span>Um combinado claro. Um trabalho bem feito.</span>
+        </header>
         <section className="workspace-card">
           <h1>Aceite registrado</h1>
           <p>
@@ -74,7 +79,11 @@ export default async function PresentedQuotePage({
     );
   }
   return (
-    <main className="app-shell">
+    <main className="app-shell public-quote">
+      <header className="public-quote-header">
+        <Brand />
+        <span>Um combinado claro. Um trabalho bem feito.</span>
+      </header>
       <header>
         <h1>Orçamento apresentado</h1>
         <p>{quoteStatusLabel(presented.status)}</p>

@@ -1,3 +1,4 @@
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireVerifiedSession } from "@/server/auth/session";
@@ -52,10 +53,7 @@ export default async function JobsPage({
         </div>
         <Link href={`/o/${org.slug}`}>Início</Link>
       </header>
-      <nav className="shell-nav" aria-label="Field">
-        <Link href={`/o/${org.slug}/jobs`}>Serviços</Link>
-        <Link href={`/o/${org.slug}/calendar`}>Agenda</Link>
-      </nav>
+
       {error ? (
         <p role="alert" className="error-message">
           {error}
@@ -94,8 +92,11 @@ export default async function JobsPage({
         ) : null}
       </section>
       {management ? (
-        <section className="workspace-card" aria-labelledby="create-job">
-          <h2 id="create-job">Novo serviço</h2>
+        <CreatePanel
+          key={crypto.randomUUID()}
+          title="Novo serviço"
+          trigger="Novo serviço"
+        >
           <form action={createJobAction} className="stack-form">
             <input type="hidden" name="slug" value={org.slug} />
             <input
@@ -134,7 +135,7 @@ export default async function JobsPage({
               defaultValue="0"
               required
             />
-            <button type="submit">Criar serviço</button>
+            <SubmitButton>Criar serviço</SubmitButton>
           </form>
           {customers.total > 100 ? (
             <p>
@@ -142,7 +143,7 @@ export default async function JobsPage({
               cliente para converter em serviço.
             </p>
           ) : null}
-        </section>
+        </CreatePanel>
       ) : null}
     </main>
   );

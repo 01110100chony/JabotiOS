@@ -1,84 +1,193 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-
-import { logoutAction } from "@/app/actions/auth";
 import { chooseOrganizationAction } from "@/app/actions/organization";
-import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
+import { Brand, Icon } from "@/app/components/brand";
 import {
   myOrganizationChoices,
   resolveOrganizationBySlug,
 } from "@/server/access/organization-context";
 import { requireVerifiedSession } from "@/server/auth/session";
 import { getApplicationPool } from "@/server/db/pool";
-
+import { assignedJobs } from "@/server/execution/field-queries";
+import { fieldStatusLabel } from "@/app/components/field-controls";
+import { customerSearch } from "@/server/customers-sales/crm-queries";
+import { openIntake } from "@/server/customers-sales/intake-queries";
 export const dynamic = "force-dynamic";
-
-type OrganizationPageProps = Readonly<{
-  params: Promise<{ slug: string }>;
-}>;
-
 export default async function OrganizationPage({
   params,
-}: OrganizationPageProps) {
-  const session = await requireVerifiedSession().catch(() => null);
-  const { slug } = await params;
+}: Readonly<{ params: Promise<{ slug: string }> }>) {
+  const session = await requireVerifiedSession().catch(() => null),
+    { slug } = await params;
   if (!session) redirect(`/login?next=${encodeURIComponent(`/o/${slug}`)}`);
-
-  const pool = getApplicationPool();
-  const organization = await resolveOrganizationBySlug(
-    pool,
-    session.userId,
-    slug,
-  );
+  const pool = getApplicationPool(),
+    organization = await resolveOrganizationBySlug(pool, session.userId, slug);
   if (!organization) redirect("/organizations?error=membership_required");
-  const choices = await myOrganizationChoices(pool, session.userId);
-
+  const identity = {
+      organizationId: organization.id,
+      verifiedUserId: session.userId,
+    },
+    management = organization.role !== "WORKER";
+  const [jobs, requests, customers, choices] = await Promise.all([
+    assignedJobs(pool, { ...identity, limit: 26 }),
+    management
+      ? openIntake(pool, { ...identity, limit: 26 })
+      : Promise.resolve([]),
+    management
+      ? customerSearch(pool, identity, { limit: 1 })
+      : Promise.resolve({ items: [], total: 0 }),
+    myOrganizationChoices(pool, session.userId),
+  ]);
+  const base = `/o/${organization.slug}`;
   return (
     <main className="app-shell">
-      <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
-      <header className="shell-header">
+      <header className="overview-intro">
         <div>
-          <p className="eyebrow">Organization ativa</p>
-          <h1>{organization.name}</h1>
+          <p className="eyebrow">
+            <span className="live-dot" />
+            {organization.name} · Seu espaço de trabalho
+          </p>
+          <h1>
+            Sua operação, <br />
+            <em>no ritmo certo.</em>
+          </h1>
           <p className="supporting-copy">
-            {organization.role} · {organization.timezone}
+            Um olhar para o que precisa de você.
+            <br />E espaço para fazer um bom trabalho.
           </p>
         </div>
-        <form action={logoutAction}>
-          <button className="secondary-button" type="submit">
-            Sair
-          </button>
-        </form>
+        <div className="overview-actions">
+          {management ? (
+            <Link className="button button-outline" href={`${base}/intake`}>
+              Ver demandas
+              <Icon name="intake" size={17} />
+            </Link>
+          ) : null}
+          <Link className="button" href={`${base}/calendar`}>
+            Abrir minha agenda
+            <Icon name="arrow" size={17} />
+          </Link>
+        </div>
       </header>
-
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/jobs`}>Serviços</Link>
-        <Link href={`/o/${organization.slug}/calendar`}>Agenda</Link>
-        {organization.role === "OWNER" || organization.role === "MANAGER" ? (
-          <>
-            <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-            <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-            <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-            <Link href={`/o/${organization.slug}/quotes`}>Orçamentos</Link>
-          </>
+      <section className="overview-metrics" aria-label="Atalhos da operação">
+        {management ? (
+          <Link className="metric-card" href={`${base}/intake`}>
+            <div>
+              <span>Demandas em aberto</span>
+              <Icon name="intake" />
+            </div>
+            <strong>{requests.length > 25 ? "25+" : requests.length}</strong>
+            <small>Novas e qualificadas · até 25 nesta visão</small>
+          </Link>
         ) : null}
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
+        <Link className="metric-card" href={`${base}/jobs`}>
+          <div>
+            <span>{management ? "Serviços em aberto" : "Meus serviços"}</span>
+            <Icon name="jobs" />
+          </div>
+          <strong>{jobs.length > 25 ? "25+" : jobs.length}</strong>
+          <small>Disponíveis no seu escopo · até 25 nesta visão</small>
+        </Link>
+        {management ? (
+          <Link className="metric-card" href={`${base}/customers`}>
+            <div>
+              <span>Clientes na base</span>
+              <Icon name="customers" />
+            </div>
+            <strong>{customers.total}</strong>
+            <small>Pessoas e empresas · incluindo arquivados</small>
+          </Link>
         ) : null}
-      </nav>
-
-      <section className="workspace-card">
-        <h2>Área de trabalho pronta</h2>
-        <p>
-          O acesso foi revalidado para esta organization. Os módulos de negócio
-          entram nos próximos milestones.
-        </p>
       </section>
-
+      <div className="overview-grid">
+        <section className="workspace-card">
+          <div className="section-heading">
+            <h2>Trabalho em movimento</h2>
+            <Link href={`${base}/jobs`}>
+              Ver serviços
+              <Icon name="arrow" size={15} />
+            </Link>
+          </div>
+          <div className="recent-list">
+            {jobs.length ? (
+              jobs.slice(0, 5).map((job) => (
+                <Link
+                  key={job.id}
+                  className="recent-job"
+                  href={`${base}/jobs/${job.id}`}
+                >
+                  <span className="job-symbol">
+                    <Icon name="jobs" size={18} />
+                  </span>
+                  <div>
+                    <strong>{job.title}</strong>
+                    <p>{job.address_snapshot || "Endereço a definir"}</p>
+                  </div>
+                  <span className="badge badge-open">
+                    {fieldStatusLabel(job.status)}
+                  </span>
+                  <Icon name="arrow" />
+                </Link>
+              ))
+            ) : (
+              <div className="empty-state">
+                <Icon name="jobs" size={30} />
+                <h3>Cada serviço começa por aqui.</h3>
+                <p>
+                  Seus próximos trabalhos aparecem neste espaço. Acesse Serviços
+                  para começar.
+                </p>
+                <Link className="text-link" href={`${base}/jobs`}>
+                  Ir para serviços →
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+        <aside className="workspace-card care-card">
+          <p className="eyebrow">Um lugar para o seu trabalho</p>
+          <h2>
+            O cuidado está
+            <br />
+            nos detalhes.
+          </h2>
+          <p>
+            Cliente com contexto. Combinado preservado. Equipe com direção. É
+            assim que um bom trabalho acontece.
+          </p>
+          <div className="care-detail">
+            <div>
+              <span>Equipe</span>
+              <strong>{organization.name}</strong>
+            </div>
+            <div>
+              <span>Seu acesso</span>
+              <strong>
+                {organization.role === "OWNER"
+                  ? "Proprietário"
+                  : organization.role === "MANAGER"
+                    ? "Gestor"
+                    : "Equipe de campo"}
+              </strong>
+            </div>
+            <div>
+              <span>Horário local</span>
+              <strong>{organization.timezone}</strong>
+            </div>
+          </div>
+          <span className="closing-pattern" aria-hidden="true" />
+        </aside>
+      </div>
+      <div className="overview-tip">
+        <Icon name="shield" size={20} />
+        <p>
+          O que aparece aqui acompanha o seu acesso na equipe.
+          <br />
+          Você encontra os detalhes e as ações em cada área.
+        </p>
+      </div>
       {choices.length > 1 ? (
         <section className="workspace-card" aria-labelledby="switch-title">
-          <h2 id="switch-title">Trocar de organization</h2>
+          <h2 id="switch-title">Trocar de equipe</h2>
           <form action={chooseOrganizationAction} className="inline-form">
             <label htmlFor="organizationId">Organization</label>
             <select
@@ -96,6 +205,9 @@ export default async function OrganizationPage({
           </form>
         </section>
       ) : null}
+      <span className="sr-only">
+        <Brand />
+      </span>
     </main>
   );
 }

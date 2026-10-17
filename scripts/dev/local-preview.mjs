@@ -36,11 +36,11 @@ const child = spawn(
   process.execPath,
   [
     "node_modules/next/dist/bin/next",
-    "start",
+    process.env.JABOTIOS_PREVIEW_DEV === "1" ? "dev" : "start",
     "--hostname",
     "127.0.0.1",
     "--port",
-    "3100",
+    process.env.JABOTIOS_PREVIEW_PORT ?? "3100",
   ],
   {
     stdio: "inherit",

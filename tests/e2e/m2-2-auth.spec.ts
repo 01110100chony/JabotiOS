@@ -29,7 +29,10 @@ test("selects one organization and exposes owner settings", async ({
     timeout: serverActionTimeout,
   });
   await expect(
-    page.getByRole("heading", { name: "Equipe Única", exact: true }),
+    page.getByRole("heading", {
+      name: "Sua operação, no ritmo certo.",
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Configurações" }).click();
   await expect(page.getByText("America/Sao_Paulo")).toBeVisible();
@@ -93,6 +96,7 @@ test("cleans namespaced browser data on logout", async ({ page }) => {
 
 test("never redirects an auth callback to an external origin", async ({
   request,
+  baseURL,
 }) => {
   const response = await request.get(
     "/auth/callback?code=invalid&next=https://evil.example/steal",
@@ -103,7 +107,9 @@ test("never redirects an auth callback to an external origin", async ({
   const location = response.headers().location;
   expect(location).toBeTruthy();
   const destination = new URL(location ?? "http://invalid");
-  expect(destination.port).toBe("3100");
+  expect(destination.port).toBe(
+    new URL(baseURL ?? "http://127.0.0.1:3100").port,
+  );
   expect(["localhost", "127.0.0.1"]).toContain(destination.hostname);
   expect(destination.hostname).not.toBe("evil.example");
 });

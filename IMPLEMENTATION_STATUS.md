@@ -558,3 +558,56 @@ M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f
   real provider fixture recorded. Preview3100 uses isolated synthetic accounts.
 - Inherited M5-SEC-001 remains before release; no production/remote mutation.
   Final code SHA is recorded at M6.3 start after this atomic commit.
+
+### UI-01 — IN_PROGRESS · Oficina contemporânea
+
+- Authorization: user requested independent visual direction, researched references,
+  implementation in a separate branch/worktree, and a visible live preview on
+  2026-10-17. Supplied sketches are non-normative inspiration.
+- Plan: docs/implementation/06_IMPLEMENTATION_PLAN.md v1.1-final, canonical LF
+  SHA-256 6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d.
+- Starting branch/SHA: codex/frontend-oficina,
+  1b31189 (latest committed M6.2), advanced from the initial main/M3
+  5004b86 so existing quotes, Field jobs and agenda remain available.
+- Target: presentation refinement of M2.2, M3.3, M5.3/5.4 and M6.2 only.
+  Freeze sections 3/4/8/16; domain E01–E16; existing query/command contracts.
+  All ten canonical source hashes checked; three plan copies are identical.
+- Allowed: src/app presentation/components/styles/fonts, UI browser tests,
+  and docs/implementation frontend direction/evidence. Server commands, database
+  schema, runtime roles, contracts and dependency versions remain read-only.
+- Sequence: UI-01 direction and tokens; UI-02 public entry/auth; UI-03 authenticated
+  shell and existing lists/forms; UI-04 browser/regression verification and review.
+- Acceptance: coherent desktop/mobile identity; functional navigation/forms via
+  existing Server Actions; accessible dialogs/focus/keyboard; reduced motion;
+  no overflow at 320/390/768/1440; protected pages keep per-request authorization;
+  format/lint/typecheck/unit/build and relevant real-auth browser flows pass.
+- Non-goals: new business commands, Textile execution, finance, analytics contracts,
+  schema changes, dependency upgrades, production deployment or remote push.
+- IMPLEMENTATION_DECISION-UI-001: native CSS transitions/dialog and local fonts
+  provide purposeful motion without adding a motion/UI dependency.
+- PLAN_DEVIATION-UI-001: user-authorized visual refinement across completed UI
+  slices, preserving their contracts and sequence; no next milestone is activated.
+- Evidence and final SHA: pending UI-04 closure.
+
+### UI-01 — implementation verified; closure pending commit
+
+- UI-01 direction/tokens, UI-02 entry/auth, UI-03 shell/forms/lists and UI-04
+  integrated browser verification implemented on the M6.2 base.
+- `IMPLEMENTATION_DECISION-UI-002`: catalog price accepts localized BRL text and
+  sends exact decimal-string minor units through the existing Server Action;
+  zero stays zero, empty stays optional, invalid precision is rejected. The
+  checklist creates the existing versioned template_config object from lines.
+- Independent read-only review corrected contextual Field/revision navigation
+  and low-height sidebar access. Browser verification corrected focus trapping.
+- Final production run: 16/16 browser tests PASS,0 fail/skip; unit50/50 PASS;
+  lint/typecheck/build/format-check/diff-check PASS. Final format/diff gate and
+  implementation SHA are recorded with the closure commit.
+- Changes: src/app presentation/components/fonts; narrow preview/test port
+  configuration; browser tests; direction/evidence. No server command, schema,
+  runtime grant, migration, dependency or lockfile change.
+- Preview 3210 and validated production 3211 use their own disposable loopback
+  Supabase project 56321/56322. Actual runtime user/public/system roles preserved.
+- Evidence: docs/implementation/evidence/UI-01/validation.md and screenshots.
+- Residual limitations: local UI verification only; release/provider/finance/
+  analytics gates and inherited M5-SEC-001 remain as previously documented.
+- No push, merge, deploy or production mutation.

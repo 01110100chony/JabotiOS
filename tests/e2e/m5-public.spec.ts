@@ -15,6 +15,7 @@ test("M5 anonymous public flow: VIEW/PDF, revoke and single PUBLIC_LINK acceptan
   await expect(page).toHaveURL(/\/organizations/u, { timeout: 15000 });
   await page.goto("/o/equipe-unica/customers");
   const name = `Cliente orçamento ${Date.now()}`;
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("BUSINESS");
   await page.getByRole("button", { name: "Cadastrar cliente" }).click();
@@ -22,6 +23,9 @@ test("M5 anonymous public flow: VIEW/PDF, revoke and single PUBLIC_LINK acceptan
     timeout: 15000,
   });
   await page.goto("/o/equipe-unica/quotes");
+  await page
+    .getByRole("button", { name: "Novo orçamento", exact: true })
+    .click();
   await page
     .getByLabel("Cliente", { exact: true })
     .selectOption({ label: name });
@@ -123,13 +127,14 @@ test("M5 anonymous public flow: VIEW/PDF, revoke and single PUBLIC_LINK acceptan
       .locator(`form:has(input[name="capabilityId"][value="${capabilityId}"])`)
       .getByRole("button", { name: "Revogar link", exact: true })
       .click();
-    await expect
-      .poll(() =>
-        runTestSql(
-          `SELECT (revoked_at IS NOT NULL)::text FROM app.public_capabilities WHERE id='${capabilityId}'`,
-        ),
-      )
-      .toBe("true");
+    await expect(
+      page.locator(`[data-capability-id="${capabilityId}"]`),
+    ).toContainText("Revogado", { timeout: 30000 });
+    expect(
+      runTestSql(
+        `SELECT (revoked_at IS NOT NULL)::text FROM app.public_capabilities WHERE id='${capabilityId}'`,
+      ),
+    ).toBe("true");
     await anonymous.goto(viewPath);
     await expect(
       anonymous.getByRole("heading", { name: "404", exact: true }),
