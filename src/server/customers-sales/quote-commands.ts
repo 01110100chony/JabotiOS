@@ -1,6 +1,13 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
+import {
+  generateQuotePdf,
+  parseQuoteSnapshot,
+  quoteSnapshotHash,
+  type QuoteSnapshot,
+} from "../files/quote-pdf";
+import { enqueueEffect } from "../platform/outbox";
 import { DomainCommandError } from "../access/organization-commands";
 import { hashCommandRequest } from "../access/request-hash";
 import { withTransactionContext } from "../db/transaction-context";
@@ -35,7 +42,11 @@ type Command =
   | "RemoveDraftQuoteItem"
   | "IssueQuoteCapability"
   | "RevokeCapability"
-  | "ConvertRequest";
+  | "ConvertRequest"
+  | "SendQuote"
+  | "RejectQuote"
+  | "CancelQuote"
+  | "AcceptQuote";
 type Effects = {
   entityId: string;
   seriesId: string;
@@ -907,6 +918,384 @@ export async function convertRequest(
           status: "CONVERTED",
           seriesId: made.seriesId,
           quoteId: made.quoteId,
+        },
+      };
+    },
+  );
+}
+
+type SentQuote = QuoteRow & {
+  presented_snapshot: unknown;
+  snapshot_sha256: Buffer | null;
+  sent_at: Date | null;
+};
+async function lockedQuote(
+  client: PoolClient,
+  quoteId: string,
+): Promise<SentQuote> {
+  const locator = await client.query<{ series_id: string }>(
+    "SELECT series_id FROM app.quotes WHERE id=$1",
+    [uuid(quoteId)],
+  );
+  if (!locator.rows[0]) throw new DomainCommandError("QUOTE_NOT_FOUND");
+  await lockSeries(client, locator.rows[0].series_id);
+  const selected = await client.query<SentQuote>(
+    `SELECT ${quoteColumns},presented_snapshot,snapshot_sha256,sent_at FROM app.quotes WHERE id=$1`,
+    [quoteId],
+  );
+  const q = selected.rows[0];
+  if (!q) throw new DomainCommandError("QUOTE_NOT_FOUND");
+  if (q.status !== "SENT" && q.status !== "DRAFT") return q;
+  const locked = await client.query<SentQuote>(
+    `SELECT ${quoteColumns},presented_snapshot,snapshot_sha256,sent_at FROM app.quotes WHERE id=$1 FOR UPDATE`,
+    [quoteId],
+  );
+  if (!locked.rows[0]) throw new DomainCommandError("QUOTE_NOT_FOUND");
+  return locked.rows[0];
+}
+function snapshotQuantity(raw: string, scale: number): string {
+  const [whole, fraction = ""] = raw.split(".");
+  if (
+    !whole ||
+    !/^[0-9]+$/u.test(whole) ||
+    !/^[0-9]*$/u.test(fraction) ||
+    /[1-9]/u.test(fraction.slice(scale))
+  )
+    throw new DomainCommandError("INVALID_PERSISTED_QUANTITY");
+  return scale
+    ? `${whole}.${fraction.slice(0, scale).padEnd(scale, "0")}`
+    : whole;
+}
+export async function sendQuote(
+  pool: Pool,
+  input: QuoteIdentity & {
+    quoteId: string;
+    expectedVersion: string;
+    validUntil: string;
+  },
+): Promise<QuoteCommandResult> {
+  const until = new Date(input.validUntil);
+  if (!Number.isFinite(until.getTime()))
+    throw new DomainCommandError("INVALID_QUOTE_VALIDITY");
+  const validUntil = until.toISOString(),
+    payload = {
+      quoteId: uuid(input.quoteId),
+      expectedVersion: input.expectedVersion,
+      validUntil,
+    };
+  const preflight = await withTransactionContext(
+    pool,
+    {
+      mode: "USER",
+      organizationId: input.organizationId,
+      userId: input.verifiedUserId,
+      commandName: "SendQuote",
+    },
+    async (c) => {
+      const access = await c.query<{ role: string; operational: boolean }>(
+        "SELECT app_private.active_role() AS role,app_private.organization_is_operational() AS operational",
+      );
+      if (
+        !["OWNER", "MANAGER"].includes(access.rows[0]?.role ?? "") ||
+        !access.rows[0]?.operational
+      )
+        throw new DomainCommandError("FORBIDDEN");
+      const prior = await replay(c, input, hashCommandRequest(payload));
+      if (prior) return { prior };
+      const r = await c.query<
+        QuoteRow & {
+          public_number: string;
+          organization_name: string;
+          timezone: string;
+          sent_time: Date;
+        }
+      >(
+        `SELECT q.id,q.organization_id,q.series_id,q.version,q.revision_no,q.supersedes_id,q.status,q.currency,q.total_minor,q.terms,q.customer_name_snapshot,q.customer_document_snapshot,q.customer_address_snapshot,q.template_version,q.valid_until,s.public_number,o.name AS organization_name,o.timezone,statement_timestamp() AS sent_time FROM app.quotes q JOIN app.quote_series s ON s.organization_id=q.organization_id AND s.id=q.series_id JOIN app.organizations o ON o.id=q.organization_id WHERE q.id=$1`,
+        [payload.quoteId],
+      );
+      const q = r.rows[0];
+      if (!q) throw new DomainCommandError("QUOTE_NOT_FOUND");
+      if (q.status !== "DRAFT") throw new DomainCommandError("QUOTE_NOT_DRAFT");
+      version(q.version, input.expectedVersion);
+      const lines = await c.query<{
+        position: number;
+        description: string;
+        unit: string;
+        quantity_scale: number;
+        quantity: string;
+        unit_price_minor: string;
+        discount_minor: string;
+        line_total_minor: string;
+      }>(
+        "SELECT position,description,unit,quantity_scale,quantity::text,unit_price_minor::text,discount_minor::text,line_total_minor::text FROM app.quote_items WHERE quote_id=$1 ORDER BY position",
+        [q.id],
+      );
+      const snapshot = parseQuoteSnapshot({
+        schemaVersion: 1,
+        templateVersion: q.template_version,
+        publicNumber: q.public_number,
+        revisionNo: q.revision_no,
+        timezone: q.timezone,
+        organizationName: q.organization_name,
+        customerName: q.customer_name_snapshot,
+        customerDocument: q.customer_document_snapshot,
+        customerAddress: q.customer_address_snapshot,
+        currency: q.currency,
+        sentAt: q.sent_time.toISOString(),
+        validUntil,
+        terms: q.terms,
+        totalMinor: q.total_minor,
+        items: lines.rows.map((i) => ({
+          position: i.position,
+          description: i.description,
+          unit: i.unit,
+          quantityScale: i.quantity_scale,
+          quantity: snapshotQuantity(i.quantity, i.quantity_scale),
+          unitPriceMinor: i.unit_price_minor,
+          discountMinor: i.discount_minor,
+          lineTotalMinor: i.line_total_minor,
+        })),
+      });
+      return { snapshot };
+    },
+  );
+  if (preflight.prior) return preflight.prior;
+  const snapshot: QuoteSnapshot = preflight.snapshot;
+  // Validate controlled rendering/glyph/size budget before sealing, outside every DB transaction.
+  const hash = quoteSnapshotHash(snapshot);
+  await generateQuotePdf(snapshot, hash);
+  return inQuoteCommand(pool, input, "SendQuote", payload, async (c) => {
+    const q = await lockedQuote(c, payload.quoteId);
+    version(q.version, input.expectedVersion);
+    if (q.status !== "DRAFT") throw new DomainCommandError("QUOTE_NOT_DRAFT");
+    const org = await c.query<{ name: string; timezone: string }>(
+      "SELECT name,timezone FROM app.organizations WHERE id=$1",
+      [input.organizationId],
+    );
+    if (
+      org.rows[0]?.name !== snapshot.organizationName ||
+      org.rows[0]?.timezone !== snapshot.timezone
+    )
+      throw new DomainCommandError("STALE_PRESENTATION");
+    const accepted = await c.query(
+      "SELECT id FROM app.quote_acceptances WHERE series_id=$1",
+      [q.series_id],
+    );
+    if (accepted.rowCount)
+      throw new DomainCommandError("SERIES_ALREADY_ACCEPTED");
+    const now = await c.query<{ valid: boolean }>(
+      "SELECT $1::timestamptz>statement_timestamp() AS valid",
+      [validUntil],
+    );
+    if (!now.rows[0]?.valid) throw new DomainCommandError("QUOTE_EXPIRED");
+    await c.query(
+      "UPDATE app.quotes SET status='SUPERSEDED',superseded_at=transaction_timestamp(),version=version+1 WHERE series_id=$1 AND status='SENT'",
+      [q.series_id],
+    );
+    await c.query(
+      "UPDATE app.quotes SET status='SENT',sent_at=$2,valid_until=$3,presented_snapshot=$4::jsonb,snapshot_sha256=$5,version=version+1 WHERE id=$1",
+      [q.id, snapshot.sentAt, validUntil, JSON.stringify(snapshot), hash],
+    );
+    await c.query("UPDATE app.quote_series SET version=version+1 WHERE id=$1", [
+      q.series_id,
+    ]);
+    await enqueueEffect(c, {
+      organizationId: input.organizationId,
+      messageType: "QUOTE_PDF",
+      payloadVersion: 1,
+      payload: { quoteId: q.id, snapshotSha256: hash.toString("hex") },
+      idempotencyKey: `quote-pdf:${q.id}:${hash.toString("hex")}`,
+      correlationId: input.correlationId,
+      clientOperationId: input.clientOperationId,
+    });
+    return {
+      entityId: q.id,
+      seriesId: q.series_id,
+      quoteId: q.id,
+      auditKind: "quote",
+      auditId: q.id,
+      before: { status: "DRAFT" },
+      after: {
+        status: "SENT",
+        snapshotSha256: hash.toString("hex"),
+        revisionNo: q.revision_no,
+      },
+    };
+  });
+}
+export async function rejectQuote(
+  pool: Pool,
+  input: QuoteIdentity & {
+    quoteId: string;
+    expectedVersion: string;
+    reason: string;
+  },
+): Promise<QuoteCommandResult> {
+  return closeSentQuote(pool, input, "RejectQuote");
+}
+export async function cancelQuote(
+  pool: Pool,
+  input: QuoteIdentity & {
+    quoteId: string;
+    expectedVersion: string;
+    reason: string;
+  },
+): Promise<QuoteCommandResult> {
+  return closeSentQuote(pool, input, "CancelQuote");
+}
+async function closeSentQuote(
+  pool: Pool,
+  input: QuoteIdentity & {
+    quoteId: string;
+    expectedVersion: string;
+    reason: string;
+  },
+  name: "RejectQuote" | "CancelQuote",
+): Promise<QuoteCommandResult> {
+  const reason = text(input.reason, 1000),
+    quoteId = uuid(input.quoteId);
+  return inQuoteCommand(
+    pool,
+    input,
+    name,
+    { quoteId, expectedVersion: input.expectedVersion, reason },
+    async (c) => {
+      const q = await lockedQuote(c, quoteId);
+      version(q.version, input.expectedVersion);
+      if (q.status !== "SENT") throw new DomainCommandError("QUOTE_INELIGIBLE");
+      if (name === "RejectQuote")
+        await c.query(
+          "UPDATE app.quotes SET status='REJECTED',rejected_at=transaction_timestamp(),version=version+1 WHERE id=$1",
+          [q.id],
+        );
+      else
+        await c.query(
+          "UPDATE app.quotes SET status='CANCELLED',cancelled_at=transaction_timestamp(),version=version+1 WHERE id=$1",
+          [q.id],
+        );
+      return {
+        entityId: q.id,
+        seriesId: q.series_id,
+        quoteId: q.id,
+        auditKind: "quote",
+        auditId: q.id,
+        before: { status: "SENT" },
+        after: { status: name === "RejectQuote" ? "REJECTED" : "CANCELLED" },
+        reason,
+      };
+    },
+  );
+}
+export async function acceptQuoteManual(
+  pool: Pool,
+  input: QuoteIdentity & {
+    quoteId: string;
+    expectedVersion: string;
+    acceptorName: string;
+    acceptorReference?: string | null;
+  },
+): Promise<QuoteCommandResult> {
+  const quoteId = uuid(input.quoteId),
+    acceptorName = text(input.acceptorName, 200),
+    acceptorReference = input.acceptorReference
+      ? text(input.acceptorReference, 512)
+      : null;
+  return inQuoteCommand(
+    pool,
+    input,
+    "AcceptQuote",
+    {
+      quoteId,
+      expectedVersion: input.expectedVersion,
+      acceptorName,
+      acceptorReference,
+      channel: "MANUAL",
+    },
+    async (c) => {
+      const q = await lockedQuote(c, quoteId),
+        existing = await c.query<{
+          id: string;
+          quote_id: string;
+          acceptor_name: string;
+          acceptor_reference: string | null;
+          snapshot_sha256: Buffer;
+        }>(
+          "SELECT id,quote_id,acceptor_name,acceptor_reference,snapshot_sha256 FROM app.quote_acceptances WHERE series_id=$1",
+          [q.series_id],
+        );
+      const prior = existing.rows[0];
+      if (prior) {
+        if (
+          prior.quote_id !== q.id ||
+          prior.acceptor_name !== acceptorName ||
+          prior.acceptor_reference !== acceptorReference ||
+          !q.snapshot_sha256 ||
+          !prior.snapshot_sha256.equals(q.snapshot_sha256)
+        )
+          throw new DomainCommandError("ACCEPTANCE_CONFLICT");
+        return {
+          entityId: prior.id,
+          seriesId: q.series_id,
+          quoteId: q.id,
+          auditKind: "quote_acceptance",
+          auditId: prior.id,
+          before: null,
+          after: { quoteId: q.id, existing: true },
+        };
+      }
+      version(q.version, input.expectedVersion);
+      const eligible = await c.query<{ valid: boolean }>(
+        "SELECT valid_until>statement_timestamp() AS valid FROM app.quotes WHERE id=$1",
+        [q.id],
+      );
+      if (
+        q.status !== "SENT" ||
+        !eligible.rows[0]?.valid ||
+        !q.snapshot_sha256 ||
+        !q.sent_at ||
+        q.presented_snapshot === null
+      )
+        throw new DomainCommandError("QUOTE_INELIGIBLE");
+      const pdf = await c.query(
+        "SELECT o.id FROM app.quote_attachments a JOIN app.stored_objects o ON o.organization_id=a.organization_id AND o.id=a.stored_object_id WHERE a.quote_id=$1 AND a.purpose='PDF' AND o.intended_use='QUOTE_PDF' AND o.visibility='PRESENTED_QUOTE' AND o.status='READY'",
+        [q.id],
+      );
+      if (!pdf.rowCount) throw new DomainCommandError("QUOTE_PDF_NOT_READY");
+      const id = randomUUID();
+      await c.query(
+        "INSERT INTO app.quote_acceptances(id,organization_id,provenance_source,correlation_id,client_operation_id,series_id,quote_id,accepted_at,channel,acceptor_name,acceptor_reference,snapshot_sha256,presented_snapshot) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,transaction_timestamp(),'MANUAL',$7,$8,$9,$10::jsonb)",
+        [
+          id,
+          input.organizationId,
+          input.correlationId,
+          input.clientOperationId,
+          q.series_id,
+          q.id,
+          acceptorName,
+          acceptorReference,
+          q.snapshot_sha256,
+          JSON.stringify(q.presented_snapshot),
+        ],
+      );
+      await c.query(
+        "UPDATE app.quotes SET status='ACCEPTED',version=version+1 WHERE id=$1",
+        [q.id],
+      );
+      await c.query(
+        "UPDATE app.quote_series SET version=version+1 WHERE id=$1",
+        [q.series_id],
+      );
+      return {
+        entityId: id,
+        seriesId: q.series_id,
+        quoteId: q.id,
+        auditKind: "quote_acceptance",
+        auditId: id,
+        before: null,
+        after: {
+          quoteId: q.id,
+          channel: "MANUAL",
+          snapshotSha256: q.snapshot_sha256.toString("hex"),
         },
       };
     },

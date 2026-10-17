@@ -12,7 +12,8 @@ import { DeliveryError, openInvitation } from "./invitation-protection";
 import { configuredInvitationSender, type InvitationSender } from "./smtp";
 export async function runOutboxBatch(
   pool: Pool,
-  send: InvitationSender = configuredInvitationSender(),
+  send: InvitationSender = (message, signal) =>
+    configuredInvitationSender()(message, signal),
 ): Promise<
   Readonly<{
     claimed: number;
@@ -35,6 +36,15 @@ export async function runOutboxBatch(
           throw new DeliveryError("BATCH_BUDGET_EXHAUSTED");
         const message = await readClaimedOutbox(pool, claim, sendDeadline);
         exhausted = message.attempts >= message.retry_limit;
+        if (
+          message.message_type === "QUOTE_PDF" &&
+          message.payload_version === 1
+        ) {
+          const { processQuotePdf } =
+            await import("../files/quote-pdf-delivery");
+          await processQuotePdf(pool, claim, sendDeadline);
+          return "done" as const;
+        }
         if (
           message.message_type !== "INVITATION_EMAIL" ||
           message.payload_version !== 1

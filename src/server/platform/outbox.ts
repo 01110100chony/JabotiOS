@@ -223,11 +223,10 @@ async function evidence(
     ],
   );
 }
-export async function finalizeOutbox(
-  pool: Pool,
+export async function finalizeOutboxOnClient(
+  client: PoolClient,
   claim: OutboxClaim,
   outcome: OutboxOutcome,
-  deadlineAt?: number,
 ): Promise<void> {
   if (
     outcome.errorCode !== undefined &&
@@ -240,80 +239,85 @@ export async function finalizeOutbox(
     kind: outcome.kind,
     errorCode: outcome.errorCode ?? null,
   });
+
+  const receipt = await client.query<{ request_hash: Buffer }>(
+    "SELECT request_hash FROM app_private.lookup_command_result($1)",
+    [claim.token],
+  );
+  if (receipt.rows[0]) {
+    if (!receipt.rows[0].request_hash.equals(hash))
+      throw new DomainCommandError("IDEMPOTENCY_HASH_MISMATCH");
+    return;
+  }
+  const result = await client.query<OutboxMessage>(
+    "SELECT id,attempts,retry_limit,correlation_id,status FROM app.outbox_messages WHERE id=$1 FOR UPDATE",
+    [claim.id],
+  );
+  const row = result.rows[0];
+  const current = await client.query<{ valid: boolean }>(
+    "SELECT app_private.outbox_claim_current($1) AS valid",
+    [claim.id],
+  );
+  if (!row || row.status !== "CLAIMED" || current.rows[0]?.valid !== true) {
+    const completed = await client.query<{ request_hash: Buffer }>(
+      "SELECT request_hash FROM app_private.lookup_command_result($1)",
+      [claim.token],
+    );
+    if (completed.rows[0]?.request_hash.equals(hash)) return;
+    if (completed.rows[0])
+      throw new DomainCommandError("IDEMPOTENCY_HASH_MISMATCH");
+    throw new DomainCommandError("STALE_OUTBOX_CLAIM");
+  }
+  const status: OutboxStatus =
+    outcome.kind === "DONE"
+      ? "DONE"
+      : outcome.kind === "UNCERTAIN"
+        ? "RECONCILIATION"
+        : outcome.kind === "TRANSIENT" && row.attempts < row.retry_limit
+          ? "READY"
+          : "TERMINAL";
+  const error =
+    outcome.kind === "DONE"
+      ? null
+      : (outcome.errorCode ??
+        (status === "TERMINAL" ? "RETRY_EXHAUSTED" : "EXTERNAL_EFFECT_FAILED"));
+  await evidence(
+    client,
+    {
+      id: claim.id,
+      correlationId: row.correlation_id,
+      clientOperationId: claim.token,
+    },
+    "outbox.finalize",
+    { status: "CLAIMED", generation: claim.generation },
+    { status, attempts: row.attempts, errorCode: error },
+    null,
+    hash,
+  );
+  const updated = await client.query(
+    `UPDATE app.outbox_messages SET status=$2,claim_token=NULL,lease_until=NULL,completed_at=CASE WHEN $2='DONE' THEN transaction_timestamp() ELSE NULL END,last_error_code=$3,available_at=CASE WHEN $2='READY' THEN clock_timestamp()+($4::integer*interval '1 millisecond') ELSE available_at END,version=version+1 WHERE id=$1 AND claim_token=$5 AND claim_generation=$6`,
+    [
+      claim.id,
+      status,
+      error,
+      status === "READY" ? retryDelayMs(row.attempts) : 0,
+      claim.token,
+      claim.generation,
+    ],
+  );
+  if (updated.rowCount !== 1)
+    throw new DomainCommandError("STALE_OUTBOX_CLAIM");
+}
+export async function finalizeOutbox(
+  pool: Pool,
+  claim: OutboxClaim,
+  outcome: OutboxOutcome,
+  deadlineAt?: number,
+): Promise<void> {
   await withTransactionContext(
     pool,
     claimContext(claim, "FinalizeOutbox", deadlineAt),
-    async (client) => {
-      const receipt = await client.query<{ request_hash: Buffer }>(
-        "SELECT request_hash FROM app_private.lookup_command_result($1)",
-        [claim.token],
-      );
-      if (receipt.rows[0]) {
-        if (!receipt.rows[0].request_hash.equals(hash))
-          throw new DomainCommandError("IDEMPOTENCY_HASH_MISMATCH");
-        return;
-      }
-      const result = await client.query<OutboxMessage>(
-        "SELECT id,attempts,retry_limit,correlation_id,status FROM app.outbox_messages WHERE id=$1 FOR UPDATE",
-        [claim.id],
-      );
-      const row = result.rows[0];
-      const current = await client.query<{ valid: boolean }>(
-        "SELECT app_private.outbox_claim_current($1) AS valid",
-        [claim.id],
-      );
-      if (!row || row.status !== "CLAIMED" || current.rows[0]?.valid !== true) {
-        const completed = await client.query<{ request_hash: Buffer }>(
-          "SELECT request_hash FROM app_private.lookup_command_result($1)",
-          [claim.token],
-        );
-        if (completed.rows[0]?.request_hash.equals(hash)) return;
-        if (completed.rows[0])
-          throw new DomainCommandError("IDEMPOTENCY_HASH_MISMATCH");
-        throw new DomainCommandError("STALE_OUTBOX_CLAIM");
-      }
-      const status: OutboxStatus =
-        outcome.kind === "DONE"
-          ? "DONE"
-          : outcome.kind === "UNCERTAIN"
-            ? "RECONCILIATION"
-            : outcome.kind === "TRANSIENT" && row.attempts < row.retry_limit
-              ? "READY"
-              : "TERMINAL";
-      const error =
-        outcome.kind === "DONE"
-          ? null
-          : (outcome.errorCode ??
-            (status === "TERMINAL"
-              ? "RETRY_EXHAUSTED"
-              : "EXTERNAL_EFFECT_FAILED"));
-      await evidence(
-        client,
-        {
-          id: claim.id,
-          correlationId: row.correlation_id,
-          clientOperationId: claim.token,
-        },
-        "outbox.finalize",
-        { status: "CLAIMED", generation: claim.generation },
-        { status, attempts: row.attempts, errorCode: error },
-        null,
-        hash,
-      );
-      const updated = await client.query(
-        `UPDATE app.outbox_messages SET status=$2,claim_token=NULL,lease_until=NULL,completed_at=CASE WHEN $2='DONE' THEN transaction_timestamp() ELSE NULL END,last_error_code=$3,available_at=CASE WHEN $2='READY' THEN clock_timestamp()+($4::integer*interval '1 millisecond') ELSE available_at END,version=version+1 WHERE id=$1 AND claim_token=$5 AND claim_generation=$6`,
-        [
-          claim.id,
-          status,
-          error,
-          status === "READY" ? retryDelayMs(row.attempts) : 0,
-          claim.token,
-          claim.generation,
-        ],
-      );
-      if (updated.rowCount !== 1)
-        throw new DomainCommandError("STALE_OUTBOX_CLAIM");
-    },
+    (client) => finalizeOutboxOnClient(client, claim, outcome),
   );
 }
 export async function replayOutbox(

@@ -441,3 +441,24 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 - Decisions FILE-001/002 and PDF-001; inherited Next/source-map security advisories recorded as DEFERRED_FINDING-M5-SEC-001 for mandatory release remediation. This is not a commercial/security release PASS.
 - Evidence: docs/implementation/evidence/M5.2/validation.md and reproducible upgrade fixture. No Freeze conflict or remote/production mutation. Final code SHA recorded after atomic commit.
 - User steering: explicitly requested completion of all M5; continue M5.3 then M5.4 without fresh scope confirmation.
+
+### M5.3 — IN_PROGRESS
+
+- Starting SHA / M5.2 final implementation SHA: `5742cb84d83b11ee17674e455b2fd617aeb54251`; branch codex/m5-commercial-quotes, clean after M5.2 commit.
+- Plan v1.1-final/hash above; prerequisite M5.1/M5.2 and M4 PASS; user explicitly requests finish M5.
+- Objective: SendQuote, RejectQuote, CancelQuote, AcceptQuote MANUAL; management UI from sealed presentation; transactional PDF reservation/link/queue with generation/storage outside locks, current durable SYSTEM claim and atomic local finalization.
+- Normative: Freeze quotes/Storage/async;02E09–E12/E36/E37/E45;03T09–T12/T36/T37/T43/T45/T49,QUOTE/ACCEPT/OBJECT/LINK and SYSTEM scoped origin, lock/evidence/receipts.
+- Allowed: forward migration for guards/grants/policies/helpers (no new tables); quote command/query and UI/actions; exact PDF claim processor and existing outbox finalizer/runner; provider wrapper/config; DB/RLS/concurrency/Storage/E2E evidence. Shared schema/interfaces single writer root.
+- Public behavior: O/M can draft/revise/issue/present immutable quote, await exact PDF and record manual acceptance; new sent revision supersedes prior eligible revision; one compatible acceptance per series; no rewrite of historical content. UI invokes named commands after own auth/org/role checks.
+- Tests: send-vs-accept and concurrent revision, stale/version/hash/idempotency, expiry/supersede, sealed snapshots/PDF hash, no acceptance without issued PDF, atomic reservation/queue/audit/receipt rollback, current/stale claim and storage retry, role/tenant/context boundaries, manual flow E2E. Standard/static/build/upgrade gates.
+- Non-goals: PUBLIC_CAPABILITY Accept until M5.4; jobs/orders/conversion destinations; financial facts; arbitrary SYSTEM IDs/service-role proxy; automatic provider email promises; production push/deploy.
+- Completion: immutable snapshot/PDF and manual state graph proven with actual roles/connections, UI/E2E and evidence PASS; then M5.4.
+
+### M5.3 — PASS
+
+- Start5742cb84d83b11ee17674e455b2fd617aeb54251; lifecycle migrations006/007, no new tables. Send/Reject/Cancel/Accept MANUAL, sealed presentation/private PDF, current-claim delivery and management UI complete.
+- Final gates: unit46, DB33, RLS51, concurrency53, real Storage5, E2E12 =200 PASS, zero failure/skip. Empty14 migrations/19 tables/0 public relations and populated12→14 preservation PASS. Format/lint/typecheck/build/font tracing/diff-check PASS.
+- Evidence docs/implementation/evidence/M5.3/validation.md and upgrade-fixture.mjs; independent static reviewer found no blocking issue.
+- Decision PDF-002: claimed processor reserves explicit PDF/link before bytes, then READY/audit/final receipts/outbox DONE commit atomically. Generated storage is separate from ordinary JWT uploads.
+- Limit: inherited release security finding M5-SEC-001 remains; local gateway timeout after denied large upload remains bounded/retriable, not a permissive fallback. No production/remote mutation or automatic quote email claimed.
+- Final code SHA recorded at next M5.4 start after atomic commit.

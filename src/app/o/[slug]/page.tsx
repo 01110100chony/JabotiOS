@@ -58,6 +58,7 @@ export default async function OrganizationPage({
             <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
             <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
             <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
+            <Link href={`/o/${organization.slug}/quotes`}>Orçamentos</Link>
           </>
         ) : null}
         {organization.role === "OWNER" ? (

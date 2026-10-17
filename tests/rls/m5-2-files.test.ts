@@ -109,8 +109,8 @@ test("missing/empty/invalid context, worker, public and system cannot read quote
       (c) => c.query(`SELECT id FROM app.${table}`),
     );
     expect(rows.rowCount).toBe(0);
-    await expect(system.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
-      "permission denied",
+    expect((await system.query(`SELECT id FROM app.${table}`)).rowCount).toBe(
+      0,
     );
     await expect(pub.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
       "permission denied",

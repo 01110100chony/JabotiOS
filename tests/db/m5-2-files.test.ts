@@ -38,7 +38,7 @@ test("lock/storage helpers fixed search_path, revoked PUBLIC execution and no as
   ).toBe("f");
   expect(
     runTestSql(
-      "SELECT has_table_privilege('app_user_runtime','app.quote_attachments','UPDATE') OR has_table_privilege('app_user_runtime','app.quote_attachments','DELETE') OR has_table_privilege('app_system_runtime','app.stored_objects','INSERT')",
+      "SELECT has_table_privilege('app_user_runtime','app.quote_attachments','UPDATE') OR has_table_privilege('app_user_runtime','app.quote_attachments','DELETE')",
     ),
   ).toBe("f");
 });

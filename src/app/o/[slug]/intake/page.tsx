@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { convertRequestToQuoteAction } from "@/app/actions/quotes";
 import { redirect } from "next/navigation";
 
 import {
@@ -117,6 +118,7 @@ export default async function IntakePage({
         <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
         <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
         <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
+        <Link href={`/o/${organization.slug}/quotes`}>Orçamentos</Link>
         {organization.role === "OWNER" ? (
           <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
         ) : null}
@@ -302,6 +304,48 @@ export default async function IntakePage({
                     </form>
                   ) : null}
 
+                  {req.status === "QUALIFIED" ? (
+                    <form
+                      action={convertRequestToQuoteAction}
+                      className="inline-form"
+                    >
+                      <input
+                        type="hidden"
+                        name="slug"
+                        value={organization.slug}
+                      />
+                      <input type="hidden" name="requestId" value={req.id} />
+                      <input
+                        type="hidden"
+                        name="expectedVersion"
+                        value={req.version}
+                      />
+                      <input
+                        type="hidden"
+                        name="clientOperationId"
+                        value={crypto.randomUUID()}
+                      />
+                      {!req.customerId ? (
+                        <>
+                          <label htmlFor={`quote-customer-${req.id}`}>
+                            Cliente do orçamento
+                          </label>
+                          <select
+                            id={`quote-customer-${req.id}`}
+                            name="customerId"
+                            required
+                          >
+                            {customers.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.display_name}
+                              </option>
+                            ))}
+                          </select>
+                        </>
+                      ) : null}
+                      <button type="submit">Criar orçamento da demanda</button>
+                    </form>
+                  ) : null}
                   {req.status === "OPEN" || req.status === "QUALIFIED" ? (
                     <form action={closeRequestAction} className="inline-form">
                       <input

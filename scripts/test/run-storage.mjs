@@ -50,7 +50,7 @@ try {
         await readFile(join("supabase/migrations", file), "utf8"),
       );
     await admin.query(
-      "ALTER ROLE app_user_runtime PASSWORD 'jabotios_storage_test'",
+      "ALTER ROLE app_user_runtime PASSWORD 'jabotios_storage_test'; ALTER ROLE app_system_runtime PASSWORD 'jabotios_storage_test'",
     );
   } finally {
     await admin.end();

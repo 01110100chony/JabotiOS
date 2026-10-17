@@ -43,6 +43,20 @@ export default async function globalSetup(): Promise<void> {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // The E2E domain DB is standalone; the separate Storage gate proves colocated JWT policies.
+  // This disposable provider fixture still needs the real private bucket for admin PDF delivery.
+  const bucket = await admin.storage.createBucket("jabotios-private", {
+    public: false,
+    fileSizeLimit: 15728640,
+    allowedMimeTypes: [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ],
+  });
+  if (bucket.error) throw Error("E2E_STORAGE_BUCKET_FAILED");
+
   const existing = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (existing.error) throw existing.error;
   for (const user of existing.data.users) {

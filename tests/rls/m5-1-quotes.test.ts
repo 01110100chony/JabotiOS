@@ -176,9 +176,14 @@ test("PUBLIC/SYSTEM direct domain access and mode switching are denied", async (
     "quote_acceptances",
     "public_capabilities",
   ]) {
-    await expect(system.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
-      "permission denied",
-    );
+    if (table === "quotes")
+      expect((await system.query(`SELECT id FROM app.${table}`)).rowCount).toBe(
+        0,
+      );
+    else
+      await expect(system.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
+        "permission denied",
+      );
     await expect(pub.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
       "permission denied",
     );

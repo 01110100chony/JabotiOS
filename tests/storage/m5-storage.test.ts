@@ -1,3 +1,11 @@
+import {
+  addQuoteItem,
+  sendQuote,
+  acceptQuoteManual,
+} from "../../src/server/customers-sales/quote-commands";
+import { claimOutbox } from "../../src/server/platform/outbox";
+import { processQuotePdf } from "../../src/server/files/quote-pdf-delivery";
+import { createQuotePdfStore } from "../../src/server/files/quote-pdf-store";
 import { randomUUID, createHash } from "node:crypto";
 import { Pool } from "pg";
 import sharp from "sharp";
@@ -29,6 +37,10 @@ const dbUrl = new URL(env("JABOTIOS_STORAGE_TEST_DATABASE_URL"));
 dbUrl.username = "app_user_runtime";
 dbUrl.password = "jabotios_storage_test";
 const runtime = new Pool({ connectionString: dbUrl.toString(), max: 4 });
+const systemUrl = new URL(env("JABOTIOS_STORAGE_TEST_DATABASE_URL"));
+systemUrl.username = "app_system_runtime";
+systemUrl.password = "jabotios_storage_test";
+const system = new Pool({ connectionString: systemUrl.toString(), max: 4 });
 const auth = createClient(url, service, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -128,6 +140,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await runtime.end();
+  await system.end();
   await admin.end();
 });
 test("actual Supabase private bucket has independent four-operation policies and helper/runtime roles never bypass RLS", async () => {
@@ -361,4 +374,96 @@ test("upload policies independently revalidate expiry, membership/role, explicit
   await admin.query(
     "ALTER TABLE app.memberships ENABLE TRIGGER memberships_guard_update",
   );
+});
+test("SYSTEM PDF processor writes real private bytes from sealed origin; user cannot inject PDF, READY+queue DONE and manual acceptance preserve exact hash", async () => {
+  await addQuoteItem(runtime, {
+    ...id(a),
+    quoteId: a.quoteId,
+    expectedVersion: "1",
+    position: 1,
+    description: "Serviço emitido",
+    unit: "UN",
+    quantityScale: 0,
+    quantity: "1",
+    unitPriceMinor: "100",
+    discountMinor: "0",
+  });
+  await sendQuote(runtime, {
+    ...id(a),
+    quoteId: a.quoteId,
+    expectedVersion: "2",
+    validUntil: new Date(Date.now() + 86400000).toISOString(),
+  });
+  const message = await admin.query<{ id: string }>(
+    "SELECT id FROM app.outbox_messages WHERE organization_id=$1 AND message_type='QUOTE_PDF' AND payload->>'quoteId'=$2",
+    [a.organizationId, a.quoteId],
+  );
+  const claim = (await claimOutbox(system, 20)).find(
+    (c) => c.id === message.rows[0]?.id,
+  );
+  if (!claim) throw Error("PDF_CLAIM_MISSING");
+  const actual = createQuotePdfStore({ url, key: service });
+  await processQuotePdf(system, claim, Date.now() + 30000, {
+    async put(o, bytes, hash, signal) {
+      expect(
+        (
+          await a.client.storage
+            .from(o.bucket)
+            .upload(o.object_key, bytes.subarray(0, 32), {
+              contentType: "application/pdf",
+            })
+        ).error,
+      ).not.toBeNull();
+      await actual.put(o, bytes, hash, signal);
+    },
+  });
+  const metadata = await admin.query<{
+    id: string;
+    object_key: string;
+    checksum_sha256: Buffer;
+    actual_bytes: string;
+  }>(
+    "SELECT o.id,o.object_key,o.checksum_sha256,o.actual_bytes::text FROM app.stored_objects o JOIN app.quote_attachments l ON l.organization_id=o.organization_id AND l.stored_object_id=o.id WHERE l.quote_id=$1 AND l.purpose='PDF' AND o.status='READY'",
+    [a.quoteId],
+  );
+  const object = metadata.rows[0];
+  if (!object) throw Error("PDF_METADATA_MISSING");
+  const bytes = await a.client.storage
+    .from("jabotios-private")
+    .download(object.object_key);
+  expect(bytes.error).toBeNull();
+  if (!bytes.data) throw Error("PDF_BYTES_MISSING");
+  const buffer = Buffer.from(await bytes.data.arrayBuffer());
+  expect(createHash("sha256").update(buffer).digest()).toEqual(
+    object.checksum_sha256,
+  );
+  expect(String(buffer.length)).toBe(object.actual_bytes);
+  expect(
+    (
+      await admin.query("SELECT status FROM app.outbox_messages WHERE id=$1", [
+        claim.id,
+      ])
+    ).rows[0]?.status,
+  ).toBe("DONE");
+  await expect(
+    processQuotePdf(system, claim, Date.now() + 10000, {
+      async put() {
+        throw Error("already completed must not use provider");
+      },
+    }),
+  ).resolves.toBeUndefined();
+  await acceptQuoteManual(runtime, {
+    ...id(a),
+    quoteId: a.quoteId,
+    expectedVersion: "3",
+    acceptorName: "Cliente aceitou",
+  });
+  expect(
+    (
+      await admin.query(
+        "SELECT count(*)::text AS count FROM app.quote_acceptances WHERE quote_id=$1 AND channel='MANUAL'",
+        [a.quoteId],
+      )
+    ).rows[0]?.count,
+  ).toBe("1");
 });

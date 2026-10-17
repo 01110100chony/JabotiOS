@@ -31,8 +31,22 @@ type OutboxTransactionContext = Readonly<{
   deadlineAt?: number;
 }>;
 
+type PdfTransactionContext = Readonly<{
+  mode: "SYSTEM";
+  organizationId: string;
+  systemOperation: "PDF";
+  commandName: "ReadQuotePdf" | "ReserveQuotePdf" | "FinalizeQuotePdf";
+  claimId: string;
+  claimToken: string;
+  claimGeneration: string;
+  deadlineAt?: number;
+}>;
+
 export type TransactionContext =
-  UserTransactionContext | SystemTransactionContext | OutboxTransactionContext;
+  | UserTransactionContext
+  | SystemTransactionContext
+  | OutboxTransactionContext
+  | PdfTransactionContext;
 
 export type TransactionWork<Result> = (client: PoolClient) => Promise<Result>;
 
@@ -45,7 +59,8 @@ function assertUuid(value: string, field: string): void {
 function assertContext(context: TransactionContext): void {
   if (
     context.mode === "SYSTEM" &&
-    context.systemOperation === "OUTBOX_DELIVER"
+    (context.systemOperation === "OUTBOX_DELIVER" ||
+      context.systemOperation === "PDF")
   ) {
     assertUuid(context.claimId, "claimId");
     assertUuid(context.claimToken, "claimToken");
@@ -61,13 +76,15 @@ function assertContext(context: TransactionContext): void {
   }
 }
 
-async function setTransactionContext(
+export async function setTransactionContext(
   client: PoolClient,
   context: TransactionContext,
 ): Promise<void> {
+  assertContext(context);
   if (
     context.mode === "SYSTEM" &&
-    context.systemOperation === "OUTBOX_DELIVER" &&
+    (context.systemOperation === "OUTBOX_DELIVER" ||
+      context.systemOperation === "PDF") &&
     context.deadlineAt !== undefined
   ) {
     const remaining = Math.min(
