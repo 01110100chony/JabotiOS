@@ -111,3 +111,8 @@ workspace desktop/mobile, criação mobile, Field worker mobile e orçamento
 público mobile. Dados exclusivamente sintéticos das fixtures.
 
 Implementação concluída; SHA de fechamento registrado no ledger após o commit.
+
+Implementation SHA: `e9f980ef5e95246afa5f252f705e0c8951328f03`.
+Final browser handoff: persistent production 3211 started independently of
+Playwright; authenticated overview visibly confirmed. Dev 3210 also retained.
+Final code diff excludes server commands, migrations, runtime grants and lockfile.

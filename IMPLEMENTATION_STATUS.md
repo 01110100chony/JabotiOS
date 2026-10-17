@@ -611,3 +611,20 @@ M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f
 - Residual limitations: local UI verification only; release/provider/finance/
   analytics gates and inherited M5-SEC-001 remain as previously documented.
 - No push, merge, deploy or production mutation.
+
+### UI-01 — PASS
+
+- Implementation closure SHA: `e9f980ef5e95246afa5f252f705e0c8951328f03`.
+- Branch: `codex/frontend-oficina`.
+- Managed worktree: `C:/Users/garot/.codex/worktrees/frontend-direction/JabotiOS`.
+- Final integrated production browser run: 16/16 PASS,0 fail,0 skip (2.2m).
+  Unit50/50, format-check, lint, typecheck, production build and diff-check PASS.
+- Seven final screenshots retained and visually inspected at desktop/mobile;
+  native panel viewport behavior and keyboard focus confirmed by browser tests.
+- Working runtime left available: live dev 3210; validated production 3211;
+  own synthetic Supabase API/DB 56321/56322. Production 3211 opened successfully
+  in the visible browser with the authenticated Equipe Única overview.
+- All UI-01..UI-04 acceptance criteria met for this authorized visual refinement.
+  No remaining implementation TODO, skipped gate or silent fallback in this scope.
+- No schema/domain/dependency changes. No remote push, merge, deploy or production
+  mutation. Release limitations remain documented in UI-01/validation.md.
