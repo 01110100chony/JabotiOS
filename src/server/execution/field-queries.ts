@@ -322,6 +322,9 @@ export type AttachmentView = {
   visit_id: string | null;
   purpose: string;
   status: string;
+  version: string;
+  expires_at: Date;
+  document_status: string | null;
   declared_mime: string;
 };
 export async function authorizedAggregateAttachments(
@@ -335,7 +338,7 @@ export async function authorizedAggregateAttachments(
     async (c) =>
       (
         await c.query<AttachmentView>(
-          `SELECT a.id,a.stored_object_id,a.visit_id,a.purpose,o.status,o.declared_mime FROM (SELECT id,organization_id,stored_object_id,job_id,NULL::uuid AS visit_id,purpose,attached_at FROM app.job_attachments UNION ALL SELECT a.id,a.organization_id,a.stored_object_id,v.job_id,v.id,a.purpose,a.attached_at FROM app.visit_attachments a JOIN app.visits v ON v.organization_id=a.organization_id AND v.id=a.visit_id) a JOIN app.stored_objects o ON o.organization_id=a.organization_id AND o.id=a.stored_object_id WHERE a.job_id=$1 ORDER BY a.attached_at,a.id`,
+          `SELECT a.id,a.stored_object_id,a.visit_id,a.purpose,o.status,o.version,o.expires_at,o.declared_mime,CASE WHEN a.purpose='PDF' THEN app_private.field_pdf_delivery_status(o.id) ELSE NULL END AS document_status FROM (SELECT id,organization_id,stored_object_id,job_id,NULL::uuid AS visit_id,purpose,attached_at FROM app.job_attachments UNION ALL SELECT a.id,a.organization_id,a.stored_object_id,v.job_id,v.id,a.purpose,a.attached_at FROM app.visit_attachments a JOIN app.visits v ON v.organization_id=a.organization_id AND v.id=a.visit_id) a JOIN app.stored_objects o ON o.organization_id=a.organization_id AND o.id=a.stored_object_id WHERE a.job_id=$1 ORDER BY a.attached_at,a.id`,
           [input.jobId],
         )
       ).rows,

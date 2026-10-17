@@ -35,7 +35,12 @@ type PdfTransactionContext = Readonly<{
   mode: "SYSTEM";
   organizationId: string;
   systemOperation: "PDF";
-  commandName: "ReadQuotePdf" | "ReserveQuotePdf" | "FinalizeQuotePdf";
+  commandName:
+    | "ReadQuotePdf"
+    | "ReserveQuotePdf"
+    | "FinalizeQuotePdf"
+    | "ReadJobPdf"
+    | "FinalizeJobPdf";
   claimId: string;
   claimToken: string;
   claimGeneration: string;

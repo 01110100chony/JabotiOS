@@ -50,7 +50,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 
 ## Current execution
 
-### M6 authorization and preflight — IN_PROGRESS (2026-10-17)
+### M6 execution — PASS (2026-10-17)
 
 - User explicitly authorized autonomous implementation, review and delivery of M6
   and related necessary work in this chat, including local prerequisite integration.
@@ -79,8 +79,8 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
   requires all three steps and integrated evidence, never code alone.
 
 - Milestone: `M6`
-- Active step: `M6.2` conversion, visit lifecycle and agenda.
-- Milestone status: `IN_PROGRESS`
+- Active step: none; `M6.1`–`M6.3` complete.
+- Milestone status: `PASS`
 - Contracts, allowed surface, non-goals and acceptance: M6 preflight above.
 - Prerequisites: M5.3 PASS; integrated M5 retained with actual Storage evidence.
 - M0 prerequisite: `PASS` at closure SHA `80a2b3eeab4973b004814e22386c7e8eba0234f1`.
@@ -558,3 +558,58 @@ M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f
   real provider fixture recorded. Preview3100 uses isolated synthetic accounts.
 - Inherited M5-SEC-001 remains before release; no production/remote mutation.
   Final code SHA is recorded at M6.3 start after this atomic commit.
+
+### M6.3 — IN_PROGRESS
+
+- Start/M6.2 final SHA `1b31189bcf76515ca7f54aac22ad2b6302409b98`, clean detached
+  worktree. Plan v1.1-final/hash unchanged; M6.1/M6.2 PASS and user authorization.
+- Contracts:02 E13–18/E36/E38–39, completion rules1069;03 T13–18/T36/T38–39,
+  FIELD/OBJECT/LINK, PDF current-claim allowlist; Freeze versioned PDF/async.
+- Commands: Complete/UndoChecklistItem, Record/VoidMaterialUsage, CompleteJob,
+  CancelJob, CreateReturnJob; operational evidence UI and on-demand JOB_PDF.
+- Allowed: forward authorization/guard migration, Field services/actions/pages,
+  bounded generated-PDF adapter/processor and existing outbox runner, focused
+  unit/DB/RLS/concurrency/real Storage/mobile tests and evidence. Root sole writer.
+- Acceptance: exact material quantity/no worker cost, append-only correction;
+  delivery ack+completed visit or audited exception+all visits terminal+required
+  checklist+READY evidence, no reopen, return fresh/no debt. PDF uses captured
+  versioned operational snapshot, current durable claim, explicit private job link,
+  quota/max50, exact bytes and atomic finalization. No network/render under locks.
+- Decision FIELD-005: CancelJob rejects running visits until explicitly completed
+  with actual outcome, then cancels all SCHEDULED visits atomically. On-demand PDF
+  does not block operational completion on file quota and never counts as evidence.
+- Gates: meaningful state/assignment/tenant negatives, true concurrent connections,
+  rollback/idempotency, Storage seal/revoke, stale PDF claims/retry, full regression,
+  clean+populated migration, build/static/diff-check and independent read-only review.
+- Non-goals: Textile, finance/automatic debt, inventory/AP, offline sync, production
+  mutation, remote push/deploy or inherited dependency upgrade.
+
+- Resumed2026-10-17 on the same starting SHA, preserving all root-owned M6.3
+  changes and ignored local Auth configuration. User explicitly requested M6.3
+  completion. Final standalone gates run on54331 and real Storage on56321/56322;
+  authenticated preview3100/provider55321/55322 remains active and is not reset.
+  Independent static reviewer rechecked all prior findings and the actual NFT
+  dependency closure: PASS, no remaining concrete defect.
+
+### M6.3 and integrated M6 — PASS
+
+- Starting/M6.2 SHA `1b31189bcf76515ca7f54aac22ad2b6302409b98`. Five forward
+  migrations010–014;29 migrations/27 app tables/0 public relations. No normative
+  changes, dependency additions, finance/automatic debt or Textile implementation.
+- Completed named checklist/material commands, evidence upload/download and repair,
+  acknowledged job completion, atomic cancellation, fresh linked technical return,
+  private captured JOB_PDF and current-claim delivery with quota/parent locks.
+- Final unit52/DB40/RLS65/concurrency84/actual Storage8/production browser14 =263
+  applicable cases PASS, zero final failures/skips. DB40 includes empty replay and
+  populated upgrade preservation. Static/lint/typecheck/format/build/NFT dependency
+  closure/diff-check PASS. Browser14 evidence retained from the same compiled
+  application; current run repeated all standalone and actual-provider gates.
+- Independent static specialist PASS; all findings corrected. Evidence:
+  `docs/implementation/evidence/M6.3/validation.md` and integrated M6 evidence.
+  TEST-004 selects isolated Storage57321/57322 after port collision with another
+  preview. Neither shared preview was reset; ignored `.env.local` preserved.
+- Preview3100 remains active; real Auth/SSR HTTP access was verified during the
+  prior authentication repair. No production migration, push, merge or deploy.
+  Inherited M5-SEC-001 and hosted pooler/release evidence remain later gates.
+- Final implementation SHA is recorded in the documentation closure immediately
+  after the atomic M6.3 commit. Work is retained on `codex/m6-field-complete`.

@@ -2,7 +2,13 @@ import "server-only";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+import { join } from "node:path";
+import sharp from "sharp";
+// Keep native package resolution in Node; bundled require.resolve becomes numeric module IDs.
+const fileProcessorRequire = createRequire(join(process.cwd(), "package.json"));
+function processorModule(name: string): string {
+  return fileProcessorRequire.resolve(name);
+}
 export type FileMime =
   "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
 export const FILE_LIMITS = {
@@ -63,6 +69,9 @@ async function processFile(
   mode: "validate" | "normalize",
   timeoutMs: number,
 ): Promise<Buffer> {
+  // A real external import preserves sharp's transitive native dependency closure in Next traces.
+  if (!sharp.versions.vips)
+    throw new FileValidationError("FILE_PROCESSING_UNAVAILABLE");
   if (
     !bytes.length ||
     bytes.length >
@@ -88,8 +97,8 @@ async function processFile(
           childSource,
           mode,
           mime,
-          require.resolve("sharp"),
-          require.resolve("@cantoo/pdf-lib"),
+          processorModule("sharp"),
+          processorModule("@cantoo/pdf-lib"),
         ],
         {
           windowsHide: true,

@@ -22,6 +22,27 @@ export interface QuotePdfStore {
     signal: AbortSignal,
   ): Promise<void>;
 }
+export type JobPdfObject = Omit<
+  QuotePdfObject,
+  "intended_use" | "visibility"
+> & {
+  intended_use: "JOB_PDF";
+  visibility: "ASSIGNED_OPERATIONAL";
+};
+export interface JobPdfStore {
+  put(
+    object: JobPdfObject,
+    bytes: Buffer,
+    hash: Buffer,
+    signal: AbortSignal,
+  ): Promise<void>;
+}
+export function configuredJobPdfStore(): JobPdfStore {
+  const url = process.env.SUPABASE_URL,
+    key = process.env.STORAGE_ADMIN_KEY;
+  if (!url || !key) throw Error("STORAGE_CONFIGURATION_MISSING");
+  return createGeneratedPdfStore({ url, key }, "JOB_PDF");
+}
 export function configuredQuotePdfStore(): QuotePdfStore {
   const url = process.env.SUPABASE_URL,
     key = process.env.STORAGE_ADMIN_KEY;
@@ -32,6 +53,18 @@ export function createQuotePdfStore(config: {
   url: string;
   key: string;
 }): QuotePdfStore {
+  return createGeneratedPdfStore(config, "QUOTE_PDF");
+}
+export function createJobPdfStore(config: {
+  url: string;
+  key: string;
+}): JobPdfStore {
+  return createGeneratedPdfStore(config, "JOB_PDF");
+}
+function createGeneratedPdfStore(
+  config: { url: string; key: string },
+  use: "QUOTE_PDF" | "JOB_PDF",
+) {
   const base = new URL(config.url);
   if (
     base.protocol !== "https:" &&
@@ -103,14 +136,20 @@ export function createQuotePdfStore(config: {
     });
   }
   return {
-    async put(o, bytes, hash, signal) {
+    async put(
+      o: QuotePdfObject | JobPdfObject,
+      bytes: Buffer,
+      hash: Buffer,
+      signal: AbortSignal,
+    ) {
       if (
         o.provider_key !== "SUPABASE" ||
         o.bucket !== "jabotios-private" ||
         o.object_key !== `${o.organization_id}/${o.id}` ||
         o.declared_mime !== "application/pdf" ||
-        o.intended_use !== "QUOTE_PDF" ||
-        o.visibility !== "PRESENTED_QUOTE" ||
+        o.intended_use !== use ||
+        o.visibility !==
+          (use === "QUOTE_PDF" ? "PRESENTED_QUOTE" : "ASSIGNED_OPERATIONAL") ||
         BigInt(o.reserved_bytes) < BigInt(bytes.length) ||
         !createHash("sha256").update(bytes).digest().equals(hash)
       )

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { runTestSql } from "../support/postgres";
+import sharp from "sharp";
 async function login(page: Page, email: string) {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -33,6 +34,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
   await page
     .getByLabel("Endereço do atendimento", { exact: true })
     .fill("Rua Field E2E, 20");
+  await page.getByLabel("Evidências obrigatórias", { exact: true }).fill("1");
   await page
     .getByRole("button", { name: "Criar serviço", exact: true })
     .click();
@@ -131,6 +133,59 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     await expect(
       worker.getByText("Nota inicial preservada", { exact: true }),
     ).toBeVisible({ timeout: 15000 });
+    await worker
+      .getByRole("button", { name: "Marcar item feito", exact: true })
+      .click();
+    await expect(
+      worker.getByRole("button", { name: "Desmarcar item", exact: true }),
+    ).toBeVisible({ timeout: 15000 });
+    await worker
+      .getByLabel("Material utilizado", { exact: true })
+      .fill("Conector Field");
+    await worker
+      .getByLabel("Quantidade (use ponto decimal)", { exact: true })
+      .fill("2");
+    await worker
+      .getByRole("button", { name: "Registrar material", exact: true })
+      .click();
+    await expect(worker.getByText(/Conector Field · 2/u)).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(
+      worker.getByLabel("Custo opcional em centavos", { exact: true }),
+    ).toHaveCount(0);
+    const png = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: "blue" },
+    })
+      .png()
+      .toBuffer();
+    await worker
+      .getByLabel("Arquivo de evidência", { exact: true })
+      .setInputFiles({
+        name: "evidence.png",
+        mimeType: "image/png",
+        buffer: png,
+      });
+    await worker
+      .getByRole("button", { name: "Enviar evidência", exact: true })
+      .click();
+    await expect(
+      worker.getByText("Evidência pronta.", { exact: true }),
+    ).toBeVisible({ timeout: 30000 });
+    const evidenceLink = worker.getByRole("link", {
+      name: /Baixar evidência/u,
+    });
+    await expect(evidenceLink).toBeVisible({ timeout: 15000 });
+    const evidenceUrl = await evidenceLink.getAttribute("href");
+    if (!evidenceUrl) throw Error("EVIDENCE_URL_MISSING");
+    const downloaded = await worker.request.get(evidenceUrl);
+    expect(downloaded.ok()).toBe(true);
+    const uploadedBytes = await downloaded.body();
+    expect(uploadedBytes.subarray(0, 8)).toEqual(png.subarray(0, 8));
+    const metadata = await sharp(uploadedBytes).metadata();
+    expect(metadata.width).toBe(16);
+    expect(metadata.height).toBe(16);
+    expect(metadata.exif).toBeUndefined();
     expect(runTestSql(`SELECT status FROM app.jobs WHERE id='${jobId}'`)).toBe(
       "IN_PROGRESS",
     );
@@ -169,6 +224,77 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     await expect(
       worker.getByRole("heading", { name: title, exact: true }),
     ).toHaveCount(0);
+    await page.goto(path);
+    const second = page.getByRole("article", { name: "Visita 2", exact: true });
+    await second
+      .getByText("Reagendar ou encerrar agendamento", { exact: true })
+      .click();
+    await second
+      .getByLabel("Motivo do cancelamento da visita", { exact: true })
+      .fill("Agenda adicional cancelada após entrega");
+    await second
+      .getByRole("button", { name: "Cancelar visita", exact: true })
+      .click();
+    await expect(
+      second.getByRole("heading", {
+        name: "Visita de retorno · Cancelado",
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 15000 });
+    await page
+      .getByLabel("Registro da entrega", { exact: true })
+      .fill("Cliente reconheceu a entrega");
+    await page
+      .getByRole("checkbox", {
+        name: "Confirmo que a entrega operacional foi reconhecida.",
+        exact: true,
+      })
+      .check();
+    await page
+      .getByRole("button", { name: "Concluir serviço", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Criar retorno técnico", exact: true }),
+    ).toBeVisible({ timeout: 15000 });
+    await page
+      .getByRole("button", { name: "Gerar ordem de serviço PDF", exact: true })
+      .click();
+    await expect(
+      page.getByText("Ordem de serviço PDF · Aguardando processamento", {
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 15000 });
+    const secret = process.env.CRON_SECRET;
+    if (!secret) throw Error("CRON_SECRET_MISSING");
+    const processed = await page.request.get("/api/internal/outbox", {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+    expect(processed.ok()).toBe(true);
+    await page.reload();
+    const pdf = page.getByRole("link", {
+      name: "Baixar ordem de serviço PDF",
+      exact: true,
+    });
+    await expect(pdf).toBeVisible({ timeout: 15000 });
+    const pdfUrl = await pdf.getAttribute("href");
+    if (!pdfUrl) throw Error("PDF_URL_MISSING");
+    const pdfResponse = await page.request.get(pdfUrl);
+    expect(pdfResponse.ok()).toBe(true);
+    expect((await pdfResponse.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    await page
+      .getByLabel("Motivo do retorno técnico", { exact: true })
+      .fill("Verificação técnica posterior");
+    await page
+      .getByRole("button", { name: "Criar retorno técnico", exact: true })
+      .click();
+    await expect(page).not.toHaveURL(new RegExp(`${jobId}$`, "u"), {
+      timeout: 15000,
+    });
+    expect(
+      runTestSql(
+        `SELECT count(*) FROM app.jobs WHERE previous_job_id='${jobId}' AND status='DRAFT'`,
+      ),
+    ).toBe("1");
   } finally {
     await workerContext.close();
   }

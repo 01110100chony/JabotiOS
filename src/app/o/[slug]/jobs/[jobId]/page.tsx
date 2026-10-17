@@ -10,6 +10,8 @@ import {
   jobChecklist,
   jobTeam,
   visitTeam,
+  jobMaterials,
+  authorizedAggregateAttachments,
 } from "@/server/execution/field-queries";
 import {
   assignedCustomerContext,
@@ -30,7 +32,17 @@ import {
   markNoShowAction,
   cancelVisitAction,
   rescheduleVisitAction,
+  completeChecklistAction,
+  undoChecklistAction,
+  recordMaterialAction,
+  voidMaterialAction,
+  completeJobAction,
+  cancelJobAction,
+  returnJobAction,
+  generateJobPdfAction,
+  discardFieldReservationAction,
 } from "@/app/actions/field";
+import { FieldUpload } from "@/app/components/field-upload";
 import {
   FieldHidden,
   fieldStatusLabel,
@@ -59,15 +71,25 @@ export default async function JobPage({
   if (!job) notFound();
   const management = org.role !== "WORKER",
     open = job.status !== "COMPLETED" && job.status !== "CANCELLED";
-  const [visits, checklist, assignments, members, customer, contacts] =
-    await Promise.all([
-      assignedVisits(pool, { ...identity, jobId }),
-      jobChecklist(pool, { ...identity, jobId }),
-      jobTeam(pool, { ...identity, jobId }),
-      management ? teamRoster(pool, identity) : Promise.resolve([]),
-      assignedCustomerContext(pool, identity, job.customer_id),
-      assignedOperationalContacts(pool, identity, job.customer_id),
-    ]);
+  const [
+    visits,
+    checklist,
+    assignments,
+    members,
+    customer,
+    contacts,
+    materials,
+    attachments,
+  ] = await Promise.all([
+    assignedVisits(pool, { ...identity, jobId }),
+    jobChecklist(pool, { ...identity, jobId }),
+    jobTeam(pool, { ...identity, jobId }),
+    management ? teamRoster(pool, identity) : Promise.resolve([]),
+    assignedCustomerContext(pool, identity, job.customer_id),
+    assignedOperationalContacts(pool, identity, job.customer_id),
+    jobMaterials(pool, { ...identity, jobId }),
+    authorizedAggregateAttachments(pool, { ...identity, jobId }),
+  ]);
   const visitAssignments = await Promise.all(
       visits.map((v) => visitTeam(pool, { ...identity, visitId: v.id })),
     ),
@@ -75,7 +97,8 @@ export default async function JobPage({
       members.find((m) => m.id === id)?.display_name ?? "Atribuição atual",
     error = fieldErrorMessage(code),
     date = (d: Date) => d.toLocaleString("pt-BR", { timeZone: org.timezone }),
-    nextPosition = Math.max(0, ...checklist.map((c) => c.position)) + 1;
+    nextPosition = Math.max(0, ...checklist.map((c) => c.position)) + 1,
+    jobScope = management || assignments.some((a) => !a.revoked_at);
   return (
     <main className="app-shell field-page">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
@@ -443,6 +466,31 @@ export default async function JobPage({
               {c.done ? "Feito" : "Pendente"}: {c.label}
               {c.required ? " · Obrigatório" : ""}
               {c.visit_id ? " · Da visita" : " · Do serviço"}
+              {open ? (
+                <form
+                  action={
+                    c.done ? undoChecklistAction : completeChecklistAction
+                  }
+                  className="stack-form"
+                >
+                  <FieldHidden
+                    slug={org.slug}
+                    jobId={job.id}
+                    version={c.version}
+                  />
+                  <input type="hidden" name="checklistItemId" value={c.id} />
+                  <label htmlFor={`check-note-${c.id}`}>Nota do item</label>
+                  <input
+                    id={`check-note-${c.id}`}
+                    name="note"
+                    defaultValue={c.note ?? ""}
+                    maxLength={10000}
+                  />
+                  <button>
+                    {c.done ? "Desmarcar item" : "Marcar item feito"}
+                  </button>
+                </form>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -469,6 +517,241 @@ export default async function JobPage({
           </form>
         ) : null}
       </section>
+      <section className="workspace-card" aria-labelledby="materials-title">
+        <h2 id="materials-title">Materiais utilizados</h2>
+        <ul className="entity-list">
+          {materials.map((m) => (
+            <li className="entity-card" key={m.id}>
+              <p>
+                {m.description} · {m.quantity} {m.unit}
+                {m.voided_at ? " · Anulado" : ""}
+              </p>
+              {management &&
+              m.cost_minor !== undefined &&
+              m.cost_minor !== null ? (
+                <p>Custo informado: {m.cost_minor} centavos</p>
+              ) : null}
+              {m.void_reason ? <p>{m.void_reason}</p> : null}
+              {!m.voided_at ? (
+                <form action={voidMaterialAction} className="stack-form">
+                  <FieldHidden
+                    slug={org.slug}
+                    jobId={job.id}
+                    version={m.version}
+                  />
+                  <input type="hidden" name="materialUsageId" value={m.id} />
+                  <label htmlFor={`void-${m.id}`}>Motivo da anulação</label>
+                  <input
+                    id={`void-${m.id}`}
+                    name="reason"
+                    required
+                    maxLength={1000}
+                  />
+                  <button className="secondary-button">
+                    Anular apontamento
+                  </button>
+                </form>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {open ? (
+          <form action={recordMaterialAction} className="stack-form">
+            <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
+            <label htmlFor="material-scope">Escopo do material</label>
+            <select id="material-scope" name="visitId">
+              {jobScope ? <option value="">Serviço inteiro</option> : null}
+              {visits.map((v, i) => (
+                <option key={v.id} value={v.id}>
+                  Visita {i + 1}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="material-description">Material utilizado</label>
+            <input
+              id="material-description"
+              name="description"
+              required
+              maxLength={512}
+            />
+            <label htmlFor="material-unit">Unidade</label>
+            <select id="material-unit" name="unit">
+              <option>UN</option>
+              <option>M</option>
+              <option>KG</option>
+              <option>H</option>
+            </select>
+            <label htmlFor="material-scale">
+              Casas decimais (UN:0; M/KG:3; H:2)
+            </label>
+            <input
+              id="material-scale"
+              name="quantityScale"
+              type="number"
+              min="0"
+              max="6"
+              defaultValue="0"
+              required
+            />
+            <label htmlFor="material-quantity">
+              Quantidade (use ponto decimal)
+            </label>
+            <input
+              id="material-quantity"
+              name="quantity"
+              inputMode="decimal"
+              required
+              pattern="[0-9]+(\.[0-9]+)?"
+            />
+            {management ? (
+              <>
+                <label htmlFor="material-cost">
+                  Custo opcional em centavos
+                </label>
+                <input
+                  id="material-cost"
+                  name="costMinor"
+                  inputMode="numeric"
+                  pattern="[0-9]+"
+                />
+              </>
+            ) : null}
+            <button>Registrar material</button>
+          </form>
+        ) : null}
+      </section>
+      <section className="workspace-card" aria-labelledby="files-title">
+        <h2 id="files-title">Evidências e documentos</h2>
+        <p>Evidências exigidas para concluir: {job.evidence_required_count}.</p>
+        <ul className="entity-list">
+          {attachments.map((a, i) => (
+            <li className="entity-card" key={a.id}>
+              {a.status === "READY" ? (
+                <a href={`/o/${org.slug}/files/${a.stored_object_id}`}>
+                  {a.purpose === "PDF"
+                    ? "Baixar ordem de serviço PDF"
+                    : `Baixar evidência ${i + 1}`}
+                </a>
+              ) : (
+                <span>
+                  {a.purpose === "PDF" ? "Ordem de serviço PDF" : "Arquivo"} ·{" "}
+                  {a.status === "PENDING"
+                    ? ["TERMINAL", "RECONCILIATION"].includes(
+                        a.document_status ?? "",
+                      )
+                      ? "Falha no processamento — descarte a reserva e solicite novamente"
+                      : a.expires_at.getTime() <= Date.now()
+                        ? "Reserva expirada — descarte e solicite novamente"
+                        : "Aguardando processamento"
+                    : a.status === "REJECTED"
+                      ? "Reserva descartada"
+                      : "Indisponível"}
+                </span>
+              )}
+              {a.status === "PENDING" && (management || a.purpose !== "PDF") ? (
+                <form action={discardFieldReservationAction}>
+                  <FieldHidden
+                    slug={org.slug}
+                    jobId={job.id}
+                    version={a.version}
+                  />
+                  <input
+                    type="hidden"
+                    name="objectId"
+                    value={a.stored_object_id}
+                  />
+                  <button className="secondary-button">
+                    Descartar reserva pendente
+                  </button>
+                </form>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {open ? (
+          <FieldUpload
+            slug={org.slug}
+            jobId={job.id}
+            version={job.version}
+            jobScope={jobScope}
+            visits={visits.map((v, i) => ({
+              id: v.id,
+              label: `Visita ${i + 1}`,
+            }))}
+          />
+        ) : null}
+        {management ? (
+          <form action={generateJobPdfAction}>
+            <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
+            <button>Gerar ordem de serviço PDF</button>
+            <p>
+              O PDF preserva os dados operacionais apresentados no momento da
+              solicitação. Atualize esta página após o processamento.
+            </p>
+          </form>
+        ) : null}
+      </section>
+      {management ? (
+        <section className="workspace-card" aria-labelledby="completion-title">
+          <h2 id="completion-title">Fechamento e retorno</h2>
+          {job.status === "IN_PROGRESS" ? (
+            <form action={completeJobAction} className="stack-form">
+              <FieldHidden
+                slug={org.slug}
+                jobId={job.id}
+                version={job.version}
+              />
+              <label htmlFor="delivery-note">Registro da entrega</label>
+              <textarea
+                id="delivery-note"
+                name="deliveryNote"
+                required
+                maxLength={10000}
+              />
+              <label className="checkbox-row">
+                <input type="checkbox" name="deliveryAcknowledged" required />
+                Confirmo que a entrega operacional foi reconhecida.
+              </label>
+              <button>Concluir serviço</button>
+            </form>
+          ) : null}
+          {open ? (
+            <form action={cancelJobAction} className="stack-form">
+              <FieldHidden
+                slug={org.slug}
+                jobId={job.id}
+                version={job.version}
+              />
+              <label htmlFor="cancel-job">
+                Motivo do cancelamento do serviço
+              </label>
+              <input id="cancel-job" name="reason" required maxLength={10000} />
+              <button className="secondary-button">Cancelar serviço</button>
+              <p>
+                Uma visita em andamento precisa ter seu resultado registrado
+                antes do cancelamento.
+              </p>
+            </form>
+          ) : null}
+          {job.status === "COMPLETED" ? (
+            <form action={returnJobAction} className="stack-form">
+              <FieldHidden
+                slug={org.slug}
+                jobId={job.id}
+                version={job.version}
+              />
+              <label htmlFor="return-reason">Motivo do retorno técnico</label>
+              <textarea
+                id="return-reason"
+                name="reason"
+                required
+                maxLength={10000}
+              />
+              <button>Criar retorno técnico</button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
     </main>
   );
 }

@@ -46,6 +46,14 @@ export async function runOutboxBatch(
           return "done" as const;
         }
         if (
+          message.message_type === "JOB_PDF" &&
+          message.payload_version === 1
+        ) {
+          const { processJobPdf } = await import("../files/job-pdf-delivery");
+          await processJobPdf(pool, claim, sendDeadline);
+          return "done" as const;
+        }
+        if (
           message.message_type !== "INVITATION_EMAIL" ||
           message.payload_version !== 1
         )

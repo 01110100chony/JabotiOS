@@ -17,6 +17,8 @@ import {
   makeDue,
 } from "../support/outbox";
 import { runTestSql } from "../support/postgres";
+import { processJobPdf } from "../../src/server/files/job-pdf-delivery";
+import { processQuotePdf } from "../../src/server/files/quote-pdf-delivery";
 const user = runtimePool("user"),
   system = runtimePool("system");
 let f: Awaited<ReturnType<typeof outboxFixture>>;
@@ -24,7 +26,7 @@ beforeAll(async () => {
   for (let i = 0; i < 10; i++) {
     const pending = await claimOutbox(system);
     if (pending.length === 0) break;
-    for (const c of pending) await finalizeOutbox(system, c, { kind: "DONE" });
+    for (const c of pending) await settleFixture(c);
   }
   f = await outboxFixture(user);
 });
@@ -32,10 +34,29 @@ afterAll(async () => {
   await Promise.all([user.end(), system.end()]);
 });
 async function claim(id: string) {
-  const claims = await claimOutbox(system);
-  const c = claims.find((c) => c.id === id);
-  if (!c) throw new Error("Expected claim");
-  return c;
+  for (let n = 0; n < 30; n++) {
+    const claims = await claimOutbox(system);
+    let target: (typeof claims)[number] | undefined;
+    for (const c of claims) {
+      if (c.id === id) target = c;
+      else await settleFixture(c);
+    }
+    if (target) return target;
+    if (!claims.length) break;
+  }
+  throw new Error("Expected claim");
+}
+async function settleFixture(
+  claim: Awaited<ReturnType<typeof claimOutbox>>[number],
+) {
+  const message = await readClaimedOutbox(system, claim);
+  if (message.message_type === "JOB_PDF")
+    await processJobPdf(system, claim, Date.now() + 30000, { async put() {} });
+  else if (message.message_type === "QUOTE_PDF")
+    await processQuotePdf(system, claim, Date.now() + 30000, {
+      async put() {},
+    });
+  else await finalizeOutbox(system, claim, { kind: "DONE" });
 }
 test("rollback includes enqueue; immutable identity dedupes and rejects mismatched payload", async () => {
   const key = randomUUID();

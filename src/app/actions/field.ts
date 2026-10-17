@@ -30,6 +30,25 @@ import {
 } from "@/server/execution/field-lifecycle";
 import { requiredClientOperationId } from "./operation-id";
 import { field, parseCivilInput } from "./quote-input";
+import {
+  completeChecklistItem,
+  undoChecklistItem,
+  recordMaterialUsage,
+  voidMaterialUsage,
+  completeJob,
+  cancelJob,
+  createReturnJob,
+} from "@/server/execution/field-completion";
+import { generateJobPdfRequest } from "@/server/execution/field-pdf";
+import {
+  reserveFieldUpload,
+  finalizeFieldUpload,
+  rejectFieldUpload,
+  fieldObjectMetadata,
+} from "@/server/execution/field-files";
+import { createSupabaseServerClient } from "@/server/auth/supabase";
+import { supabaseStorageProvider } from "@/server/files/storage-provider";
+import type { FileMime } from "@/server/files/file-inspection";
 
 async function fieldActionContext(form: FormData, worker = false) {
   await assertSameOriginAction();
@@ -307,4 +326,214 @@ export async function convertAcceptedQuoteToFieldAction(form: FormData) {
     }),
   );
   redirect(`/o/${org.slug}/jobs/${r.jobId}`);
+}
+export async function completeChecklistAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form, true);
+  await runFieldAction(back, () =>
+    completeChecklistItem(pool, {
+      ...identity,
+      checklistItemId: field(form, "checklistItemId"),
+      expectedVersion: field(form, "expectedVersion"),
+      note: field(form, "note"),
+    }),
+  );
+  redirect(back);
+}
+export async function undoChecklistAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form, true);
+  await runFieldAction(back, () =>
+    undoChecklistItem(pool, {
+      ...identity,
+      checklistItemId: field(form, "checklistItemId"),
+      expectedVersion: field(form, "expectedVersion"),
+      note: field(form, "note"),
+    }),
+  );
+  redirect(back);
+}
+export async function recordMaterialAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form, true);
+  await runFieldAction(back, () =>
+    recordMaterialUsage(pool, {
+      ...identity,
+      jobId: field(form, "jobId"),
+      expectedVersion: field(form, "expectedVersion"),
+      ...(field(form, "visitId") ? { visitId: field(form, "visitId") } : {}),
+      description: field(form, "description"),
+      unit: field(form, "unit"),
+      quantity: field(form, "quantity"),
+      quantityScale: Number(field(form, "quantityScale")),
+      ...(field(form, "costMinor")
+        ? { costMinor: field(form, "costMinor") }
+        : {}),
+    }),
+  );
+  redirect(back);
+}
+export async function voidMaterialAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form, true);
+  await runFieldAction(back, () =>
+    voidMaterialUsage(pool, {
+      ...identity,
+      materialUsageId: field(form, "materialUsageId"),
+      expectedVersion: field(form, "expectedVersion"),
+      reason: field(form, "reason"),
+    }),
+  );
+  redirect(back);
+}
+export async function completeJobAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form);
+  await runFieldAction(back, () =>
+    completeJob(pool, {
+      ...identity,
+      jobId: field(form, "jobId"),
+      expectedVersion: field(form, "expectedVersion"),
+      deliveryAcknowledged: form.get("deliveryAcknowledged") === "on",
+      deliveryNote: field(form, "deliveryNote"),
+    }),
+  );
+  redirect(back);
+}
+export async function cancelJobAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form);
+  await runFieldAction(back, () =>
+    cancelJob(pool, {
+      ...identity,
+      jobId: field(form, "jobId"),
+      expectedVersion: field(form, "expectedVersion"),
+      reason: field(form, "reason"),
+    }),
+  );
+  redirect(back);
+}
+export async function returnJobAction(form: FormData) {
+  const { pool, identity, back, org } = await fieldActionContext(form);
+  const result = await runFieldAction(back, () =>
+    createReturnJob(pool, {
+      ...identity,
+      previousJobId: field(form, "jobId"),
+      expectedVersion: field(form, "expectedVersion"),
+      reason: field(form, "reason"),
+    }),
+  );
+  redirect(`/o/${org.slug}/jobs/${result.jobId}`);
+}
+export async function generateJobPdfAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form);
+  await runFieldAction(back, () =>
+    generateJobPdfRequest(pool, {
+      ...identity,
+      jobId: field(form, "jobId"),
+      expectedVersion: field(form, "expectedVersion"),
+    }),
+  );
+  redirect(back);
+}
+function fieldStorage() {
+  const url = process.env.SUPABASE_URL,
+    publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY,
+    inspectionKey = process.env.STORAGE_ADMIN_KEY;
+  if (!url || !publishableKey || !inspectionKey)
+    throw Error("STORAGE_CONFIGURATION_MISSING");
+  return supabaseStorageProvider({ url, publishableKey, inspectionKey });
+}
+function uploadError(e: unknown) {
+  return e instanceof Error && /^[A-Z][A-Z0-9_]{0,99}$/u.test(e.message)
+    ? e.message
+    : "UPLOAD_FAILED";
+}
+export async function reserveFieldUploadAction(form: FormData) {
+  const { pool, identity } = await fieldActionContext(form, true);
+  try {
+    const mime = field(form, "mime");
+    const mimes: FileMime[] = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf",
+    ];
+    const declaredMime = mimes.find((m) => m === mime);
+    if (!declaredMime) throw Error("INVALID_UPLOAD_RESERVATION");
+    const r = await reserveFieldUpload(pool, {
+      ...identity,
+      jobId: field(form, "jobId"),
+      ...(field(form, "visitId") ? { visitId: field(form, "visitId") } : {}),
+      expectedVersion: field(form, "expectedVersion"),
+      declaredMime,
+      reservedBytes: field(form, "bytes"),
+      purpose: "EVIDENCE",
+    });
+    const object = await fieldObjectMetadata(pool, {
+      ...identity,
+      objectId: r.entityId,
+    });
+    if (object.status !== "PENDING") throw Error("INVALID_OBJECT_RESERVATION");
+    const supabase = await createSupabaseServerClient(),
+      verified = await supabase.auth.getUser(),
+      session = await supabase.auth.getSession();
+    if (
+      verified.error ||
+      verified.data.user?.id !== identity.verifiedUserId ||
+      session.error ||
+      !session.data.session
+    )
+      throw Error("UNAUTHENTICATED");
+    const url = process.env.SUPABASE_URL,
+      key = process.env.SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) throw Error("STORAGE_CONFIGURATION_MISSING");
+    return {
+      ok: true as const,
+      objectId: object.id,
+      version: object.version,
+      url: `${new URL(url).origin}/storage/v1/object/${object.bucket}/${object.object_key}`,
+      key,
+      accessToken: session.data.session.access_token,
+    };
+  } catch (e) {
+    return { ok: false as const, error: uploadError(e) };
+  }
+}
+export async function finalizeFieldUploadAction(form: FormData) {
+  const { pool, identity } = await fieldActionContext(form, true);
+  try {
+    await finalizeFieldUpload(
+      pool,
+      {
+        ...identity,
+        objectId: field(form, "objectId"),
+        expectedVersion: field(form, "expectedVersion"),
+      },
+      fieldStorage(),
+    );
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, error: uploadError(e) };
+  }
+}
+export async function rejectFieldUploadAction(form: FormData) {
+  const { pool, identity } = await fieldActionContext(form, true);
+  try {
+    await rejectFieldUpload(pool, {
+      ...identity,
+      objectId: field(form, "objectId"),
+      expectedVersion: field(form, "expectedVersion"),
+      reason: "Reserva descartada pelo responsável",
+    });
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, error: uploadError(e) };
+  }
+}
+export async function discardFieldReservationAction(form: FormData) {
+  const { pool, identity, back } = await fieldActionContext(form, true);
+  await runFieldAction(back, () =>
+    rejectFieldUpload(pool, {
+      ...identity,
+      objectId: field(form, "objectId"),
+      expectedVersion: field(form, "expectedVersion"),
+      reason: "Reserva descartada pelo responsável",
+    }),
+  );
+  redirect(back);
 }

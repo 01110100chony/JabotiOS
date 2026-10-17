@@ -3,13 +3,28 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
-const workdir = join(tmpdir(), "jabotios-m5-storage-cd3d");
+const selectedPort = process.env.JABOTIOS_STORAGE_TEST_API_PORT ?? "56321";
+if (
+  !/^[1-9][0-9]{3,4}$/u.test(selectedPort) ||
+  Number(selectedPort) < 1024 ||
+  Number(selectedPort) > 65533
+)
+  throw Error("INVALID_STORAGE_TEST_PORT");
+const apiPort = Number(selectedPort),
+  databasePort = apiPort + 1;
+const project =
+  apiPort === 56321
+    ? "jabotios-m5-storage-cd3d"
+    : `jabotios-storage-test-${apiPort}`;
+const workdir = join(tmpdir(), project);
 await mkdir(join(workdir, "supabase"), { recursive: true });
 const config = (await readFile("supabase/config.toml", "utf8"))
-  .replace("jabotios-m0-auth-storage", "jabotios-m5-storage-cd3d")
-  .replace("port = 54321", "port = 56321")
-  .replace("port = 54322", "port = 56322")
-  .replace("shadow_port = 54320", "shadow_port = 56320");
+  .replace("jabotios-m0-auth-storage", project)
+  .replace("port = 54321", `port = ${apiPort}`)
+  .replace("port = 54322", `port = ${databasePort}`)
+  .replace("shadow_port = 54320", `shadow_port = ${apiPort - 1}`);
+if (!config.includes(`project_id = "${project}"`))
+  throw Error("UNEXPECTED_STORAGE_TEST_PROJECT");
 await writeFile(join(workdir, "supabase/config.toml"), config);
 const cli = "node_modules/supabase/dist/supabase.js";
 function run(args, options = {}) {
@@ -34,8 +49,9 @@ try {
   const migrationUrl = new URL(local.DB_URL);
   if (
     migrationUrl.hostname !== "127.0.0.1" ||
-    migrationUrl.port !== "56322" ||
-    new URL(local.API_URL).port !== "56321"
+    migrationUrl.port !== String(databasePort) ||
+    new URL(local.API_URL).hostname !== "127.0.0.1" ||
+    new URL(local.API_URL).port !== String(apiPort)
   )
     throw Error("UNEXPECTED_STORAGE_TEST_PROJECT");
   migrationUrl.username = "supabase_admin";

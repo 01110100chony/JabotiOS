@@ -10,6 +10,8 @@ import {
   scheduleVisit,
   assignVisit,
   revokeVisitAssignment,
+  assignJob,
+  revokeJobAssignment,
 } from "../../src/server/execution/field-commands";
 import {
   reserveFieldUpload,
@@ -17,6 +19,18 @@ import {
   fieldObjectMetadata,
 } from "../../src/server/execution/field-files";
 import { supabaseStorageProvider } from "../../src/server/files/storage-provider";
+import { generateJobPdfRequest } from "../../src/server/execution/field-pdf";
+import { processJobPdf } from "../../src/server/files/job-pdf-delivery";
+import {
+  createJobPdfStore,
+  createQuotePdfStore,
+} from "../../src/server/files/quote-pdf-store";
+import {
+  claimOutbox,
+  readClaimedOutbox,
+  finalizeOutbox,
+} from "../../src/server/platform/outbox";
+import { processQuotePdf } from "../../src/server/files/quote-pdf-delivery";
 function env(n: string) {
   const v = process.env[n];
   if (!v) throw Error("STORAGE_TEST_CONFIG_MISSING");
@@ -40,6 +54,9 @@ const pool = new Pool({ connectionString: runtimeUrl.toString(), max: 4 }),
     publishableKey: key,
     inspectionKey: service,
   });
+const systemUrl = new URL(runtimeUrl);
+systemUrl.username = "app_system_runtime";
+const system = new Pool({ connectionString: systemUrl.toString(), max: 4 });
 type Person = { userId: string; client: SupabaseClient; token: string };
 let owner: Person,
   worker: Person,
@@ -141,7 +158,7 @@ beforeAll(async () => {
     .toBuffer();
 });
 afterAll(async () => {
-  await Promise.all([pool.end(), admin.end()]);
+  await Promise.all([pool.end(), admin.end(), system.end()]);
 });
 async function reserve(
   p: Person,
@@ -220,4 +237,73 @@ test("REFERENCE uploads use same independent assignment boundary, revocation blo
   expect(
     (await owner.client.storage.from(o.bucket).download(o.object_key)).error,
   ).toBeNull();
+});
+test("actual private JOB_PDF stores captured bytes, denies visit-only JWT and follows job assignment/revocation", async () => {
+  const r = await generateJobPdfRequest(pool, {
+    ...id(),
+    jobId,
+    expectedVersion: "1",
+  });
+  const o = await fieldObjectMetadata(pool, { ...id(), objectId: r.entityId });
+  expect(
+    (
+      await owner.client.storage
+        .from(o.bucket)
+        .upload(o.object_key, png, { contentType: "image/png" })
+    ).error,
+  ).toBeTruthy();
+  let done = false;
+  for (let n = 0; n < 10 && !done; n++)
+    for (const claim of await claimOutbox(system, 20)) {
+      const m = await readClaimedOutbox(system, claim);
+      if (m.message_type === "JOB_PDF") {
+        await processJobPdf(
+          system,
+          claim,
+          Date.now() + 30000,
+          createJobPdfStore({ url, key: service }),
+        );
+        done = true;
+      } else if (m.message_type === "QUOTE_PDF")
+        await processQuotePdf(
+          system,
+          claim,
+          Date.now() + 30000,
+          createQuotePdfStore({ url, key: service }),
+        );
+      else await finalizeOutbox(system, claim, { kind: "DONE" });
+    }
+  expect(done).toBe(true);
+  const downloaded = await owner.client.storage
+    .from(o.bucket)
+    .download(o.object_key);
+  expect(downloaded.error).toBeNull();
+  if (!downloaded.data) throw Error("PDF_DOWNLOAD_MISSING");
+  const bytes = Buffer.from(await downloaded.data.arrayBuffer());
+  expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+  expect(
+    (await other.client.storage.from(o.bucket).download(o.object_key)).error,
+  ).toBeTruthy();
+  const membership = await admin.query<{ id: string }>(
+    "SELECT id FROM app.memberships WHERE organization_id=$1 AND user_id=$2",
+    [organizationId, other.userId],
+  );
+  if (!membership.rows[0]) throw Error("MEMBERSHIP_MISSING");
+  const assignment = await assignJob(pool, {
+    ...id(),
+    jobId,
+    membershipId: membership.rows[0].id,
+    expectedVersion: "1",
+  });
+  expect(
+    (await other.client.storage.from(o.bucket).download(o.object_key)).error,
+  ).toBeNull();
+  await revokeJobAssignment(pool, {
+    ...id(),
+    assignmentId: assignment.entityId,
+    expectedVersion: "1",
+  });
+  expect(
+    (await other.client.storage.from(o.bucket).download(o.object_key)).error,
+  ).toBeTruthy();
 });

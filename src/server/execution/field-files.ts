@@ -292,6 +292,8 @@ export async function finalizeFieldUpload(
   storage: StorageProvider,
 ): Promise<FieldResult> {
   const object = await fieldObjectMetadata(pool, input);
+  if (object.intended_use === "JOB_PDF")
+    throw new DomainCommandError("GENERATED_PDF_REQUIRES_CLAIM");
   if (object.status !== "PENDING") {
     // Receipt check occurs inside the serialized command; successful retry does not read bytes again.
     return fieldCommand(
@@ -316,6 +318,15 @@ export async function finalizeFieldUpload(
     async (c) => {
       await lockTarget(c, object.job_id, object.visit_id);
       await c.query("SELECT app_private.lock_stored_object($1)", [object.id]);
+      const quota = await c.query<{ used_bytes: string; quota_bytes: string }>(
+        "SELECT used_bytes::text,quota_bytes::text FROM app_private.field_file_usage($1)",
+        [object.job_id],
+      );
+      if (
+        !quota.rows[0] ||
+        BigInt(quota.rows[0].used_bytes) > BigInt(quota.rows[0].quota_bytes)
+      )
+        throw new DomainCommandError("OBJECT_QUOTA_EXCEEDED");
       const r = await c.query(
         "UPDATE app.stored_objects SET status='READY',actual_bytes=$3,detected_mime=$4,checksum_sha256=$5,ready_at=transaction_timestamp(),version=version+1 WHERE id=$1 AND version=$2 AND status='PENDING' AND expires_at>statement_timestamp() RETURNING id",
         [
