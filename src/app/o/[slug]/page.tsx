@@ -54,6 +54,7 @@ export default async function OrganizationPage({
       <nav className="shell-nav" aria-label="Navegação principal">
         <Link href={`/o/${organization.slug}`}>Visão geral</Link>
         <Link href={`/o/${organization.slug}/jobs`}>Serviços</Link>
+        <Link href={`/o/${organization.slug}/orders`}>Produção têxtil</Link>
         <Link href={`/o/${organization.slug}/calendar`}>Agenda</Link>
         {organization.role === "OWNER" || organization.role === "MANAGER" ? (
           <>

@@ -9,7 +9,7 @@
   worktree `C:/Users/garot/.codex/worktrees/9b8b/JabotiOS`. Original clean detached checkout
   was `5004b86`; the new branch starts directly from the completed local M6 branch.
 - All seven normative canonical hashes and all three identical plan copies reverified.
-- Status: `IN_PROGRESS`, M7.1 `PASS`; next step M7.2. Contracts: Freeze §§7/14;02 E19–22/E40–41,
+- Status: `PASS`, M7.1/M7.2/M7.3 complete. Contracts: Freeze §§7/14;02 E19–22/E40–41,
   TEXTILE-01;03 T19–22/T40–41, TEXTILE/QEVENT/OBJECT/LINK, T07/T12 conversion XOR;
   applicable MC Textile semantics inform balances, without implementing M14 analytics.
 - M7.1: order/items/linear operations/append-only event foundation, attachments,
@@ -52,6 +52,52 @@
 - Final focused concurrency9/9, RLS5/5, DB4/4, unit54/54, build/typecheck/lint/format/
   diff-check PASS;35 migrations/33 tables. Independent static specialist found no
   blocking M7.2 defect. Evidence `docs/implementation/evidence/M7.2/validation.md`.
+
+### M7.3 — PASS
+
+- M7.2 prerequisite/code SHA `1fa71c9`; approved plan/hash and M7 authorization unchanged.
+- Scope: CompensateQuantity, RecordFinalLoss, ReduceProductionScope/ReduceScope,
+  RecordDelivery, MarkReadyForDelivery, DeliverOrder, CancelProductionOrder;
+  mobile-first authenticated Textile pages/actions, conversions and private files.
+- Contracts:02 conservation/frozen initial input/downstream guards and no reopening;
+  03 T19–22/T40–41/TEXTILE/QEVENT/OBJECT/LINK; final applicable output and exact
+  agreed/delivered equality. No finance/automatic receivable or industrial scope.
+- Allowed: new forward migration, Textile correction/delivery services, bounded
+  BFF/UI and existing conversion/file navigation, focused transactions/concurrency/
+  RLS/real Storage/browser tests, final full sequential regression and evidence.
+- IMPLEMENTATION_DECISION-TEXTILE-005: scope events attach to the first sequence
+  operation (even skipped), purely as the mandatory FK; they produce no output.
+  Their timestamps are command-controlled after locking. Initial input freezes
+  reductions and their compensations known before StartProductionOrder; later
+  scope facts/compensations affect current agreed only.
+- IMPLEMENTATION_DECISION-TEXTILE-006: CompensateQuantity supports an explicit
+  bounded batch of referenced compensations and replacement facts under one order
+  lock, with expected versions for every affected operation. RecordFinalLoss may
+  include an explicitly selected scope reduction in the same transaction. Neither
+  silently reduces scope nor reopens a terminal state.
+
+- Completion evidence: unit54/DB44/RLS70/concurrency110/real Storage9/browser15
+  =302/302 PASS; zero final failures/skips. Empty replay and populated M6 upgrade,
+  actual runtime roles, isolated providers, format/lint/typecheck/build/diff PASS.
+- Changed files: migration021; server/execution textile-delivery and textile-queries;
+  app/actions/textile; components textile-controls/textile-corrections/textile-upload;
+  orders board/detail/private download route; org navigation, quote/intake conversion
+  pages and scoped global CSS; M7.3 concurrency and M7 mobile E2E; Playwright port
+  configuration and existing auth-callback test; M7/M7.3 evidence/screenshots/ledger.
+- Required commands/results and versions are recorded in
+  `docs/implementation/evidence/M7/integrated-validation.md` and
+  `docs/implementation/evidence/M7.3/validation.md`. Independent read-only review
+  has no remaining blocking finding. M7.3 validated code SHA is recorded at closure.
+- IMPLEMENTATION_DECISION-TEXTILE-007: explicit-ID correction batches retain
+  selection across pages and allow an explicit scope reduction in the same atomic
+  terminal correction. Unknown/duplicate origins fail; new delivery requires an
+  evidenced delivery origin and is forbidden on cancelled orders.
+- IMPLEMENTATION_DECISION-TEXTILE-008: isolated browser3200/provider59321/59322;
+  legacy callback expectations follow configured port/protocol while retaining the
+  same local-host allowlist. User preview3100/providers55321/56321 preserved.
+- M7.1 code `aa9ff90`; M7.2 code `1fa71c9`. M7.3 implementation and closure commits
+  follow. No new dependency, normative amendment, later milestone, finance/automatic
+  receivable, industrial scope, production action, push, merge or deployment.
 
 ## Execution authority
 
@@ -101,7 +147,7 @@ At the starting SHA the repository contains `AGENTS.md`, `README.md`, the canoni
 | M15        | `NOT_STARTED`  | release mode not selected                  |
 | M16–M17    | `NOT_STARTED`  | prerequisites not implemented              |
 
-## Current execution
+## Previous execution (M6 and earlier)
 
 ### M6 execution — PASS (2026-10-17)
 

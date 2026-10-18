@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { convertRequestToQuoteAction } from "@/app/actions/quotes";
 import { convertRequestToFieldAction } from "@/app/actions/field";
+import { convertRequestToTextileAction } from "@/app/actions/textile";
+import {
+  TextileHidden,
+  TextileItemFields,
+  TextileRouteFields,
+} from "@/app/components/textile-controls";
 import { redirect } from "next/navigation";
 
 import {
@@ -346,6 +352,61 @@ export default async function IntakePage({
                       ) : null}
                       <button type="submit">Criar orçamento da demanda</button>
                     </form>
+                  ) : null}
+                  {req.status === "QUALIFIED" ? (
+                    <details>
+                      <summary>Criar produção têxtil da demanda</summary>
+                      <form
+                        action={convertRequestToTextileAction}
+                        className="stack-form"
+                      >
+                        <TextileHidden
+                          slug={organization.slug}
+                          version={req.version}
+                        />
+                        <input type="hidden" name="requestId" value={req.id} />
+                        {!req.customerId ? (
+                          <>
+                            <label htmlFor={`textile-customer-${req.id}`}>
+                              Cliente da produção
+                            </label>
+                            <select
+                              id={`textile-customer-${req.id}`}
+                              name="customerId"
+                              required
+                            >
+                              {customers.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.display_name}
+                                </option>
+                              ))}
+                            </select>
+                          </>
+                        ) : null}
+                        <label htmlFor={`textile-title-${req.id}`}>
+                          Título da produção
+                        </label>
+                        <input
+                          id={`textile-title-${req.id}`}
+                          name="title"
+                          defaultValue={req.description.slice(0, 200)}
+                          maxLength={200}
+                          required
+                        />
+                        <label htmlFor={`textile-due-${req.id}`}>
+                          Prazo da produção
+                        </label>
+                        <input
+                          id={`textile-due-${req.id}`}
+                          name="dueDate"
+                          type="date"
+                          required
+                        />
+                        <TextileItemFields prefix={`request-${req.id}`} />
+                        <TextileRouteFields prefix={`request-${req.id}`} />
+                        <button>Criar ordem da demanda</button>
+                      </form>
+                    </details>
                   ) : null}
                   {req.status === "OPEN" || req.status === "QUALIFIED" ? (
                     req.status === "QUALIFIED" ? (

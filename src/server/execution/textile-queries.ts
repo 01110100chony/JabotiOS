@@ -103,6 +103,40 @@ export async function assignedOperations(
       ).rows,
   );
 }
+export async function operationDetail(
+  pool: Pool,
+  input: TextileQuery & { operationId: string },
+) {
+  return textileQuery(
+    pool,
+    input,
+    "OperationBalance",
+    async (c) =>
+      (
+        await c.query<OperationRow>(
+          `SELECT ${operationColumns} FROM app.production_operations WHERE id=$1`,
+          [input.operationId],
+        )
+      ).rows[0] ?? null,
+  );
+}
+export async function textileCustomerContext(
+  pool: Pool,
+  input: TextileQuery & { orderId: string },
+) {
+  return textileQuery(
+    pool,
+    input,
+    "AssignedCustomerContext",
+    async (c) =>
+      (
+        await c.query<{ display_name: string }>(
+          "SELECT c.display_name FROM app.customers c JOIN app.production_orders o ON o.organization_id=c.organization_id AND o.customer_id=c.id WHERE o.id=$1",
+          [input.orderId],
+        )
+      ).rows[0] ?? null,
+  );
+}
 export async function operationQueue(
   pool: Pool,
   input: TextileQuery & { orderId?: string },
@@ -140,4 +174,77 @@ export async function textileAttachments(
         )
       ).rows,
   );
+}
+export type QuantityHistoryRow = {
+  id: string;
+  item_id: string;
+  operation_id: string;
+  operation_version: string;
+  kind: string;
+  quantity: string;
+  effective_quantity: string;
+  original_event_id: string | null;
+  reason: string | null;
+  occurred_at: Date;
+};
+export async function quantityHistory(
+  pool: Pool,
+  input: TextileQuery & {
+    orderId: string;
+    deliveriesOnly?: boolean;
+    limit?: number;
+    offset?: number;
+  },
+) {
+  return textileQuery(
+    pool,
+    input,
+    input.deliveriesOnly ? "DeliveryHistory" : "ItemOperationBalances",
+    async (c) =>
+      (
+        await c.query<QuantityHistoryRow>(
+          "SELECT e.id,e.item_id,e.operation_id,p.version::text AS operation_version,e.kind,e.quantity::text,(e.quantity-coalesce(x.q,0))::text AS effective_quantity,e.original_event_id,e.reason,e.occurred_at FROM app.production_quantity_events e JOIN app.production_operations p ON p.organization_id=e.organization_id AND p.id=e.operation_id LEFT JOIN LATERAL(SELECT sum(c.quantity) AS q FROM app.production_quantity_events c WHERE c.organization_id=e.organization_id AND c.original_event_id=e.id AND c.kind='COMPENSATION') x ON true WHERE e.order_id=$1 AND(NOT $2::boolean OR e.kind='DELIVERY') ORDER BY e.created_at DESC,e.id DESC LIMIT $3 OFFSET $4",
+          [
+            input.orderId,
+            input.deliveriesOnly ?? false,
+            Math.max(1, Math.min(input.limit ?? 50, 100)),
+            Math.max(0, input.offset ?? 0),
+          ],
+        )
+      ).rows,
+  );
+}
+export function deliveryHistory(
+  pool: Pool,
+  input: TextileQuery & { orderId: string },
+) {
+  return quantityHistory(pool, { ...input, deliveriesOnly: true });
+}
+export async function quantityEventsByIds(
+  pool: Pool,
+  input: TextileQuery & { orderId: string; eventIds: string[] },
+) {
+  fieldId(input.orderId);
+  if (!input.eventIds.length || input.eventIds.length > 100)
+    throw new DomainCommandError("INVALID_COMPENSATION_ORIGIN");
+  input.eventIds.forEach(fieldId);
+  return textileQuery(pool, input, "ItemOperationBalances", async (c) => {
+    const rows = (
+      await c.query<{
+        id: string;
+        item_id: string;
+        operation_id: string;
+        kind: string;
+      }>(
+        "SELECT id,item_id,operation_id,kind FROM app.production_quantity_events WHERE order_id=$1 AND id=ANY($2::uuid[])",
+        [input.orderId, input.eventIds],
+      )
+    ).rows;
+    if (
+      rows.length !== input.eventIds.length ||
+      rows.some((e) => e.kind === "COMPENSATION")
+    )
+      throw new DomainCommandError("INVALID_COMPENSATION_ORIGIN");
+    return rows;
+  });
 }

@@ -93,6 +93,7 @@ test("cleans namespaced browser data on logout", async ({ page }) => {
 
 test("never redirects an auth callback to an external origin", async ({
   request,
+  baseURL,
 }) => {
   const response = await request.get(
     "/auth/callback?code=invalid&next=https://evil.example/steal",
@@ -103,7 +104,10 @@ test("never redirects an auth callback to an external origin", async ({
   const location = response.headers().location;
   expect(location).toBeTruthy();
   const destination = new URL(location ?? "http://invalid");
-  expect(destination.port).toBe("3100");
+  if (!baseURL) throw Error("E2E_BASE_URL_MISSING");
+  const configured = new URL(baseURL);
+  expect(destination.port).toBe(configured.port);
+  expect(destination.protocol).toBe(configured.protocol);
   expect(["localhost", "127.0.0.1"]).toContain(destination.hostname);
   expect(destination.hostname).not.toBe("evil.example");
 });

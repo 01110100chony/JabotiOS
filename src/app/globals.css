@@ -337,3 +337,23 @@ button,
 .preserve-lines {
   white-space: pre-wrap;
 }
+.textile-detail h1,
+.textile-detail p,
+.textile-detail legend,
+.textile-detail strong {
+  overflow-wrap: anywhere;
+}
+.textile-detail .workspace-card,
+.textile-detail fieldset {
+  min-width: 0;
+}
+.textile-detail fieldset {
+  display: grid;
+  gap: 0.7rem;
+}
+.textile-detail input,
+.textile-detail select,
+.textile-detail textarea {
+  min-width: 0;
+  max-width: 100%;
+}

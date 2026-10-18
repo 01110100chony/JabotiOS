@@ -34,6 +34,11 @@ import {
 import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
 import { convertAcceptedQuoteToFieldAction } from "@/app/actions/field";
 import { acceptedOperationalDescription } from "@/server/execution/field-lifecycle";
+import { convertAcceptedQuoteToTextileAction } from "@/app/actions/textile";
+import {
+  TextileHidden,
+  TextileRouteFields,
+} from "@/app/components/textile-controls";
 export const dynamic = "force-dynamic";
 function Hidden({
   slug,
@@ -218,50 +223,86 @@ export default async function QuotePage({
             <Link href={`/o/${org.slug}/jobs/${execution.jobId}`}>
               Abrir serviço convertido
             </Link>
+          ) : execution.orderId ? (
+            <Link href={`/o/${org.slug}/orders/${execution.orderId}`}>
+              Abrir ordem de produção convertida
+            </Link>
           ) : (
-            <form
-              action={convertAcceptedQuoteToFieldAction}
-              className="stack-form"
-            >
-              <input type="hidden" name="slug" value={org.slug} />
-              <input
-                type="hidden"
-                name="acceptanceId"
-                value={execution.acceptanceId}
-              />
-              <input
-                type="hidden"
-                name="expectedVersion"
-                value={execution.version}
-              />
-              <input
-                type="hidden"
-                name="clientOperationId"
-                value={crypto.randomUUID()}
-              />
-              <label htmlFor="execution-title">Título operacional</label>
-              <input
-                id="execution-title"
-                name="title"
-                defaultValue={`Serviço ${q.public_number}`}
-                maxLength={200}
-              />
-              <label htmlFor="execution-description">
-                Instruções operacionais para a equipe
-              </label>
-              <textarea
-                id="execution-description"
-                name="description"
-                maxLength={10000}
-                defaultValue={
-                  issued ? acceptedOperationalDescription(issued) : ""
-                }
-              />
-              <p>
-                O orçamento aceito preserva o escopo e os valores originais.
-              </p>
-              <button>Criar serviço do orçamento aceito</button>
-            </form>
+            <>
+              <form
+                action={convertAcceptedQuoteToFieldAction}
+                className="stack-form"
+              >
+                <input type="hidden" name="slug" value={org.slug} />
+                <input
+                  type="hidden"
+                  name="acceptanceId"
+                  value={execution.acceptanceId}
+                />
+                <input
+                  type="hidden"
+                  name="expectedVersion"
+                  value={execution.version}
+                />
+                <input
+                  type="hidden"
+                  name="clientOperationId"
+                  value={crypto.randomUUID()}
+                />
+                <label htmlFor="execution-title">Título operacional</label>
+                <input
+                  id="execution-title"
+                  name="title"
+                  defaultValue={`Serviço ${q.public_number}`}
+                  maxLength={200}
+                />
+                <label htmlFor="execution-description">
+                  Instruções operacionais para a equipe
+                </label>
+                <textarea
+                  id="execution-description"
+                  name="description"
+                  maxLength={10000}
+                  defaultValue={
+                    issued ? acceptedOperationalDescription(issued) : ""
+                  }
+                />
+                <p>
+                  O orçamento aceito preserva o escopo e os valores originais.
+                </p>
+                <button>Criar serviço do orçamento aceito</button>
+              </form>
+              <details>
+                <summary>Converter para produção têxtil</summary>
+                <form
+                  action={convertAcceptedQuoteToTextileAction}
+                  className="stack-form"
+                >
+                  <TextileHidden slug={org.slug} version={execution.version} />
+                  <input
+                    type="hidden"
+                    name="acceptanceId"
+                    value={execution.acceptanceId}
+                  />
+                  <label htmlFor="textile-title">Título da produção</label>
+                  <input
+                    id="textile-title"
+                    name="title"
+                    maxLength={200}
+                    defaultValue={`Produção ${q.public_number}`}
+                    required
+                  />
+                  <label htmlFor="textile-due">Prazo da produção</label>
+                  <input id="textile-due" name="dueDate" type="date" required />
+                  <TextileRouteFields prefix="quote-textile" />
+                  <p>
+                    Os itens e quantidades serão copiados do orçamento aceito.
+                    Este aceite terá um único destino de execução.
+                  </p>
+                  <button>Criar produção do orçamento aceito</button>
+                </form>
+              </details>
+            </>
           )}
         </section>
       ) : null}
