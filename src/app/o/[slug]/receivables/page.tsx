@@ -23,6 +23,8 @@ const errors: Record<string, string> = {
   INVALID_COMMERCIAL_ORIGIN: "A origem comercial não corresponde ao cliente.",
   IDEMPOTENCY_HASH_MISMATCH:
     "Esta operação já foi enviada com outros dados. Atualize a página.",
+  IDEMPOTENCY_CONFLICT:
+    "Esta operação já foi enviada com outros dados. Confira o lançamento existente antes de emitir outra obrigação.",
   INVALID_DATE: "Informe uma data válida.",
   INVALID_AMOUNT: "Informe um valor positivo em centavos.",
   COMMAND_FAILED:
@@ -129,6 +131,9 @@ export default async function ReceivablesPage({
       {s.issued ? <p role="status">Obrigação emitida.</p> : null}
       <section className="workspace-card">
         <h2>Obrigações</h2>
+        <Link href={`/o/${org.slug}/payments`}>
+          Registrar ou alocar recebimento
+        </Link>
         <nav className="shell-nav">
           <Link href={base}>Todas</Link>
           <Link href={`${base}?overdue=1`}>Vencidas</Link>
@@ -153,8 +158,12 @@ export default async function ReceivablesPage({
                   {r.overdue ? " · Vencida" : ""}
                 </p>
                 <p>
-                  {r.status === "OPEN" ? "Em aberto" : r.status} ·{" "}
-                  {r.public_number}
+                  {{
+                    OPEN: "Em aberto",
+                    PARTIALLY_PAID: "Parcialmente pago",
+                    PAID: "Pago",
+                  }[r.status] ?? r.status}{" "}
+                  · {r.public_number}
                 </p>
                 <Link href={`${base}?customerId=${r.customer_id}`}>
                   Saldo do cliente

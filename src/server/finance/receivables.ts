@@ -67,12 +67,17 @@ export async function requireFinance(c: PoolClient): Promise<void> {
   )
     throw new DomainCommandError("FORBIDDEN");
 }
-type FinanceEffect = {
+export type FinanceAudit = {
   entityId: string;
   event: string;
   before?: Record<string, unknown>;
   after: Record<string, unknown>;
   reason?: string;
+  kind?: string;
+};
+type FinanceEffect = FinanceAudit & {
+  additionalIds?: string[];
+  auditEvents?: FinanceAudit[];
 };
 export async function financeCommand(
   pool: Pool,
@@ -80,7 +85,7 @@ export async function financeCommand(
   name: string,
   payload: Record<string, unknown>,
   work: (c: PoolClient) => Promise<FinanceEffect>,
-): Promise<FinanceResult> {
+): Promise<FinanceResult & { resultIds: string[] }> {
   financeId(input.clientOperationId);
   financeId(input.correlationId);
   const hash = hashCommandRequest({ command: name, ...payload });
@@ -103,10 +108,14 @@ export async function financeCommand(
       ).rows[0];
       if (prior) {
         if (!prior.request_hash.equals(hash))
-          throw new DomainCommandError("IDEMPOTENCY_HASH_MISMATCH");
+          throw new DomainCommandError(
+            name === "IssueReceivable"
+              ? "IDEMPOTENCY_HASH_MISMATCH"
+              : "IDEMPOTENCY_CONFLICT",
+          );
         const entityId = prior.result_ids[0];
         if (!entityId) throw new DomainCommandError("INVALID_COMMAND_RECEIPT");
-        return { entityId, replayed: true };
+        return { entityId, replayed: true, resultIds: prior.result_ids };
       }
       const result = await work(c);
       const policy = (
@@ -115,35 +124,53 @@ export async function financeCommand(
         )
       ).rows[0]?.id;
       if (!policy) throw new DomainCommandError("AUDIT_POLICY_NOT_FOUND");
-      await c.query(
-        "SELECT app_private.append_audit($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10)",
-        [
-          randomUUID(),
-          "RECEIVABLE",
-          result.entityId,
-          result.event,
-          result.before ? JSON.stringify(result.before) : null,
-          JSON.stringify(result.after),
-          result.reason ?? null,
-          policy,
-          input.correlationId,
-          input.clientOperationId,
-        ],
-      );
+      for (const event of result.auditEvents ?? [result])
+        await c.query(
+          "SELECT app_private.append_audit($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10)",
+          [
+            randomUUID(),
+            event.kind ?? "RECEIVABLE",
+            event.entityId,
+            event.event,
+            event.before ? JSON.stringify(event.before) : null,
+            JSON.stringify(event.after),
+            event.reason ?? null,
+            policy,
+            input.correlationId,
+            input.clientOperationId,
+          ],
+        );
       await c.query(
         "SELECT app_private.record_command_result($1,$2,$3,$4,$5::uuid[],$6)",
         [
           randomUUID(),
           input.clientOperationId,
           hash,
-          "RECEIVABLE",
-          [result.entityId],
+          result.kind ?? "RECEIVABLE",
+          [result.entityId, ...(result.additionalIds ?? [])],
           input.correlationId,
         ],
       );
-      return { entityId: result.entityId, replayed: false };
+      return {
+        entityId: result.entityId,
+        replayed: false,
+        resultIds: [result.entityId, ...(result.additionalIds ?? [])],
+      };
     },
-  );
+  ).catch((error: unknown) => {
+    console.warn(
+      JSON.stringify({
+        event: "FINANCE_COMMAND_REJECTED",
+        command: name,
+        correlationId: input.correlationId,
+        code:
+          error instanceof DomainCommandError
+            ? error.code
+            : "TRANSACTION_FAILED",
+      }),
+    );
+    throw error;
+  });
 }
 type CanonicalOrigin = {
   kind: ReceivableSource["kind"];

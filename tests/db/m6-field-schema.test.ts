@@ -3,7 +3,7 @@ import { runTestSql } from "../support/postgres";
 test("M6 retains exactly 27 prefix tables under FORCE RLS; only authorized later tables exist", () => {
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables','payments','payment_allocations','payment_attachments')",
     ),
   ).toBe("27");
   expect(
@@ -13,7 +13,7 @@ test("M6 retains exactly 27 prefix tables under FORCE RLS; only authorized later
   ).toBe("0");
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payments','recurrence_rules')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('recurrence_rules')",
     ),
   ).toBe("0");
 });

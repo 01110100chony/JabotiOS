@@ -1,5 +1,51 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — M9 (2026-10-18)
+
+- User authorization: continue M8 and M9 if feasible; stop if urgent user input is
+  required. M8 completed at `a57ebfe61469379db6b733bc3945314d2f1380b8`; no missing input.
+- M9 starting SHA: `a57ebfe61469379db6b733bc3945314d2f1380b8`, clean worktree,
+  branch `codex/m9-manual-finance`, same worktree. Approved plan v1.1-final/hash
+  `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d` unchanged.
+- Status: `PASS`, M9.1/M9.2/M9.3 complete. Prerequisites M8 and M5.2 PASS.
+- Contracts:02 E25/E26/E42;03 T25/T26/T42, FIN/OBJECT/LINK, L-FIN, exact views and
+  independent Storage policies;04 FG-001–007/030/031/041/042/046/047/050.
+- Scope: three forward-migrated tables, manual payments/explicit N:N allocations,
+  composite registration/allocation command, deterministic locks and exact balances,
+  MANAGEMENT-only financial receipt attachments and authenticated mobile BFF/UI.
+- Allowed files: finance/files modules, forward SQL migrations, scoped actions/pages,
+  DB/RLS/concurrency/golden/Storage/browser tests, evidence/status/continuation.
+- Acceptance:14 literal goldens, real two-connection allocation races and rollback,
+  payment/receivable FK/currency/isolation/append-only, exact transport, third-party
+  reason/evidence, private receipts, unallocated→partial→paid browser and full gates.
+- Non-goals: PSP/attempts/inbox/reconciliation, reversal/restoration/correction/
+  adjustment facts, recurrence/analytics, automatic allocation or debt, bank account
+  setup, production or remote actions. One writer; existing previews preserved.
+
+| Step | Result                                                                                         | Evidence                                        |
+| ---- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| M9.1 | PASS: T25/T26/T42, tenant/currency FKs, append-only FIN/RLS, exact views and locks             | `docs/implementation/evidence/M9/validation.md` |
+| M9.2 | PASS: manual/composite registration, explicit N:N allocation,14 literal goldens and real races | same evidence                                   |
+| M9.3 | PASS: canonical queries, private receipts, mobile BFF/UI and interrupted-upload recovery       | same evidence                                   |
+
+- Final coverage: unit54/DB48/RLS78/concurrency120/goldens16/real Storage11/
+  browser17 =344 applicable cases, no remaining failures/skips. The integrated
+  browser run passed16 prior scenarios; the final M9 scenario1/1 PASS after fixing
+  native form reset, camera ICC encoding and test synchronization with actual errors.
+- Clean39-migration replay/37 app tables and populated M8 upgrade PASS. Runtime
+  roles, real concurrent connections, private Storage JWT checks and exact balances
+  covered. Format/lint/typecheck/production build/diff PASS. Mobile390x844 inspected.
+- Decisions FIN-003/004/005/006 are recorded in M9 evidence. Independent read-only
+  finance review found no remaining blocker. Eight normative hashes unchanged;
+  no dependencies added, no bank/PSP setup or urgent user input required.
+- Changed surface: two forward migrations; finance payments/queries/files and
+  existing receipt/audit helper; payment actions/forms/upload/pages/download route;
+  receivable balances/navigation; scoped schema/RLS/concurrency/golden/Storage/
+  browser tests and historical prefix assertions; status/evidence/continuation.
+- Stop at M9. M10+ is not authorized by this turn. Complete52-golden Finance Gate
+  remains M12; inherited M5-SEC-001 and hosted pooler/release evidence remain later
+  gates. Final implementation SHA is recorded after the atomic local commit.
+
 ## Active authorization — M8, conditional M9 (2026-10-18)
 
 - User authorized M8 and M9 if feasible; stop implementation and notify the user
@@ -9,7 +55,7 @@
 - Starting SHA: `6d6cbd9` (M7 closure, M4–M7 PASS). Clean original checkout
   `5004b86`; branch `codex/m8-receivables` starts from completed local M7.
 - Worktree: `C:/Users/garot/.codex/worktrees/4d6f/JabotiOS`.
-- Status: `PASS`, M8.1/M8.2/M8.3 complete. M9 is authorized and next eligible.
+- Status: `PASS`, M8.1/M8.2/M8.3 complete at `a57ebfe`; M9 closure is recorded above.
 - Contracts: Freeze §§8–10;02 E23/FIN-11;03 T23, FIN, common fact conventions,
   origin discriminators and L-FIN;04 FG-051 and financial audit/idempotency.
 - Prerequisites: M6.3/M7.3 and M5.2 closure/evidence present on the starting SHA.
@@ -37,7 +83,7 @@
   replay37 migrations/34 app tables; populated M7 upgrade and static/build gates PASS.
 - Independent read-only finance review has no remaining blocker. Normative hashes
   unchanged8/8; no dependency additions or production/remote action. Implementation
-  commit and continuation record follow the final precommit diff/format check.
+  commit is `a57ebfe61469379db6b733bc3945314d2f1380b8`; continuation is updated with M9.
 
 ## Active authorization — M7 (2026-10-17)
 

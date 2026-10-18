@@ -65,6 +65,7 @@ export default async function OrganizationPage({
             <Link href={`/o/${organization.slug}/receivables`}>
               Contas a receber
             </Link>
+            <Link href={`/o/${organization.slug}/payments`}>Recebimentos</Link>
           </>
         ) : null}
         {organization.role === "OWNER" ? (

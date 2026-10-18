@@ -108,7 +108,7 @@ test("FORCE RLS, no mutation privilege or helper-role assumption; lock helper is
       for (const sql of [
         "UPDATE app.receivables SET principal_minor=1",
         "DELETE FROM app.receivables",
-        "SELECT * FROM app_private.lock_financial_rows('PAYMENT',ARRAY[]::uuid[])",
+        "SELECT * FROM app_private.lock_financial_rows('ACCOUNT',ARRAY[]::uuid[])",
       ]) {
         await c.query("SAVEPOINT denied");
         await expect(c.query(sql)).rejects.toThrow();

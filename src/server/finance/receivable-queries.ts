@@ -74,6 +74,7 @@ export function receivables(
     offset?: number;
     limit?: number;
     overdueOnly?: boolean;
+    outstandingOnly?: boolean;
   },
 ) {
   return financeQuery(
@@ -83,11 +84,12 @@ export function receivables(
     async (c) =>
       (
         await c.query<ReceivableBalance>(
-          `SELECT ${columns} ${joins} WHERE (NOT $1 OR (b.outstanding_minor>0 AND r.due_date<(transaction_timestamp() AT TIME ZONE o.timezone)::date)) ORDER BY r.due_date,r.id LIMIT $2 OFFSET $3`,
+          `SELECT ${columns} ${joins} WHERE (NOT $1 OR (b.outstanding_minor>0 AND r.due_date<(transaction_timestamp() AT TIME ZONE o.timezone)::date)) AND (NOT $4 OR b.outstanding_minor>0) ORDER BY r.due_date,r.id LIMIT $2 OFFSET $3`,
           [
             input.overdueOnly ?? false,
             Math.max(1, Math.min(input.limit ?? 25, 100)),
             Math.max(0, input.offset ?? 0),
+            input.outstandingOnly ?? false,
           ],
         )
       ).rows,
