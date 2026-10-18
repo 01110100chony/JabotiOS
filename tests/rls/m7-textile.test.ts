@@ -156,3 +156,78 @@ test("savepoint and rollback do not leak tenant context into pool reuse", async 
   ).toBe(0);
   expect(await orderProgress(pool, { ...identity(b), orderId })).toBeNull();
 });
+test("security_invoker item balances are management-only; worker helper never returns another operation", async () => {
+  const w = textileMember(f.organizationId);
+  await withTransactionContext(
+    pool,
+    {
+      mode: "USER",
+      organizationId: f.organizationId,
+      userId: f.userId,
+      commandName: "ItemBalances",
+    },
+    async (c) => {
+      expect(
+        (
+          await c.query(
+            "SELECT item_id FROM app_read.production_item_balances WHERE order_id=$1",
+            [orderId],
+          )
+        ).rowCount,
+      ).toBe(1);
+    },
+  );
+  await withTransactionContext(
+    pool,
+    {
+      mode: "USER",
+      organizationId: b.organizationId,
+      userId: b.userId,
+      commandName: "ItemBalances",
+    },
+    async (c) => {
+      expect(
+        (
+          await c.query(
+            "SELECT item_id FROM app_read.production_item_balances WHERE order_id=$1",
+            [orderId],
+          )
+        ).rowCount,
+      ).toBe(0);
+    },
+  );
+  const op = (await assignedOperations(pool, { ...identity(f), orderId }))[1];
+  if (!op) throw Error("fixture");
+  await withTransactionContext(
+    pool,
+    {
+      mode: "USER",
+      organizationId: f.organizationId,
+      userId: w.userId,
+      commandName: "OperationBalance",
+    },
+    async (c) => {
+      expect(
+        (await c.query("SELECT * FROM app_read.production_item_balances"))
+          .rowCount,
+      ).toBe(0);
+      expect(
+        (
+          await c.query(
+            "SELECT * FROM app_private.textile_operation_balances($1)",
+            [op.id],
+          )
+        ).rowCount,
+      ).toBe(0);
+    },
+  );
+  expect(
+    (await pool.query("SELECT * FROM app_read.production_item_balances"))
+      .rowCount,
+  ).toBe(0);
+  expect(
+    runTestSql(
+      "SELECT reloptions::text FROM pg_class WHERE oid='app_read.production_item_balances'::regclass",
+    ),
+  ).toContain("security_invoker=true");
+});

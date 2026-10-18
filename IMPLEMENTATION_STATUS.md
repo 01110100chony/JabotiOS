@@ -31,6 +31,28 @@
 - Existing previews/providers belonging to M6 are preserved; use only disposable test
   environments. Inherited release finding M5-SEC-001 remains outside M7.
 
+### M7.2 — PASS
+
+- M7.1 prerequisite/code SHA `aa9ff90`; approved plan/hash unchanged.
+- Scope: Start/HoldProductionOrder; Start/Complete/SkipOperation; RecordQuantity
+  and GOOD/LOSS/REWORK_OPEN/PASS/RESOLVE named commands; exact operational balances
+  and security_invoker production_item_balances. No delivery/correction/UI yet.
+- Contracts:02 E19–22/TEXTILE-01;03 T19–22/TEXTILE/QEVENT, sequential terminal
+  prerequisite, positive immutable facts, configured scale and authorized worker.
+- Changed surface: one forward migration for scoped balance helper/view and strict
+  operation version guards; execution lifecycle/quantity/read modules; targeted
+  real PostgreSQL concurrency/RLS/state/golden tests and evidence.
+- Acceptance: all-item g+l+p≤I; completion g+l=I,p=0; no unit from PASS/skip;
+  no partial transfer; active assigned responsible; hold blocks ordinary quantity;
+  stale/replay/hash/rollback and A/B/W/P/S isolation. Standard static/build gates.
+- IMPLEMENTATION_DECISION-TEXTILE-004: worker operation balance helper returns only
+  own item balances and derived predecessor availability/terminal boolean; it does
+  not expose sibling operation rows. The final-item view is management-only under
+  security_invoker RLS. Events advance the affected operation optimistic version.
+- Final focused concurrency9/9, RLS5/5, DB4/4, unit54/54, build/typecheck/lint/format/
+  diff-check PASS;35 migrations/33 tables. Independent static specialist found no
+  blocking M7.2 defect. Evidence `docs/implementation/evidence/M7.2/validation.md`.
+
 ## Execution authority
 
 - Authorized scope: on 2026-10-16 the user authorized autonomous implementation in independent branches/worktrees, then explicitly extended it through completion of the implementation plan: finish M4, compact continuity and proceed with M5. No new milestone confirmation is required. Release/deployment/production/LIVE actions remain separately controlled.
