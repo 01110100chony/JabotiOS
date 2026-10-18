@@ -152,6 +152,7 @@ export async function withTransactionContext<Result>(
   pool: Pool,
   context: TransactionContext,
   work: TransactionWork<Result>,
+  transactionMode?: "REPEATABLE_READ_READ_ONLY",
 ): Promise<Result> {
   assertContext(context);
   const client = await pool.connect();
@@ -163,7 +164,11 @@ export async function withTransactionContext<Result>(
   client.on("error", onConnectionError);
 
   try {
-    await client.query("BEGIN");
+    await client.query(
+      transactionMode === "REPEATABLE_READ_READ_ONLY"
+        ? "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
+        : "BEGIN",
+    );
     await setTransactionContext(client, context);
     const result = await work(client);
     await client.query("COMMIT");

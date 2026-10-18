@@ -7,7 +7,13 @@ import { getApplicationPool } from "@/server/db/pool";
 import {
   paymentBalance,
   paymentAllocations,
+  canonicalPayments,
 } from "@/server/finance/payment-queries";
+import {
+  correctionHistory,
+  canonicalPaymentResolution,
+} from "@/server/finance/correction-queries";
+import { PaymentCorrectionForm } from "@/app/components/finance-correction-forms";
 import { receivables } from "@/server/finance/receivable-queries";
 import { paymentReceipts } from "@/server/finance/payment-files";
 import { formatMoneyMinor } from "@/server/finance/money";
@@ -28,6 +34,7 @@ export default async function PaymentPage({
     debtOffset?: string;
     allocationOffset?: string;
     receiptOffset?: string;
+    correctionOffset?: string;
   }>;
 }) {
   const session = await requireVerifiedSession(),
@@ -64,6 +71,13 @@ export default async function PaymentPage({
     }),
     paymentReceipts(pool, { ...q, paymentId, offset: receiptOffset }),
   ]);
+  const correctionOffset = offsetOf(s.correctionOffset);
+  const [history, resolution, canonical] = await Promise.all([
+    correctionHistory(pool, { ...q, paymentId, offset: correctionOffset }),
+    canonicalPaymentResolution(pool, { ...q, paymentId }),
+    canonicalPayments(pool, { ...q, limit: 25, offset: debtOffset }),
+  ]);
+  const invalidated = resolution?.canonical_payment_id !== paymentId;
   return (
     <main className="app-shell">
       <header className="shell-header">
@@ -80,6 +94,96 @@ export default async function PaymentPage({
         </div>
         <Link href={`/o/${org.slug}/payments`}>Recebimentos</Link>
       </header>
+      {invalidated ? (
+        <p>
+          Registro duplicado invalidado.{" "}
+          <Link
+            href={`/o/${org.slug}/payments/${resolution?.canonical_payment_id}`}
+          >
+            Ver recebimento canônico
+          </Link>
+        </p>
+      ) : null}
+      {!invalidated ? (
+        <section className="workspace-card">
+          <h2>Corrigir registro ou alocação</h2>
+          <PaymentCorrectionForm
+            slug={org.slug}
+            paymentId={paymentId}
+            operationId={randomUUID()}
+            allocations={allocations
+              .filter((a) => BigInt(a.remaining_minor) > 0n)
+              .map((a) => ({
+                id: a.id,
+                label: `${a.description} · R$ ${formatMoneyMinor(a.remaining_minor)}`,
+              }))}
+            debts={[
+              ...debts.map((d) => ({
+                id: d.id,
+                label: `${d.customer_name_snapshot} · ${d.description} · R$ ${formatMoneyMinor(d.outstanding_minor)}`,
+              })),
+              ...allocations
+                .filter((a) => !debts.some((d) => d.id === a.receivable_id))
+                .filter(
+                  (a, i, all) =>
+                    all.findIndex(
+                      (x) => x.receivable_id === a.receivable_id,
+                    ) === i,
+                )
+                .map((a) => ({
+                  id: a.receivable_id,
+                  label: `${a.description} · obrigação da origem liberada`,
+                })),
+            ]}
+            canonical={canonical
+              .filter((p) => p.payment_id !== paymentId)
+              .map((p) => ({
+                id: p.payment_id,
+                label: `${p.payer_name_snapshot} · R$ ${formatMoneyMinor(p.gross_minor)} · ${p.confirmed_at}`,
+              }))}
+          />
+          {debtOffset > 0 ? (
+            <Link href={`${base}?debtOffset=${Math.max(0, debtOffset - 25)}`}>
+              Recebimentos e obrigações anteriores
+            </Link>
+          ) : null}
+          {canonical.length === 25 || debts.length === 25 ? (
+            <Link href={`${base}?debtOffset=${debtOffset + 25}`}>
+              Mais recebimentos e obrigações
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
+      <section className="workspace-card">
+        <h2>Histórico de correções</h2>
+        <ol>
+          {history.map((h) => (
+            <li key={h.id}>
+              {{
+                REALLOCATE: "Realocação",
+                RELEASE_ALLOCATION: "Liberação de alocação",
+                VOID_DUPLICATE: "Duplicata invalidada",
+              }[h.kind] ?? h.kind}{" "}
+              · R$ {formatMoneyMinor(h.amount_minor)}
+              <p>
+                {h.reason} · {h.evidence_reference}
+              </p>
+            </li>
+          ))}
+        </ol>
+        {correctionOffset > 0 ? (
+          <Link
+            href={`${base}?correctionOffset=${Math.max(0, correctionOffset - 50)}`}
+          >
+            Correções anteriores
+          </Link>
+        ) : null}
+        {history.length === 50 ? (
+          <Link href={`${base}?correctionOffset=${correctionOffset + 50}`}>
+            Mais correções
+          </Link>
+        ) : null}
+      </section>
       <section className="workspace-card">
         <h2>Alocações</h2>
         {allocations.length ? (
@@ -87,6 +191,7 @@ export default async function PaymentPage({
             {allocations.map((a) => (
               <li key={a.id}>
                 {a.description} · R$ {formatMoneyMinor(a.amount_minor)}
+                <p>Saldo aplicado: R$ {formatMoneyMinor(a.remaining_minor)}</p>
                 {a.third_party_reason ? (
                   <p>Autorização: {a.third_party_reason}</p>
                 ) : null}

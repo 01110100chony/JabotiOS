@@ -1,5 +1,40 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — M10, conditional M11 (2026-10-18)
+
+- User authorized continuing M10 and M11 if feasible. Status: `PASS` M10.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
+  canonical LF SHA-256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting SHA: `7c680e0fcc2deae2f4023d552913efe41672ad14` (M9 PASS), branch
+  `codex/m10-corrections`, worktree `C:/Users/garot/.codex/worktrees/82d4/JabotiOS`.
+  Original clean detached checkout `5004b86`; no user changes overwritten.
+- Prerequisites: M9 and all prior dependencies PASS on this local base.
+- M10.1: T30/T31/T28 correction prefix, T26 correction FK, FIN/RLS/locking,
+  exact preaggregated financial views and canonical correction resolution.
+- M10.2: typed AdjustReceivable variants, debit/credit/cancel/write-off/reversal;
+  FIN-06 and literal FG-023/024/025/040/043.
+- M10.3: allocation release/reallocation and duplicate correction; FIN-08 and
+  literal FG-026/027/028/052, preserved original facts and no refund outbox.
+- Allowed surface: forward migrations, finance services/queries, scoped BFF/UI,
+  contract/DB/RLS/concurrency/golden/browser tests, evidence and continuation.
+- Acceptance: tenant/currency/cause FKs, append-only facts, L-FIN and exact bounds,
+  atomic audits/receipts, retries and real races, clean/populated upgrades, runtime
+  isolation, historical cutoff, full static/build/regression and independent review.
+- Non-goals: M12 provider/inbox/reconciliation, recurrence/analytics, dependencies,
+  production changes, push/merge/deploy. M11 is eligible after this M10 closure.
+
+### M10 final closure — PASS
+
+- M10.1/M10.2/M10.3 complete; two forward migrations004/005,40 tables/41 migrations.
+- Unit54; DB51 full plus final schema3 (52 distinct cases)/populated upgrade1;
+  RLS80; concurrency124; goldens24; full production browser19 PASS, zero final skip/failure.
+- Format/lint/typecheck/build/diff PASS. Independent finance/RLS/UI review PASS.
+- Changed: finance corrections/adjustments/queries, narrow read-only transaction mode,
+  authenticated actions/forms/detail pages, forward schema, scoped tests and historical
+  prefix assertions. Exact details/commands/decisions: evidence/M10/validation.md.
+- No dependency/normative change or remote operation. Prior security/hosted pooler
+  release limitations remain. Final code SHA recorded at M11 preflight after commit.
+
 ## Active authorization — M9 (2026-10-18)
 
 - User authorization: continue M8 and M9 if feasible; stop if urgent user input is

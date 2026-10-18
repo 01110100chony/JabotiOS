@@ -85,6 +85,7 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
             AND polname !~ '^field_'
             AND polname !~ '^textile_'
             AND polname !~ '^finance_'
+            AND polname !~ '^m10_'
             AND polname !~ '(outbox|queue|quote_lock|object_lock|storage_|quote_lifecycle|_pdf_|_public_)';
         `),
       ),

@@ -52,6 +52,7 @@ export type DebtBalance = {
   allocated_minor: string;
   outstanding_minor: string;
   issued_at: string;
+  raw_outstanding_minor: string;
 };
 export async function readPaymentBalance(
   c: PoolClient,
@@ -74,12 +75,12 @@ export async function readDebtBalance(
 ): Promise<DebtBalance> {
   const r = (
     await c.query<DebtBalance>(
-      "SELECT b.receivable_id,b.customer_id,b.currency,b.principal_minor::text,b.allocated_minor::text,b.outstanding_minor::text,r.issued_at::text FROM app_read.receivable_balances b JOIN app.receivables r ON r.organization_id=b.organization_id AND r.id=b.receivable_id WHERE r.id=$1",
+      "SELECT b.receivable_id,b.customer_id,b.currency,b.principal_minor::text,b.allocated_minor::text,b.outstanding_minor::text,b.raw_outstanding_minor::text,r.issued_at::text FROM app_read.receivable_balances b JOIN app.receivables r ON r.organization_id=b.organization_id AND r.id=b.receivable_id WHERE r.id=$1",
       [id],
     )
   ).rows[0];
   if (!r) throw new DomainCommandError("FINANCIAL_TARGET_NOT_FOUND");
-  if (BigInt(r.outstanding_minor) < 0n || BigInt(r.allocated_minor) < 0n)
+  if (BigInt(r.raw_outstanding_minor) < 0n || BigInt(r.allocated_minor) < 0n)
     throw new DomainCommandError("FINANCIAL_CONSERVATION");
   return r;
 }
@@ -87,7 +88,10 @@ function currency(value: string) {
   if (value !== "BRL") throw new DomainCommandError("CURRENCY_MISMATCH");
   return value;
 }
-function normalizedAllocations(input: AllocationRequest[], value: string) {
+export function normalizedAllocations(
+  input: AllocationRequest[],
+  value: string,
+) {
   if (!Array.isArray(input) || input.length > 100)
     throw new DomainCommandError("INVALID_ALLOCATIONS");
   return input.map((a) => ({
@@ -118,12 +122,13 @@ export async function assertAllocationChronology(
   )
     throw new DomainCommandError("INVALID_FINANCIAL_CHRONOLOGY");
 }
-async function allocate(
+export async function allocate(
   c: PoolClient,
   input: FinanceIdentity,
   paymentId: string,
   requests: NormalizedAllocation[],
   confirmedAt: string,
+  correctionId: string | null = null,
 ): Promise<{ ids: string[]; events: FinanceAudit[] }> {
   const payment = await readPaymentBalance(c, paymentId);
   const time = (
@@ -154,7 +159,7 @@ async function allocate(
       throw new DomainCommandError("THIRD_PARTY_EVIDENCE_REQUIRED");
     const id = randomUUID();
     await c.query(
-      "INSERT INTO app.payment_allocations(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,receivable_id,currency,amount_minor,effective_at,third_party_reason) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10)",
+      "INSERT INTO app.payment_allocations(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,receivable_id,currency,amount_minor,effective_at,third_party_reason,correction_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10,$11)",
       [
         id,
         input.organizationId,
@@ -166,6 +171,7 @@ async function allocate(
         a.amountMinor,
         now,
         a.thirdPartyReason,
+        correctionId,
       ],
     );
     ids.push(id);

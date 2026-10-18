@@ -64,6 +64,7 @@ export type AllocationRow = {
   effective_at: string;
   third_party_reason: string | null;
   description: string;
+  remaining_minor: string;
 };
 export function paymentAllocations(
   pool: Pool,
@@ -77,7 +78,7 @@ export function paymentAllocations(
     async (c) =>
       (
         await c.query<AllocationRow>(
-          "SELECT a.id,a.payment_id,a.receivable_id,a.amount_minor::text,a.currency,a.effective_at::text,a.third_party_reason,r.description FROM app.payment_allocations a JOIN app.receivables r ON r.organization_id=a.organization_id AND r.id=a.receivable_id WHERE a.payment_id=$1 ORDER BY a.effective_at,a.id LIMIT $2 OFFSET $3",
+          "SELECT a.id,a.payment_id,a.receivable_id,a.amount_minor::text,a.currency,a.effective_at::text,a.third_party_reason,r.description,(a.amount_minor-coalesce((SELECT sum(x.amount_minor) FROM app.allocation_reversals x WHERE x.organization_id=a.organization_id AND x.allocation_id=a.id),0))::text remaining_minor FROM app.payment_allocations a JOIN app.receivables r ON r.organization_id=a.organization_id AND r.id=a.receivable_id WHERE a.payment_id=$1 ORDER BY a.effective_at,a.id LIMIT $2 OFFSET $3",
           [
             input.paymentId,
             Math.max(1, Math.min(input.limit ?? 50, 100)),
@@ -103,7 +104,7 @@ export function receivableAllocations(
     async (c) =>
       (
         await c.query<AllocationRow>(
-          "SELECT a.id,a.payment_id,a.receivable_id,a.amount_minor::text,a.currency,a.effective_at::text,a.third_party_reason,r.description FROM app.payment_allocations a JOIN app.receivables r ON r.organization_id=a.organization_id AND r.id=a.receivable_id WHERE a.receivable_id=$1 ORDER BY a.effective_at,a.id LIMIT $2 OFFSET $3",
+          "SELECT a.id,a.payment_id,a.receivable_id,a.amount_minor::text,a.currency,a.effective_at::text,a.third_party_reason,r.description,(a.amount_minor-coalesce((SELECT sum(x.amount_minor) FROM app.allocation_reversals x WHERE x.organization_id=a.organization_id AND x.allocation_id=a.id),0))::text remaining_minor FROM app.payment_allocations a JOIN app.receivables r ON r.organization_id=a.organization_id AND r.id=a.receivable_id WHERE a.receivable_id=$1 ORDER BY a.effective_at,a.id LIMIT $2 OFFSET $3",
           [
             input.receivableId,
             Math.max(1, Math.min(input.limit ?? 50, 100)),

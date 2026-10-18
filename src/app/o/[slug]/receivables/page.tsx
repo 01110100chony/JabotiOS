@@ -162,12 +162,16 @@ export default async function ReceivablesPage({
                     OPEN: "Em aberto",
                     PARTIALLY_PAID: "Parcialmente pago",
                     PAID: "Pago",
+                    WRITTEN_OFF: "Liquidado com baixa",
+                    CANCELLED: "Cancelado comercialmente",
                   }[r.status] ?? r.status}{" "}
                   · {r.public_number}
                 </p>
                 <Link href={`${base}?customerId=${r.customer_id}`}>
                   Saldo do cliente
                 </Link>
+                {" · "}
+                <Link href={`${base}/${r.id}`}>Ajustes e histórico</Link>
               </li>
             ))}
           </ol>

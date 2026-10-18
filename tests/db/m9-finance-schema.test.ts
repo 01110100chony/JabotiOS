@@ -27,12 +27,12 @@ test("M9 exact three new tenant tables, forced RLS, append-only grants and invok
   ).toBe("f");
   expect(
     runTestSql(
-      "SELECT count(*) FROM information_schema.columns WHERE table_schema='app' AND ((table_name='payments' AND column_name='attempt_id') OR(table_name='payment_allocations' AND column_name='correction_id'))",
+      "SELECT count(*) FROM information_schema.columns WHERE table_schema='app' AND ((table_name='payments' AND column_name='attempt_id') )",
     ),
   ).toBe("0");
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts','financial_corrections','payment_reversals','payment_restorations')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts','payment_reversals','payment_restorations')",
     ),
   ).toBe("0");
 });
