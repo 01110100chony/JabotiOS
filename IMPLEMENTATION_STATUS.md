@@ -44,7 +44,8 @@
   browser tests and historical prefix assertions; status/evidence/continuation.
 - Stop at M9. M10+ is not authorized by this turn. Complete52-golden Finance Gate
   remains M12; inherited M5-SEC-001 and hosted pooler/release evidence remain later
-  gates. Final implementation SHA is recorded after the atomic local commit.
+  gates. Final implementation SHA: `a897c38d0dc1754e4e2211d7fd2cf39b120c1b6b`
+  (`M9.1-M9.3: record manual payments, exact allocations and private receipts`).
 
 ## Active authorization — M8, conditional M9 (2026-10-18)
 

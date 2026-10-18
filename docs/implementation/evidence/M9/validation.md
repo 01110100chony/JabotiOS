@@ -93,7 +93,8 @@ reservation, actual normalized-byte download and WORKER page/receipt denial.
 The mobile390x844 screenshot `mobile.png` was inspected without horizontal overflow.
 Initial browser failures were resolved, including selectors that must await actual
 application error text rather than Next's unrelated empty route announcer.
-The final implementation SHA is recorded after the atomic local commit.
+Final implementation SHA: `a897c38d0dc1754e4e2211d7fd2cf39b120c1b6b`.
+The following documentation closure records this SHA without runtime changes.
 
 Non-goals: PSP/attempt/inbox/integration, reversal/restoration/correction/adjustment,
 recurrence/analytics, automatic allocation or debt, bank setup, production/remote

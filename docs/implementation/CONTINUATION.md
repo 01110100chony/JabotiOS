@@ -9,7 +9,8 @@ Worktree C:/Users/garot/.codex/worktrees/4d6f/JabotiOS; current branch
 codex/m9-manual-finance. M8 commit a57ebfe61469379db6b733bc3945314d2f1380b8;
 M9 starts from it. M8 branch codex/m8-receivables remains available. Base M7 closure
 6d6cbd9; original clean detached checkout5004b86. No user changes were overwritten.
-The final M9 implementation SHA is recorded after its atomic local commit.
+Final M9 implementation SHA a897c38d0dc1754e4e2211d7fd2cf39b120c1b6b.
+The following documentation closure records this SHA without runtime changes.
 
 Plan docs/implementation/06_IMPLEMENTATION_PLAN.md v1.1-final, canonical LF hash
 6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d. Eight normative
