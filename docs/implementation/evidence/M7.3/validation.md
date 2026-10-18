@@ -96,3 +96,7 @@ passes the corrected callback test and all prior milestone scenarios. Its earlie
 hardcoded-port and over-strict loopback-origin expectations were test harness
 failures; final application Auth behavior is unchanged. Formatting, lint, strict
 TypeScript, production build and git diff --check PASS. No unresolved M7 finding.
+
+Validated M7.3 code commit: `4994e454001ff06076393fdfdcf10795daed2140`.
+The following closure changes documentation only. Exact changed paths are recorded
+by `git show --stat 4994e454001ff06076393fdfdcf10795daed2140`.

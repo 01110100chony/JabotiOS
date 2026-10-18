@@ -87,7 +87,7 @@
 - Required commands/results and versions are recorded in
   `docs/implementation/evidence/M7/integrated-validation.md` and
   `docs/implementation/evidence/M7.3/validation.md`. Independent read-only review
-  has no remaining blocking finding. M7.3 validated code SHA is recorded at closure.
+  has no remaining blocking finding. M7.3 validated code SHA `4994e454001ff06076393fdfdcf10795daed2140`.
 - IMPLEMENTATION_DECISION-TEXTILE-007: explicit-ID correction batches retain
   selection across pages and allow an explicit scope reduction in the same atomic
   terminal correction. Unknown/duplicate origins fail; new delivery requires an
@@ -95,8 +95,7 @@
 - IMPLEMENTATION_DECISION-TEXTILE-008: isolated browser3200/provider59321/59322;
   legacy callback expectations follow configured port/protocol while retaining the
   same local-host allowlist. User preview3100/providers55321/56321 preserved.
-- M7.1 code `aa9ff90`; M7.2 code `1fa71c9`. M7.3 implementation and closure commits
-  follow. No new dependency, normative amendment, later milestone, finance/automatic
+- M7.1 code `aa9ff90`; M7.2 code `1fa71c9`. M7.3 code `4994e45`; documentation closure follows. No new dependency, normative amendment, later milestone, finance/automatic
   receivable, industrial scope, production action, push, merge or deployment.
 
 ## Execution authority
@@ -716,3 +715,15 @@ M5 final integrated implementation SHA: `18405ae36663b98c8b38d688b2062a9fbab631f
 M6.3 final implementation SHA: `49a951c4ea87f142de4a74cbd820af727391426d`.
 M6.1–M6.3 PASS;263 applicable cases. The following closure changes documentation
 only and records this code revision for reproducibility.
+
+### M7 final closure — PASS (2026-10-17)
+
+- Validated M7.3 code SHA `4994e454001ff06076393fdfdcf10795daed2140`.
+- M7.1/M7.2/M7.3 PASS,302/302 applicable tests; final integrated browser15/15.
+- Final format/lint/typecheck/build/diff PASS. All disposable Storage/E2E providers
+  stopped; user preview providers55321/56321 remain running and untouched.
+- Changed closure files: IMPLEMENTATION_STATUS.md, docs/implementation/CONTINUATION.md,
+  evidence/M7.3/validation.md and evidence/M7/integrated-validation.md. Documentation
+  only; no additional code or test changes after the validated implementation.
+- M8 was not started. Inherited M5-SEC-001 and hosted release evidence remain outside
+  M7. No unresolved M7 invariant, silent fallback or skipped acceptance criterion.

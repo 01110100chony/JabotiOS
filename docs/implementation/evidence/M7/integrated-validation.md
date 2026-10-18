@@ -65,3 +65,7 @@ now uses configured port/protocol and the unchanged loopback hostname allowlist;
 it continues to reject the external redirect. No application Auth code changed.
 The mobile Textile case also passed independently and twice during harness repair.
 See ../M7.3/validation.md for corrected findings and inspected mobile screenshots.
+
+Validated M7.3 code commit: `4994e454001ff06076393fdfdcf10795daed2140`.
+The following closure changes documentation only. Exact changed paths are recorded
+by `git show --stat 4994e454001ff06076393fdfdcf10795daed2140`.
