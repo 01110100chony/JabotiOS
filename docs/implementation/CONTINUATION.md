@@ -1,71 +1,45 @@
-# Continuation - M7 completed
+# Continuation — M8 complete; M9 authorized
 
-The user authorized the complete M7 Textile milestone and then explicitly asked to
-continue its remaining steps. Fulfilled: M7.1, M7.2 and M7.3 PASS. M8 was not started.
-No push, merge, production migration or deployment was performed.
+M8.1/M8.2/M8.3 PASS. User authorized M8 and M9 if feasible on 2026-10-18, with
+instructions to stop implementation if urgent input is required. None is missing.
+M9 is next eligible and has not been implemented in this commit.
 
-Workspace `C:/Users/garot/.codex/worktrees/9b8b/JabotiOS`; branch
-`codex/m7-textile-operation`. The initial detached M3 checkout was clean; this local
-branch starts directly from completed local M6 closure `357d97e`. No merge or
-uncommitted user change was overwritten. Read AGENTS.md and the approved plan
-`docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, canonical LF SHA-256
-`6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
-All normative source identities were verified before editing and remain unchanged.
+Worktree C:/Users/garot/.codex/worktrees/4d6f/JabotiOS; branch codex/m8-receivables.
+Base M7 closure6d6cbd9; original clean detached checkout5004b86. The branch starts
+from completed local M7; no merge, push, deployment or user change overwritten.
+Plan docs/implementation/06_IMPLEMENTATION_PLAN.md v1.1-final, canonical LF hash
+6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d. Eight normative
+identities verified unchanged. Read AGENTS.md before continuing.
 
-M7.1 code `aa9ff90`: Textile aggregate/schema, conversions, assignments and private
-attachments. M7.2 code `1fa71c9`: sequential operation lifecycle, exact processing
-and rework balances, authorized operational read view. M7.3 validated code
-`4994e454001ff06076393fdfdcf10795daed2140`: correction/final loss/scope reduction,
-partial/final delivery/cancellation, authenticated mobile UI/BFF and private files.
-The subsequent closure is documentation only. Prior M4/M5/M6 work remains intact.
+M8 adds immutable T23 obligations, scoped FIN RLS and prefix-safe financial helper/
+view, explicit IssueReceivable, canonical accepted-quote origin across Field/Textile,
+exact monetary queries, civil overdue, paginated mobile UI and source links. Retry
+identity survives action failures, customer search and pagination. No automatic debt.
+No due-date edits, PSP, billing engine, M10+ or analytics.
 
-Final evidence: unit54/DB44/RLS70/concurrency110/real Storage9/production browser15
-=302/302 PASS, zero final failures/skips.36 forward migrations,33 app tables,
-zero public relations. Empty replay and populated M6-to-M7 upgrade preserve prior
-rows/columns. Format, lint, strict types, production build and diff checks PASS.
-Independent read-only specialist review has no remaining blocking finding.
-Details: `evidence/M7.3/validation.md` and `evidence/M7/integrated-validation.md`.
-Mobile390x844 screenshots were inspected; no horizontal overflow.
+Evidence docs/implementation/evidence/M8/validation.md and mobile.png. Coverage:
+unit54/DB45/RLS75/concurrency115/FG051 variants2/real Storage9/browser16=316 cases;
+no remaining failures/skips. Full concurrency had one historical absent-table
+assertion; changed it to zero automatic obligations for that fixture and reran the
+entire affected Field suite7/7 PASS. Full browser16/16 PASS, then final M8 browser1/1
+PASS after adding retry identity through search. Format/lint/types/build/diff PASS.
+Clean37 migration replay/34 tables plus populated M7 Field/Textile upgrade PASS.
+Independent read-only finance reviewer found no remaining blocker after fixes.
 
-All items traverse the unique linear operation sequence. A next operation starts
-only after preceding operations close; there is no partial transfer. Good final
-output selects the last applicable operation. Rework passes measure effort and
-create no unit; pending rework must resolve before operation completion. Skips
-require authorized reason/BYPASS_NO_OUTPUT and create no output.
+Reproduce Node24.14.1/pnpm11.19.0/Next16.3.5/TS6.0.3/Vitest5/Playwright1.63/
+SupabaseCLI2.117/PG18.6. DOCKER_CONTEXT=default; standalone test54331. DB/RLS/
+concurrency/goldens share fixtures and run sequentially. Browser uses temporary
+jabotios-m8-e2e-4d6f config on59321/59322, JABOTIOS_TEST_SUPABASE_WORKDIR,
+JABOTIOS_E2E_PORT=3200, JABOTIOS_E2E_PRODUCTION=1 after build. Storage uses
+JABOTIOS_STORAGE_TEST_API_PORT=58321. Both disposable providers stopped after tests.
+Preserve preview3100/providers55321/56321 and unrelated advocacia containers.
+Windows sandbox needs approved subprocess/Docker/shared Git metadata access.
+No accounts, real banking credentials or PSP are needed for M8/M9.
 
-Correction batches append facts, reference originals and preserve completed,
-downstream and delivery equations. Initial input freezes only pre-start scope facts
-and pre-start compensations; later scope adjustments change agreed only. Partial
-delivery stays open. DELIVERED requires delivered=agreed for every item; terminal
-recording corrections retain equality and never reopen. Delivery error correction
-requires evidence, cannot model physical return, and cannot add new delivery on a
-cancelled order. Explicit agreed scope reduction can share the same correction.
-
-Each action reauthenticates verified membership and derives tenant. Workers see
-only assigned operations and minimum customer context. UI correction selection
-persists across candidate pages, resolves every original ID against the order,
-requires affected-operation versions, and renews snapshots after commit. Board
-and detail revalidate before redirect. Private uploads use actual user JWTs;
-independent Storage policies and exact-byte finalization remain mandatory.
-
-Reproduce with Node24.14.1/pnpm11.19.0/PG18.6/Next16.3.5/TS6.0.3/Vitest5.0.0/
-Playwright1.63.0/SupabaseCLI2.117.0. Set DOCKER_CONTEXT=default. Standalone gates use 54331. Storage: JABOTIOS_STORAGE_TEST_API_PORT=58321 (exclusive58321/58322).
-Browser: dedicated temporary Supabase project jabotios-m7-e2e-9b8b59321/59322,
-JABOTIOS_TEST_SUPABASE_WORKDIR pointing to that project's folder,
-JABOTIOS_E2E_PORT=3200 and JABOTIOS_E2E_PRODUCTION=1 after build. Do not overlap
-standalone DB/RLS/concurrency suites: they share outbox fixtures. Build/typegen
-must precede production browser startup. Browser global setup intentionally resets
-only its selected disposable provider. The auth callback test preserves its local
-hostname allowlist and uses the configured protocol/port instead of fixed3100.
-
-Exclusive M7 Storage/E2E providers were stopped after validation. Existing user
-preview3100 and providers55321/55322 and56321/56322 were preserved. The standalone
-PostgreSQL test container54331 remains available. Do not reuse E2E global setup
-against a user's provider or reset a preview. Inspect local configuration before
-starting any future preview; preserve ignored environment files and never print
-credentials. No source/dependency changes are needed to resume from this state.
-
-Scope excludes automatic receivables/finance/analytics milestones and industrial
-PCP/MRP/BOM/WMS/inventory/capacity/lots/graph routing. Inherited release finding
-M5-SEC-001, hosted pooler/deployment and provider operational evidence remain later
-release concerns. M8 follows the approved dependency graph when continued.
+M9 owns T25/T26/T42, manual RecordManualPayment/AllocatePayment and composite,
+L-FIN locks, payment/receivable views, MANAGEMENT receipt attachments and BFF/UI.
+It requires14 financial goldens001–007,030,031,041,042,046,047,050, real concurrent
+connections, Storage and browser unallocated→partial→paid. Extend existing helpers
+only by forward migrations; do not add M10/M11/M12 facts or fake financial balances.
+Finance Gate remains M12 with52/52; inherited M5-SEC-001 and hosted pooler/deployment
+remain later release concerns. Record M9 scope/start SHA in status before editing.

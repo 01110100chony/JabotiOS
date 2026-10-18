@@ -114,6 +114,7 @@ test("PDF pagination preserves complete long terms across pages", async () => {
     ).join("\n"),
   };
   const result = await generateQuotePdf(long, quoteSnapshotHash(long));
+  await mkdir("test-results", { recursive: true });
   await writeFile("test-results/quote-pdf-pagination.pdf", result.bytes);
   expect(result.bytes.subarray(0, 5).toString()).toBe("%PDF-");
 });

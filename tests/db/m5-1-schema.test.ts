@@ -21,7 +21,7 @@ beforeAll(() =>
 test("M5.1 retains its17 tables before file/Field additions and five FORCE RLS tables owned by migrator", () => {
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments','jobs','visits','job_assignments','visit_assignments','checklist_items','material_usages','job_attachments','visit_attachments','production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments','jobs','visits','job_assignments','visit_assignments','checklist_items','material_usages','job_attachments','visit_attachments','production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables')",
     ),
   ).toBe("17");
   expect(

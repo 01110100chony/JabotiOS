@@ -84,7 +84,7 @@ async function digest(admin: Pool) {
 }
 test("empty replay and populated M5-to-M6 upgrade preserve every prior row/column including accepted quote and issued PDF", async () => {
   const files = (await readdir("supabase/migrations"))
-      .filter((f) => f.endsWith(".sql") && !f.includes("_m7_"))
+      .filter((f) => f.endsWith(".sql") && f < "202610170015")
       .sort(),
     sources = await Promise.all(
       files.map((f) => readFile(`supabase/migrations/${f}`, "utf8")),

@@ -188,7 +188,7 @@ test("completion independently requires delivery acknowledgement, closed visits,
   ).toBe(`DRAFT/${f.jobId}`);
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_class WHERE oid=to_regclass('app.receivables')",
+      `SELECT count(*) FROM app.receivables WHERE organization_id='${f.organizationId}'`,
     ),
   ).toBe("0");
 });

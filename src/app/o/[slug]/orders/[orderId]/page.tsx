@@ -110,6 +110,13 @@ export default async function OrderPage({
         </div>
         <Link href={`/o/${org.slug}/orders`}>Ordens</Link>
       </header>
+      {management ? (
+        <Link
+          href={`/o/${org.slug}/receivables?sourceKind=PRODUCTION_ORDER&sourceId=${order.id}`}
+        >
+          Emitir obrigação
+        </Link>
+      ) : null}
       <TextileError code={search.error} />
       {management ? (
         <section className="workspace-card">

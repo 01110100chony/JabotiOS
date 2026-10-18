@@ -114,6 +114,13 @@ export default async function JobPage({
         <Link href={`/o/${org.slug}/jobs`}>Serviços</Link>
       </header>
       <nav className="shell-nav" aria-label="Field">
+        {management ? (
+          <Link
+            href={`/o/${org.slug}/receivables?sourceKind=JOB&sourceId=${job.id}`}
+          >
+            Emitir obrigação
+          </Link>
+        ) : null}
         <Link href={`/o/${org.slug}/calendar`}>Agenda</Link>
         <Link href={`/o/${org.slug}/jobs?customer=${job.customer_id}`}>
           Histórico do cliente

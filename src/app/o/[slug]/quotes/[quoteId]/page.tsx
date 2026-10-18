@@ -200,6 +200,13 @@ export default async function QuotePage({
         </div>
         <Link href={`/o/${org.slug}/quotes`}>Orçamentos</Link>
       </header>
+      {q.status === "ACCEPTED" ? (
+        <Link
+          href={`/o/${org.slug}/receivables?sourceKind=QUOTE&sourceId=${q.id}`}
+        >
+          Emitir obrigação
+        </Link>
+      ) : null}
       {error ? (
         <p role="alert" className="form-message">
           {error}

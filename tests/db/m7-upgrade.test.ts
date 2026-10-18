@@ -28,7 +28,7 @@ test("M7 empty replay and populated M6 upgrade preserve every previous table row
       "CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY,email text UNIQUE);CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $f$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $f$;REVOKE ALL ON SCHEMA auth FROM PUBLIC;REVOKE ALL ON auth.users FROM PUBLIC;",
     );
     const files = (await readdir("supabase/migrations"))
-      .filter((x) => x.endsWith(".sql"))
+      .filter((x) => x.endsWith(".sql") && x < "202610180001")
       .sort();
     for (const file of files.filter((x) => !x.includes("_m7_")))
       await admin.query(await readFile(`supabase/migrations/${file}`, "utf8"));

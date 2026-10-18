@@ -1,5 +1,44 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — M8, conditional M9 (2026-10-18)
+
+- User authorized M8 and M9 if feasible; stop implementation and notify the user
+  if an urgent dependency requires their input.
+- Plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, canonical LF
+  SHA-256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting SHA: `6d6cbd9` (M7 closure, M4–M7 PASS). Clean original checkout
+  `5004b86`; branch `codex/m8-receivables` starts from completed local M7.
+- Worktree: `C:/Users/garot/.codex/worktrees/4d6f/JabotiOS`.
+- Status: `PASS`, M8.1/M8.2/M8.3 complete. M9 is authorized and next eligible.
+- Contracts: Freeze §§8–10;02 E23/FIN-11;03 T23, FIN, common fact conventions,
+  origin discriminators and L-FIN;04 FG-051 and financial audit/idempotency.
+- Prerequisites: M6.3/M7.3 and M5.2 closure/evidence present on the starting SHA.
+- Allowed surface: forward SQL migrations, finance commands/queries, authenticated
+  receivable BFF/UI/navigation, relevant DB/RLS/concurrency/browser tests/evidence.
+- Acceptance: immutable BRL obligations; canonical accepted-quote origin; literal
+  FG-051, alias/retry/race/mismatch/atomicity; runtime O/M access and W/P/S denial;
+  exact string money transport; explicit issue only; clean and populated upgrades;
+  repository static/build gates and integrated regression.
+- Non-goals: automatic debt, due-date edits, interest, PSP, M10+ facts or commands,
+  analytics, industrial capabilities, dependency upgrades or remote operations.
+- Existing preview providers 55321/56321 and unrelated containers are preserved.
+  Only disposable test environments may be reset. No push/merge/deploy authorized.
+
+| Step | Result                                                          | Evidence                                        |
+| ---- | --------------------------------------------------------------- | ----------------------------------------------- |
+| M8.1 | PASS: T23, FIN/RLS, prefix views and narrow L-FIN locks         | `docs/implementation/evidence/M8/validation.md` |
+| M8.2 | PASS: canonical origin, atomic issue, literal FG-051/retry/race | same evidence                                   |
+| M8.3 | PASS: exact queries, explicit BFF/UI, mobile and recovery       | same evidence                                   |
+
+- Final evidence: unit54/DB45/RLS75/concurrency115/FG-051 variants2/Storage9/
+  browser16 =316 applicable cases covered, no remaining failures/skips. Historical
+  no-table assertion corrected and affected Field suite7/7 rerun PASS; final M8
+  browser1/1 rerun proves retry identity also survives customer search. Clean
+  replay37 migrations/34 app tables; populated M7 upgrade and static/build gates PASS.
+- Independent read-only finance review has no remaining blocker. Normative hashes
+  unchanged8/8; no dependency additions or production/remote action. Implementation
+  commit and continuation record follow the final precommit diff/format check.
+
 ## Active authorization — M7 (2026-10-17)
 
 - User authorized the complete M7 Textile milestone, in dependency order M7.1 → M7.2 → M7.3.
