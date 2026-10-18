@@ -27,7 +27,7 @@ test("public runtime has only column grants under FORCE RLS, no SALES/schema own
     runTestSql(
       "SELECT count(*) FROM pg_class WHERE relnamespace='app'::regnamespace AND relkind='r' AND relrowsecurity AND relforcerowsecurity",
     ),
-  ).toBe("40");
+  ).toBe("42");
   expect(
     runTestSql(
       "SELECT count(*) FROM pg_roles WHERE rolname IN('app_public_runtime','app_authz_reader','app_row_locker','app_bootstrap') AND NOT rolsuper AND NOT rolbypassrls",

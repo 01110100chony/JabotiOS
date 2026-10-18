@@ -79,6 +79,26 @@ type FinanceEffect = FinanceAudit & {
   additionalIds?: string[];
   auditEvents?: FinanceAudit[];
 };
+class FinancialRegistrationRetry extends Error {}
+const financialFactCommands = [
+  "IssueReceivable",
+  "RecordManualPayment",
+  "AllocatePayment",
+  "AdjustReceivable",
+  "DebitAdjustment",
+  "CreditAdjustment",
+  "CancelReceivable",
+  "WriteOffReceivable",
+  "ReverseAdjustment",
+  "CorrectAllocation",
+  "ReleaseAllocation",
+  "VoidDuplicatePayment",
+  "CorrectDuplicatePayment",
+  "CorrectPaymentRecord",
+  "ReversePayment",
+  "RecordEffectiveReversal",
+  "RestorePayment",
+];
 export async function financeCommand(
   pool: Pool,
   input: FinanceIdentity,
@@ -89,75 +109,97 @@ export async function financeCommand(
   financeId(input.clientOperationId);
   financeId(input.correlationId);
   const hash = hashCommandRequest({ command: name, ...payload });
-  return withTransactionContext(
-    pool,
-    {
-      mode: "USER",
-      organizationId: input.organizationId,
-      userId: input.verifiedUserId,
-      commandName: name,
-    },
-    async (c) => {
-      await requireFinance(c);
-      await c.query("SELECT app_private.lock_organization()");
-      const prior = (
-        await c.query<{ request_hash: Buffer; result_ids: string[] }>(
-          "SELECT request_hash,result_ids FROM app_private.lookup_command_result($1)",
-          [input.clientOperationId],
-        )
-      ).rows[0];
-      if (prior) {
-        if (!prior.request_hash.equals(hash))
-          throw new DomainCommandError(
-            name === "IssueReceivable"
-              ? "IDEMPOTENCY_HASH_MISMATCH"
-              : "IDEMPOTENCY_CONFLICT",
+  const attempt = () =>
+    withTransactionContext(
+      pool,
+      {
+        mode: "USER",
+        organizationId: input.organizationId,
+        userId: input.verifiedUserId,
+        commandName: name,
+      },
+      async (c) => {
+        await requireFinance(c);
+        await c.query("SELECT app_private.lock_organization()");
+        const prior = (
+          await c.query<{ request_hash: Buffer; result_ids: string[] }>(
+            "SELECT request_hash,result_ids FROM app_private.lookup_command_result($1)",
+            [input.clientOperationId],
+          )
+        ).rows[0];
+        if (prior) {
+          if (!prior.request_hash.equals(hash))
+            throw new DomainCommandError(
+              name === "IssueReceivable"
+                ? "IDEMPOTENCY_HASH_MISMATCH"
+                : "IDEMPOTENCY_CONFLICT",
+            );
+          const entityId = prior.result_ids[0];
+          if (!entityId)
+            throw new DomainCommandError("INVALID_COMMAND_RECEIPT");
+          return { entityId, replayed: true, resultIds: prior.result_ids };
+        }
+        // Every financial fact has an immutable audit in its transaction. Keep
+        // registration time ordered by L-FIN even if BEGIN preceded a later
+        // transaction that acquired the root first. Check before any effect.
+        const registration = await c.query<{ current: boolean }>(
+          "SELECT NOT EXISTS(SELECT 1 FROM app.audit_events WHERE organization_id=$1 AND command_name=ANY($2::text[]) AND created_at>transaction_timestamp()) AS current",
+          [input.organizationId, financialFactCommands],
+        );
+        if (registration.rows[0]?.current !== true)
+          throw new FinancialRegistrationRetry();
+        const result = await work(c);
+        const policy = (
+          await c.query<{ id: string }>(
+            "SELECT app_private.field_retention_policy('AUDIT') AS id",
+          )
+        ).rows[0]?.id;
+        if (!policy) throw new DomainCommandError("AUDIT_POLICY_NOT_FOUND");
+        for (const event of result.auditEvents ?? [result])
+          await c.query(
+            "SELECT app_private.append_audit($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10)",
+            [
+              randomUUID(),
+              event.kind ?? "RECEIVABLE",
+              event.entityId,
+              event.event,
+              event.before ? JSON.stringify(event.before) : null,
+              JSON.stringify(event.after),
+              event.reason ?? null,
+              policy,
+              input.correlationId,
+              input.clientOperationId,
+            ],
           );
-        const entityId = prior.result_ids[0];
-        if (!entityId) throw new DomainCommandError("INVALID_COMMAND_RECEIPT");
-        return { entityId, replayed: true, resultIds: prior.result_ids };
-      }
-      const result = await work(c);
-      const policy = (
-        await c.query<{ id: string }>(
-          "SELECT app_private.field_retention_policy('AUDIT') AS id",
-        )
-      ).rows[0]?.id;
-      if (!policy) throw new DomainCommandError("AUDIT_POLICY_NOT_FOUND");
-      for (const event of result.auditEvents ?? [result])
         await c.query(
-          "SELECT app_private.append_audit($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10)",
+          "SELECT app_private.record_command_result($1,$2,$3,$4,$5::uuid[],$6)",
           [
             randomUUID(),
-            event.kind ?? "RECEIVABLE",
-            event.entityId,
-            event.event,
-            event.before ? JSON.stringify(event.before) : null,
-            JSON.stringify(event.after),
-            event.reason ?? null,
-            policy,
-            input.correlationId,
             input.clientOperationId,
+            hash,
+            result.kind ?? "RECEIVABLE",
+            [result.entityId, ...(result.additionalIds ?? [])],
+            input.correlationId,
           ],
         );
-      await c.query(
-        "SELECT app_private.record_command_result($1,$2,$3,$4,$5::uuid[],$6)",
-        [
-          randomUUID(),
-          input.clientOperationId,
-          hash,
-          result.kind ?? "RECEIVABLE",
-          [result.entityId, ...(result.additionalIds ?? [])],
-          input.correlationId,
-        ],
-      );
-      return {
-        entityId: result.entityId,
-        replayed: false,
-        resultIds: [result.entityId, ...(result.additionalIds ?? [])],
-      };
-    },
-  ).catch((error: unknown) => {
+        return {
+          entityId: result.entityId,
+          replayed: false,
+          resultIds: [result.entityId, ...(result.additionalIds ?? [])],
+        };
+      },
+    );
+  const execute = async () => {
+    for (let tries = 0; tries < 3; tries++) {
+      try {
+        return await attempt();
+      } catch (error) {
+        if (!(error instanceof FinancialRegistrationRetry)) throw error;
+      }
+    }
+    throw new DomainCommandError("RETRY_FINANCIAL_TRANSACTION");
+  };
+  return execute().catch((error: unknown) => {
     console.warn(
       JSON.stringify({
         event: "FINANCE_COMMAND_REJECTED",

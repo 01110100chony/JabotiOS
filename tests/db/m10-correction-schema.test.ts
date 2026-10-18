@@ -38,7 +38,9 @@ test("financial cutoff transactions use real REPEATABLE READ READ ONLY and clear
 });
 test("M10 exact contract prefix:40 tables, new facts forced RLS, transaction registration defaults, invoker views and no write grants", () => {
   expect(
-    runTestSql("SELECT count(*) FROM pg_tables WHERE schemaname='app'"),
+    runTestSql(
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('payment_reversals','payment_restorations')",
+    ),
   ).toBe("40");
   expect(
     runTestSql(
@@ -57,7 +59,7 @@ test("M10 exact contract prefix:40 tables, new facts forced RLS, transaction reg
   ).toBe("f");
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_reversals','payment_restorations','payment_attempts')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts')",
     ),
   ).toBe("0");
 });

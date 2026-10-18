@@ -32,7 +32,7 @@ test("M9 exact three new tenant tables, forced RLS, append-only grants and invok
   ).toBe("0");
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts','payment_reversals','payment_restorations')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts')",
     ),
   ).toBe("0");
 });

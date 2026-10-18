@@ -357,3 +357,20 @@ button,
   min-width: 0;
   max-width: 100%;
 }
+
+.payment-effects fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.payment-effects {
+  overflow-wrap: anywhere;
+}
+.payment-effects label {
+  display: block;
+}
+.payment-effects input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  margin-right: 0.5rem;
+}

@@ -65,7 +65,13 @@ export async function readPaymentBalance(
     )
   ).rows[0];
   if (!r) throw new DomainCommandError("FINANCIAL_TARGET_NOT_FOUND");
-  if (BigInt(r.unallocated_minor) < 0n || BigInt(r.allocated_minor) < 0n)
+  if (
+    BigInt(r.unallocated_minor) < 0n ||
+    BigInt(r.allocated_minor) < 0n ||
+    BigInt(r.gross_minor) < 0n ||
+    BigInt(r.reversed_minor) < 0n ||
+    BigInt(r.reversed_minor) > BigInt(r.gross_minor)
+  )
     throw new DomainCommandError("FINANCIAL_CONSERVATION");
   return r;
 }

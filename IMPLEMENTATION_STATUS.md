@@ -1,5 +1,50 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — M11 (2026-10-18)
+
+- Status: `PASS`. User authorized M11 if feasible; M10 and M11 fully passed.
+- Starting/M10 final SHA: `aff5d694b45d42374103964ee3b4a053c64163b1`, clean
+  worktree, branch `codex/m11-reversals`. Approved plan
+  `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, canonical LF SHA256
+  `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d` unchanged;
+  all normative sources retain their verified canonical identities.
+- M11.1:02 E27/E28/E29;03 T27/T29/T28 final cause XOR, reinforced payment/currency
+  FKs, FIN RLS/append-only/locking and reversal/restoration-aware balance views.
+- M11.2: ReversePayment/RecordEffectiveReversal; FIN-03/04, explicit withdrawals
+  and max(0,r-U)<=x<=min(r,A); FG-014–019/035/037–039/045.
+- M11.3: RestorePayment and explicit reuse of AllocatePayment; FIN-05;
+  FG-021/022/036/049; proof, per-origin limit, history/mobile BFF.
+- Allowed: forward migration, finance effects/queries, scoped forms/actions/page,
+  relevant DB/RLS/concurrency/golden/browser tests, evidence and continuation.
+- Acceptance: two immutable tables and final T28 shape, actual runtime isolation,
+  per-origin limits/exact balances, atomic audit/receipts, rollback/retry/races,
+  empty/populated upgrades, complete applicable regression and independent review.
+- Non-goals: PSP network/refund dispatch, dispute observations, M12 canonical
+  external identity/inbox/reconciliation, recurrence/analytics, dependencies,
+  normative changes or production/remote push/merge/deploy.
+
+### M11 final closure — PASS
+
+- M11.1/M11.2/M11.3 complete; forward migration006,42 app tables/42 migrations.
+- Unit54; DB55; RLS82; concurrency132; goldens38; production browser20 PASS:
+  381 distinct applicable cases, zero final failures/skips. Final scoped M11 RLS2/2
+  also PASS with direct WORKER and empty/invalid context assertions on both tables.
+  Empty/populated migration upgrades and DB_CHECK PASS.
+- Exact reversal bounds, specific-origin restoration, explicit new allocation,
+  atomic audit/receipts and current/T/K balances preserve every original fact.
+  Effective chronology and bounded pre-effect transaction restart prevent
+  consuming later financial facts at earlier effective/registration cutoffs.
+- Format/lint/typecheck/production build/diff PASS; mobile390x844 visually
+  inspected and full20 browser scenarios passed. Independent read-only finance
+  review PASS. Decisions FIN-009/010 and the resolved browser transport transient
+  are recorded in `docs/implementation/evidence/M11/validation.md`.
+- Changed: forward schema, finance effects/history/shared transaction/withdrawal
+  helpers, authenticated actions/forms/payment page, scoped tests and previous
+  prefix assertions, evidence/status/continuation. No dependency/normative change.
+- M12 and its52-golden Finance Gate remain next, outside this authorization.
+  Inherited M5-SEC-001/hosted pooler/release limitations remain. No production,
+  PSP, push/merge/deploy action. Final implementation SHA recorded after commit.
+
 ## Active authorization — M10, conditional M11 (2026-10-18)
 
 - User authorized continuing M10 and M11 if feasible. Status: `PASS` M10.

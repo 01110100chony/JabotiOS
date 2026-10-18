@@ -14,6 +14,7 @@ import {
   canonicalPaymentResolution,
 } from "@/server/finance/correction-queries";
 import { PaymentCorrectionForm } from "@/app/components/finance-correction-forms";
+import { PaymentEffectsPanel } from "@/app/components/payment-effects-panel";
 import { receivables } from "@/server/finance/receivable-queries";
 import { paymentReceipts } from "@/server/finance/payment-files";
 import { formatMoneyMinor } from "@/server/finance/money";
@@ -35,6 +36,10 @@ export default async function PaymentPage({
     allocationOffset?: string;
     receiptOffset?: string;
     correctionOffset?: string;
+    reversalOffset?: string;
+    restorationOffset?: string;
+    effectsReversalId?: string;
+    effectsOffset?: string;
   }>;
 }) {
   const session = await requireVerifiedSession(),
@@ -90,6 +95,9 @@ export default async function PaymentPage({
           </p>
           <p data-testid="payment-unallocated">
             Sem alocar: R$ {formatMoneyMinor(balance.unallocated_minor)}
+          </p>
+          <p data-testid="payment-reversed">
+            Principal revertido: R$ {formatMoneyMinor(balance.reversed_minor)}
           </p>
         </div>
         <Link href={`/o/${org.slug}/payments`}>Recebimentos</Link>
@@ -154,6 +162,18 @@ export default async function PaymentPage({
           ) : null}
         </section>
       ) : null}
+      <PaymentEffectsPanel
+        pool={pool}
+        q={q}
+        slug={org.slug}
+        paymentId={paymentId}
+        base={base}
+        offset={offsetOf(s.reversalOffset)}
+        restorationOffset={offsetOf(s.restorationOffset)}
+        invalidated={invalidated}
+        effectsReversalId={s.effectsReversalId ?? ""}
+        effectsOffset={offsetOf(s.effectsOffset)}
+      />
       <section className="workspace-card">
         <h2>Histórico de correções</h2>
         <ol>

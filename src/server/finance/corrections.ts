@@ -39,7 +39,7 @@ export type Correction = {
     }
 );
 export function normalizeWithdrawals(input: Withdrawal[], currency: string) {
-  if (!Array.isArray(input) || input.length > 100)
+  if (!Array.isArray(input))
     throw new DomainCommandError("INVALID_WITHDRAWALS");
   const result = input.map((w) => ({
     allocationId: financeId(w.allocationId),
@@ -92,6 +92,8 @@ export type AllocationOrigin = {
   amount_minor: string;
   remaining_minor: string;
   effective_at: string;
+  description: string;
+  public_number: string;
 };
 export async function allocationOrigins(
   c: PoolClient,
@@ -99,7 +101,7 @@ export async function allocationOrigins(
 ): Promise<AllocationOrigin[]> {
   return (
     await c.query<AllocationOrigin>(
-      "SELECT a.id,a.payment_id,a.receivable_id,a.currency,a.amount_minor::text,a.effective_at::text,(a.amount_minor-coalesce(x.amount,0))::text remaining_minor FROM app.payment_allocations a LEFT JOIN(SELECT organization_id,allocation_id,sum(amount_minor) amount FROM app.allocation_reversals GROUP BY organization_id,allocation_id)x ON x.organization_id=a.organization_id AND x.allocation_id=a.id WHERE a.payment_id=$1 ORDER BY a.id",
+      "SELECT a.id,a.payment_id,a.receivable_id,a.currency,a.amount_minor::text,a.effective_at::text,r.description,r.public_number,(a.amount_minor-coalesce(x.amount,0))::text remaining_minor FROM app.payment_allocations a JOIN app.receivables r ON r.organization_id=a.organization_id AND r.id=a.receivable_id LEFT JOIN(SELECT organization_id,allocation_id,sum(amount_minor) amount FROM app.allocation_reversals GROUP BY organization_id,allocation_id)x ON x.organization_id=a.organization_id AND x.allocation_id=a.id WHERE a.payment_id=$1 ORDER BY a.id",
       [paymentId],
     )
   ).rows;
@@ -138,18 +140,14 @@ export async function lockCorrectionScope(
   );
   await lockFinance(c, "ADJUSTMENT", adjustments);
 }
-export async function withdrawAllocations(
+export async function validateWithdrawalOrigins(
   c: PoolClient,
-  input: FinanceIdentity,
   paymentId: string,
   currency: string,
   withdrawals: Withdrawal[],
-  cause: { correctionId: string },
   effectiveAt: string,
 ) {
-  const origins = await allocationOrigins(c, paymentId),
-    events: FinanceAudit[] = [],
-    ids: string[] = [];
+  const origins = await allocationOrigins(c, paymentId);
   for (const w of withdrawals) {
     const a = origins.find((a) => a.id === w.allocationId);
     if (
@@ -158,17 +156,43 @@ export async function withdrawAllocations(
       BigInt(w.amountMinor) > BigInt(a.remaining_minor)
     )
       throw new DomainCommandError("ALLOCATION_ORIGIN_LIMIT");
-    const valid = (
-      await c.query<{ valid: boolean }>(
-        "SELECT $1::timestamptz >= $2::timestamptz AS valid",
-        [effectiveAt, a.effective_at],
-      )
-    ).rows[0]?.valid;
-    if (!valid) throw new DomainCommandError("INVALID_FINANCIAL_CHRONOLOGY");
+    if (
+      !(
+        await c.query<{ valid: boolean }>(
+          "SELECT $1::timestamptz >= $2::timestamptz valid",
+          [effectiveAt, a.effective_at],
+        )
+      ).rows[0]?.valid
+    )
+      throw new DomainCommandError("INVALID_FINANCIAL_CHRONOLOGY");
+  }
+  return origins;
+}
+export async function withdrawAllocations(
+  c: PoolClient,
+  input: FinanceIdentity,
+  paymentId: string,
+  currency: string,
+  withdrawals: Withdrawal[],
+  cause: { correctionId: string } | { reversalId: string },
+  effectiveAt: string,
+) {
+  const origins = await validateWithdrawalOrigins(
+      c,
+      paymentId,
+      currency,
+      withdrawals,
+      effectiveAt,
+    ),
+    events: FinanceAudit[] = [],
+    ids: string[] = [];
+  for (const w of withdrawals) {
+    const a = origins.find((a) => a.id === w.allocationId);
+    if (!a) throw new DomainCommandError("ALLOCATION_ORIGIN_LIMIT");
     const before = await readDebtBalance(c, a.receivable_id),
       id = randomUUID();
     await c.query(
-      "INSERT INTO app.allocation_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,allocation_id,currency,amount_minor,effective_at,correction_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10)",
+      "INSERT INTO app.allocation_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,allocation_id,currency,amount_minor,effective_at,correction_id,payment_reversal_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10,$11)",
       [
         id,
         input.organizationId,
@@ -179,14 +203,16 @@ export async function withdrawAllocations(
         currency,
         w.amountMinor,
         effectiveAt,
-        cause.correctionId,
+        "correctionId" in cause ? cause.correctionId : null,
+        "reversalId" in cause ? cause.reversalId : null,
       ],
     );
     ids.push(id);
     events.push({
       entityId: id,
       kind: "ALLOCATION_REVERSAL",
-      event: "ALLOCATION_RELEASED",
+      event:
+        "reversalId" in cause ? "ALLOCATION_REVERSED" : "ALLOCATION_RELEASED",
       before: { outstandingMinor: before.outstanding_minor },
       after: {
         paymentId,
