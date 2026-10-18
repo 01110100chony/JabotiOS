@@ -43,7 +43,8 @@
   prefix assertions, evidence/status/continuation. No dependency/normative change.
 - M12 and its52-golden Finance Gate remain next, outside this authorization.
   Inherited M5-SEC-001/hosted pooler/release limitations remain. No production,
-  PSP, push/merge/deploy action. Final implementation SHA recorded after commit.
+  PSP, push/merge/deploy action. Final implementation SHA:
+  `2c314ab5c3dcb6c2f53a46b19063a3b26868af12`.
 
 ## Active authorization — M10, conditional M11 (2026-10-18)
 

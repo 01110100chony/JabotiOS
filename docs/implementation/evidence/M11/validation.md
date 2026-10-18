@@ -137,7 +137,7 @@ receipt access. No production mutation, external PSP effect, push, merge or
 deployment is claimed.
 
 All eight normative canonical LF hashes remain unchanged; both repository
-copies of the approved plan match its expected hash. Final implementation SHA
-is recorded immediately after the atomic commit. No implementation source
+copies of the approved plan match its expected hash. Final implementation SHA:
+2c314ab5c3dcb6c2f53a46b19063a3b26868af12. No implementation source
 changed after the final production build; only stronger RLS assertions and
 documentation followed it.

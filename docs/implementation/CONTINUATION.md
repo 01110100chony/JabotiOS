@@ -41,4 +41,4 @@ on61321/61322, app3200, JABOTIOS_TEST_SUPABASE_WORKDIR and
 JABOTIOS_E2E_PRODUCTION=1; provider stopped automatically. Preserve existing
 previews3100/providers55321/56321 and unrelated containers.
 
-Final M11 implementation SHA is recorded immediately after the atomic commit.
+Final M11 implementation SHA:2c314ab5c3dcb6c2f53a46b19063a3b26868af12.
