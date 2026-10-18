@@ -118,6 +118,7 @@ export async function requestConversion(
   requestId: string;
   seriesId: string | null;
   jobId: string | null;
+  orderId: string | null;
   convertedAt: string | null;
 } | null> {
   return withTransactionContext(
@@ -133,9 +134,10 @@ export async function requestConversion(
         id: string;
         converted_series_id: string | null;
         converted_job_id: string | null;
+        converted_order_id: string | null;
         converted_at: Date | null;
       }>(
-        "SELECT id,converted_series_id,converted_job_id,converted_at FROM app.service_requests WHERE id=$1",
+        "SELECT id,converted_series_id,converted_job_id,converted_order_id,converted_at FROM app.service_requests WHERE id=$1",
         [input.requestId],
       );
       const row = r.rows[0];
@@ -144,6 +146,7 @@ export async function requestConversion(
             requestId: row.id,
             seriesId: row.converted_series_id,
             jobId: row.converted_job_id,
+            orderId: row.converted_order_id,
             convertedAt: row.converted_at?.toISOString() ?? null,
           }
         : null;
@@ -158,6 +161,7 @@ export async function acceptedExecution(
   acceptanceId: string;
   version: string;
   jobId: string | null;
+  orderId: string | null;
   convertedAt: string | null;
 } | null> {
   return withTransactionContext(
@@ -173,9 +177,10 @@ export async function acceptedExecution(
           id: string;
           version: string;
           converted_job_id: string | null;
+          converted_order_id: string | null;
           converted_at: Date | null;
         }>(
-          "SELECT id,version,converted_job_id,converted_at FROM app.quote_acceptances WHERE quote_id=$1",
+          "SELECT id,version,converted_job_id,converted_order_id,converted_at FROM app.quote_acceptances WHERE quote_id=$1",
           [input.quoteId],
         ),
         a = r.rows[0];
@@ -184,6 +189,7 @@ export async function acceptedExecution(
             acceptanceId: a.id,
             version: a.version,
             jobId: a.converted_job_id,
+            orderId: a.converted_order_id,
             convertedAt: a.converted_at?.toISOString() ?? null,
           }
         : null;

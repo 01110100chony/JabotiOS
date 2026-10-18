@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { runTestSql } from "../support/postgres";
-test("integrated M6 prefix has27 tables, file tables FORCE RLS, tenant-safe FKs and only active attachments", () => {
+test("integrated M7 prefix has33 tables, file tables FORCE RLS, tenant-safe FKs and only active attachments", () => {
   expect(
     runTestSql("SELECT count(*) FROM pg_tables WHERE schemaname='app'"),
-  ).toBe("27");
+  ).toBe("33");
   expect(
     runTestSql(
       "SELECT count(*) FROM pg_class WHERE relnamespace='app'::regnamespace AND relname IN ('stored_objects','quote_attachments') AND relrowsecurity AND relforcerowsecurity AND relowner='app_migrator'::regrole",
@@ -18,7 +18,7 @@ test("integrated M6 prefix has27 tables, file tables FORCE RLS, tenant-safe FKs 
     runTestSql(
       "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('job_attachments','visit_attachments','production_order_attachments','production_operation_attachments','payment_attachments')",
     ),
-  ).toBe("2");
+  ).toBe("4");
 });
 test("lock/storage helpers fixed search_path, revoked PUBLIC execution and no assumable helper roles", () => {
   expect(

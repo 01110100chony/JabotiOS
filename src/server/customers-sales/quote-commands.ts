@@ -862,13 +862,14 @@ export async function convertRequest(
         customer_id: string | null;
         converted_series_id: string | null;
         converted_job_id: string | null;
+        converted_order_id: string | null;
       }>(
-        "SELECT status,version,customer_id,converted_series_id,converted_job_id FROM app.service_requests WHERE id=$1 FOR UPDATE",
+        "SELECT status,version,customer_id,converted_series_id,converted_job_id,converted_order_id FROM app.service_requests WHERE id=$1 FOR UPDATE",
         [payload.requestId],
       );
       const req = r.rows[0];
       if (!req) throw new DomainCommandError("SERVICE_REQUEST_NOT_FOUND");
-      if (req.converted_job_id)
+      if (req.converted_job_id || req.converted_order_id)
         throw new DomainCommandError("DESTINATION_ALREADY_CONVERTED");
       if (
         payload.customerId &&

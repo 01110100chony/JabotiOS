@@ -21,7 +21,7 @@ beforeAll(() =>
 test("M5.1 retains its17 tables before file/Field additions and five FORCE RLS tables owned by migrator", () => {
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments','jobs','visits','job_assignments','visit_assignments','checklist_items','material_usages','job_attachments','visit_attachments')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments','jobs','visits','job_assignments','visit_assignments','checklist_items','material_usages','job_attachments','visit_attachments','production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments')",
     ),
   ).toBe("17");
   expect(
@@ -33,7 +33,7 @@ test("M5.1 retains its17 tables before file/Field additions and five FORCE RLS t
     runTestSql(
       `SELECT count(*) FROM information_schema.columns WHERE table_schema='app' AND column_name IN ('converted_job_id','converted_order_id','recurrence_occurrence_id') AND table_name IN ('service_requests','quote_series','quote_acceptances')`,
     ),
-  ).toBe("2");
+  ).toBe("4");
 });
 test("same-series supersedes and acceptance links reject another series even inside one tenant", () => {
   expect(

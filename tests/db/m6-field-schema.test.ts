@@ -2,7 +2,9 @@ import { expect, test } from "vitest";
 import { runTestSql } from "../support/postgres";
 test("M6 prefix is exactly 27 tenant tables, all forced RLS and no later capability tables", () => {
   expect(
-    runTestSql("SELECT count(*) FROM pg_tables WHERE schemaname='app'"),
+    runTestSql(
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments')",
+    ),
   ).toBe("27");
   expect(
     runTestSql(
@@ -11,7 +13,7 @@ test("M6 prefix is exactly 27 tenant tables, all forced RLS and no later capabil
   ).toBe("0");
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('production_orders','receivables','payments','recurrence_rules')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('receivables','payments','recurrence_rules')",
     ),
   ).toBe("0");
 });

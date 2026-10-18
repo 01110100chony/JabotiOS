@@ -1,5 +1,36 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — M7 (2026-10-17)
+
+- User authorized the complete M7 Textile milestone, in dependency order M7.1 → M7.2 → M7.3.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final;
+  canonical LF SHA-256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting SHA: `357d97e` (M6 closure, M4/M5/M6 PASS); branch `codex/m7-textile-operation`;
+  worktree `C:/Users/garot/.codex/worktrees/9b8b/JabotiOS`. Original clean detached checkout
+  was `5004b86`; the new branch starts directly from the completed local M6 branch.
+- All seven normative canonical hashes and all three identical plan copies reverified.
+- Status: `IN_PROGRESS`, M7.1 `PASS`; next step M7.2. Contracts: Freeze §§7/14;02 E19–22/E40–41,
+  TEXTILE-01;03 T19–22/T40–41, TEXTILE/QEVENT/OBJECT/LINK, T07/T12 conversion XOR;
+  applicable MC Textile semantics inform balances, without implementing M14 analytics.
+- M7.1: order/items/linear operations/append-only event foundation, attachments,
+  TEXTILE conversions, tenant-safe FKs, assigned WORKER access. Acceptance: real
+  PostgreSQL schema/RLS, conversion race/replay, private Storage scope and quota.
+- M7.2: named order/operation lifecycle, exact quantity/rework commands and balances;
+  acceptance: conservation, no partial transfer, no units from REWORK_PASS or skip.
+- M7.3: compensations/final loss/scope reduction/partial delivery and mobile BFF/UI;
+  acceptance: final applicable output, downstream preservation, delivery equality,
+  concurrent corrections, authenticated end-to-end flow and integrated regression.
+- Allowed surface: forward SQL migrations, execution Textile modules, existing
+  conversion and file authorization adapters, authenticated actions/pages/navigation,
+  focused DB/RLS/concurrency/Storage/unit/E2E tests and evidence. One migration writer.
+- Non-goals: finance/automatic debt, PCP/MRP/BOM/WMS, inventory, capacity, lots,
+  graph routing, dependency upgrades, production/remote operations.
+- Required gates: clean and populated upgrade, actual runtime roles and connections,
+  format/lint/typecheck/build, relevant suites, independent review, diff check;
+  evidence under `docs/implementation/evidence/M7.1`, `M7.2`, `M7.3`, `M7`.
+- Existing previews/providers belonging to M6 are preserved; use only disposable test
+  environments. Inherited release finding M5-SEC-001 remains outside M7.
+
 ## Execution authority
 
 - Authorized scope: on 2026-10-16 the user authorized autonomous implementation in independent branches/worktrees, then explicitly extended it through completion of the implementation plan: finish M4, compact continuity and proceed with M5. No new milestone confirmation is required. Release/deployment/production/LIVE actions remain separately controlled.

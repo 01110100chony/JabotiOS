@@ -313,8 +313,9 @@ export async function convertRequestToField(
           description: string;
           converted_job_id: string | null;
           converted_series_id: string | null;
+          converted_order_id: string | null;
         }>(
-          "SELECT id,version,status,customer_id,description,converted_job_id,converted_series_id FROM app.service_requests WHERE id=$1 FOR UPDATE",
+          "SELECT id,version,status,customer_id,description,converted_job_id,converted_series_id,converted_order_id FROM app.service_requests WHERE id=$1 FOR UPDATE",
           [input.requestId],
         ),
         request = r.rows[0];
@@ -334,7 +335,7 @@ export async function convertRequestToField(
           auditId: request.id,
           after: { existingJobId: request.converted_job_id },
         };
-      if (request.converted_series_id)
+      if (request.converted_series_id || request.converted_order_id)
         throw new DomainCommandError("DESTINATION_ALREADY_CONVERTED");
       checkVersion(request.version, input.expectedVersion);
       if (request.status !== "QUALIFIED")
@@ -424,10 +425,11 @@ export async function convertAcceptedQuoteToField(
           id: string;
           version: string;
           converted_job_id: string | null;
+          converted_order_id: string | null;
           presented_snapshot: unknown;
           snapshot_sha256: Buffer;
         }>(
-          "SELECT id,version,converted_job_id,presented_snapshot,snapshot_sha256 FROM app.quote_acceptances WHERE id=$1 FOR UPDATE",
+          "SELECT id,version,converted_job_id,converted_order_id,presented_snapshot,snapshot_sha256 FROM app.quote_acceptances WHERE id=$1 FOR UPDATE",
           [input.acceptanceId],
         ),
         a = r.rows[0];
@@ -441,6 +443,8 @@ export async function convertAcceptedQuoteToField(
           auditId: a.id,
           after: { existingJobId: a.converted_job_id },
         };
+      if (a.converted_order_id)
+        throw new DomainCommandError("DESTINATION_ALREADY_CONVERTED");
       checkVersion(a.version, input.expectedVersion);
       const snapshot = parseQuoteSnapshot(a.presented_snapshot);
       const jobId = await insertJob(
