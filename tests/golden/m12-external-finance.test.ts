@@ -102,9 +102,18 @@ const counts = (f: ExternalFinanceFixture) =>
     `SELECT concat_ws(',',(SELECT count(*) FROM app.payments WHERE organization_id='${f.organizationId}'),(SELECT count(*) FROM app.payment_allocations WHERE organization_id='${f.organizationId}'),(SELECT count(*) FROM app.payment_reversals WHERE organization_id='${f.organizationId}'),(SELECT count(*) FROM app.allocation_reversals WHERE organization_id='${f.organizationId}'))`,
   );
 async function claimSpecific(id: string) {
-  const claim = (await claimInbox(system)).find((row) => row.id === id);
-  if (!claim) throw Error("FIXTURE_INBOX_CLAIM_NOT_FOUND");
-  return claim;
+  // Earlier suites intentionally leave queue fixtures. Use real bounded claims
+  // and finalization, rather than assuming this delivery is in the first batch.
+  for (let batch = 0; batch < 30; batch++) {
+    const claims = await claimInbox(system);
+    const target = claims.find((claim) => claim.id === id);
+    for (const claim of claims)
+      if (claim.id !== id)
+        await finalizeInbox(system, claim, "PERMANENT", "TEST_QUEUE_DRAIN");
+    if (target) return target;
+    if (!claims.length) break;
+  }
+  throw Error("FIXTURE_INBOX_CLAIM_NOT_FOUND");
 }
 async function persist(
   f: ExternalFinanceFixture,
