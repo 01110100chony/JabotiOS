@@ -2,7 +2,7 @@
 
 ## Active authorization — M12 (2026-10-19)
 
-- Status: `IN_PROGRESS`; user requested M12 from the frontend integrated through M11.
+- Status: `PASS`; M12.1–M12.4 complete from the frontend integrated through M11.
 - Base: `codex/oficina-m11-integration`, `c144dbb`; clean starting checkout.
   Active branch `codex/m12-provider-neutral`, worktree
   `C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`. Original detached M3 checkout
@@ -31,6 +31,38 @@
 - Non-goals: real PSP/production webhook endpoint, M15 connection/attempt commands,
   recurrence/analytics, dependency changes, normative edits, production operations,
   push/merge/deploy. Existing Oficina UI and user previews must be preserved.
+
+### M12 final closure — PASS
+
+- Final implementation/test SHA: `9b1cef01a97cbd8461bba20bba4dbadc23be1ecc`.
+  Finance Gate SHA: `bc9e0744fb0f6eb891efa07125f1f79b1bee6289`,
+  `FINANCE_GATE=PASS`: all 52 unique FG IDs, zero failed/skipped; complete
+  golden suite 51/51 and concurrency suite 150/150. The only later test change
+  scopes the browser success locator; application source, SQL, financial tests,
+  runner and configuration are identical to the Finance Gate commit.
+- Unit 54, DB 63, RLS 88 PASS; clean and populated M11 upgrades, 48 tables and
+  51 migrations. Real PostgreSQL 18.6, non-superuser/non-BYPASSRLS runtime roles,
+  transaction-local context and pooled connection reuse. DB_CHECK PASS.
+- Browser: all 25 inherited scenarios passed the complete production regression;
+  the corrected M12 scenario passed its focused repeat, for 26 distinct cases.
+  Four real PNGs at 320/390/768/1440 were visually inspected, without overflow.
+  Total 432 distinct applicable cases passed; repeated runs are not extra cases.
+- Format/lint/typecheck/build/diff PASS. Independent finance/RLS/operations
+  review and scoped action/test corrections reviewed; no remaining active-M12
+  finding, TODO, skipped invariant or Freeze conflict.
+- Changed: nine forward migrations; finance provider port, canonical identity,
+  observations/reconciliation/queries; inbox/processor; transaction context and
+  same-handle financial writers; scoped Oficina actions/forms/pages/navigation;
+  schema/upgrade/RLS/golden/concurrency/browser tests and prefix assertions;
+  Finance Gate runner and evidence. Dependencies, normative texts and old
+  migrations unchanged. Decisions FIN-011–015 recorded in validation evidence.
+- Evidence: `docs/implementation/evidence/M12/validation.md`,
+  `finance-gate.json`, `normative-identities.json`, `screenshots/`.
+  Full reports/logs are retained locally and backed up under
+  `TEMP/jabotios-m12-evidence-b3e3` to survive Playwright output cleanup.
+- No real PSP adapter/endpoint, M13 recurrence, M14 analytics or M16 policy
+  adoption/release is claimed. Inherited M5-SEC-001/hosted-pooler requirements
+  remain later gates. Existing previews preserved; no push/merge/tag/deploy.
 
 ## Active authorization — M11 (2026-10-18)
 

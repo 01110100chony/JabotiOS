@@ -1,6 +1,6 @@
 # Continuation — M12 on the integrated Oficina frontend
 
-M12 is IN_PROGRESS on `codex/m12-provider-neutral`, worktree
+M12 is PASS on `codex/m12-provider-neutral`, worktree
 `C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`, from the clean integrated
 M11/Oficina base `c144dbbb53b1f28f97cd65fc82642855476202d0`. User authorized
 continuation and careful completion on 2026-10-19. Approved plan remains
@@ -15,12 +15,23 @@ The integrated database has 48 tables and 51 migrations. A test-only fake
 provider proves adapter behavior; no production PSP endpoint or adapter is
 enabled. Manual finance remains functional independently.
 
-Final regression and the committed-SHA M12.4 Finance Gate are pending. Do not
-claim PASS until 52 unique FG IDs pass against actual transactions with zero
-failure/skip. Run shared suites sequentially in the disposable PostgreSQL
+Final implementation/test SHA `9b1cef01a97cbd8461bba20bba4dbadc23be1ecc`.
+M12.4 Finance Gate PASS at `bc9e0744fb0f6eb891efa07125f1f79b1bee6289`:
+52 unique FG IDs, zero failure/skip, 51 golden tests and 150 concurrency tests.
+Only the browser feedback locator changed afterward; application/SQL/financial
+tests/runner/config remain identical. Unit 54, DB 63, RLS 88, DB_CHECK and all
+static/build gates passed. Production browser regression passed all 25 inherited
+cases; the corrected M12 case passed its focused repeat. Total 432 distinct cases
+passed. Four M12 PNGs at 320/390/768/1440 were visually inspected without overflow.
+
+Run shared suites sequentially in the disposable PostgreSQL
 namespace `jabotios-m12-b3e3-test`, port 54351, DOCKER_CONTEXT=default. Browser
 tests use TEMP/jabotios-m12-e2e-b3e3, API64321/DB64322/application3240. Preserve
 all pre-existing previews, especially the user-reviewed M11 application3221.
+The disposable M12 browser provider was stopped after verification. Reports/logs
+are backed up under TEMP/jabotios-m12-evidence-b3e3 because Playwright clears its
+output directory. The committed Finance Gate manifest retains every FG mapping
+and concurrency result. Subsequent closure changes are documentation/evidence only.
 
 No production mutation, real PSP effect, push, merge, tag or deploy is authorized.
 M13 recurrence, M14 analytics and M16 retention adoption/release remain later
