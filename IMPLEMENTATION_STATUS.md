@@ -894,3 +894,18 @@ only and records this code revision for reproducibility.
   only; no additional code or test changes after the validated implementation.
 - M8 was not started. Inherited M5-SEC-001 and hosted release evidence remain outside
   M7. No unresolved M7 invariant, silent fallback or skipped acceptance criterion.
+
+### UI-M11 — IN_PROGRESS (2026-10-18)
+
+- User authorized visual integration between M11 and M12, including local commits.
+- Starting SHA a9344c42abffdc9dbdeb9dcfe873a460826f4993; branch codex/oficina-m11-integration.
+- Main plan docs/implementation/06_IMPLEMENTATION_PLAN.md v1.1-final, canonical LF
+  SHA256 6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d.
+- Bounded plan: docs/implementation/UI_M11_INTEGRATION_PLAN.md. All eight normative
+  hashes verified. Source worktrees clean; refs match the user-provided SHAs.
+- Integrate UI-01 on the functional M11 base; preserve commands, queries, L-FIN,
+  chronology, role/tenant restrictions, pagination and financial form recovery.
+- Allowed surface src/app, UI tests, local harness and implementation evidence.
+  No server/schema semantics, normative documents, dependencies or M12+ changes.
+- Coordinator owns ledger/integration; read-only scout reviews route coverage.
+- Verification and closure pending; no gate or milestone reclassification claimed.
