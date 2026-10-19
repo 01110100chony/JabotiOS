@@ -1,3 +1,4 @@
+import { testDatabaseUrl } from "../support/postgres";
 import { readFile, readdir } from "node:fs/promises";
 import { randomUUID, createHash } from "node:crypto";
 import { Pool } from "pg";
@@ -37,21 +38,20 @@ async function database(
   work: (admin: Pool, user: Pool, system: Pool) => Promise<void>,
 ) {
   const root = new Pool({
-      connectionString:
-        "postgresql://jabotios_test:jabotios_test@127.0.0.1:54331/jabotios_test",
+      connectionString: testDatabaseUrl("jabotios_test"),
     }),
     name = `jabotios_m6_upgrade_${randomUUID().replaceAll("-", "")}`;
   if (!/^jabotios_m6_upgrade_[a-f0-9]{32}$/u.test(name))
     throw Error("INVALID_TEST_DATABASE_NAME");
   await root.query(`CREATE DATABASE ${name}`);
   const admin = new Pool({
-      connectionString: `postgresql://jabotios_test:jabotios_test@127.0.0.1:54331/${name}`,
+      connectionString: testDatabaseUrl("jabotios_test", name),
     }),
     user = new Pool({
-      connectionString: `postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/${name}`,
+      connectionString: testDatabaseUrl("app_user_runtime", name),
     }),
     system = new Pool({
-      connectionString: `postgresql://app_system_runtime:jabotios_test@127.0.0.1:54331/${name}`,
+      connectionString: testDatabaseUrl("app_system_runtime", name),
     });
   try {
     await admin.query(

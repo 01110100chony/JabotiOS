@@ -1,3 +1,4 @@
+import { testDatabaseUrl } from "./postgres";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { createOrganization } from "../../src/server/access/organization-commands";
@@ -6,7 +7,7 @@ import { withTransactionContext } from "../../src/server/db/transaction-context"
 import { runTestSql } from "./postgres";
 export function runtimePool(mode: "user" | "system" | "public", max = 3) {
   return new Pool({
-    connectionString: `postgresql://app_${mode}_runtime:jabotios_test@127.0.0.1:54331/jabotios_test`,
+    connectionString: testDatabaseUrl(`app_${mode}_runtime`),
     max,
   });
 }

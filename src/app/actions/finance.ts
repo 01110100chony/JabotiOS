@@ -32,10 +32,6 @@ export async function issueReceivableAction(form: FormData) {
   else if (kind === "QUOTE" || kind === "JOB" || kind === "PRODUCTION_ORDER")
     source = { kind, id: field(form, "sourceId") };
   else redirect(`${back}?error=INVALID_SOURCE`);
-  const failureBack =
-    source.kind === "MANUAL"
-      ? `${back}?`
-      : `${back}?sourceKind=${source.kind}&sourceId=${encodeURIComponent(source.id)}&`;
   const identity = {
     organizationId: org.id,
     verifiedUserId: session.userId,
@@ -71,10 +67,12 @@ export async function issueReceivableAction(form: FormData) {
       /^[A-Z][A-Z0-9_]{0,99}$/u.test(e.code)
         ? e.code
         : "COMMAND_FAILED";
-    redirect(
-      `${failureBack}${source.kind === "MANUAL" ? `originKey=${encodeURIComponent(source.key)}&` : ""}retryOperation=${identity.clientOperationId}&error=${encodeURIComponent(code)}`,
-    );
+    return { error: code };
   }
   revalidatePath(back);
-  redirect(`${back}?issued=${id}`);
+  return {
+    error: "",
+    nextOperationId: randomUUID(),
+    redirectTo: `${back}?issued=${id}`,
+  };
 }

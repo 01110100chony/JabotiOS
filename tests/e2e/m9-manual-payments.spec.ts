@@ -14,6 +14,7 @@ test("M9 mobile: unallocated→partial→paid, preserved error retry and private
   await expect(page).toHaveURL(/\/organizations/u);
   const name = `Cliente pagamento ${Date.now()}`;
   await page.goto("/o/equipe-unica/customers");
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("PERSON");
   await page
@@ -93,7 +94,7 @@ test("M9 mobile: unallocated→partial→paid, preserved error retry and private
     "Sem alocar: R$ 0,00",
   );
   await expect(
-    page.getByText("Pagamento totalmente alocado.", { exact: true }),
+    page.getByText("Sem saldo disponível para nova alocação.", { exact: true }),
   ).toBeVisible();
   const png = await sharp({
     create: { width: 3000, height: 2000, channels: 3, background: "#166534" },

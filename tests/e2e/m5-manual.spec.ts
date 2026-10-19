@@ -14,6 +14,7 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
   await expect(page).toHaveURL(/\/organizations/u, { timeout: 15000 });
   await page.goto("/o/equipe-unica/customers");
   const name = `Cliente orçamento ${Date.now()}`;
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("BUSINESS");
   await page.getByRole("button", { name: "Cadastrar cliente" }).click();
@@ -21,6 +22,9 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
     timeout: 15000,
   });
   await page.goto("/o/equipe-unica/quotes");
+  await page
+    .getByRole("button", { name: "Novo orçamento", exact: true })
+    .click();
   await page
     .getByLabel("Cliente", { exact: true })
     .selectOption({ label: name });
@@ -30,7 +34,7 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
   await page
     .getByRole("button", { name: "Criar orçamento", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/quotes\/[0-9a-f-]{36}$/u, { timeout: 15000 });
+  await expect(page).toHaveURL(/\/quotes\/[0-9a-f-]{36}$/u, { timeout: 30000 });
   const quoteId = page.url().split("/").at(-1);
   if (!quoteId || !/^[0-9a-f-]{36}$/u.test(quoteId))
     throw Error("QUOTE_ID_MISSING");

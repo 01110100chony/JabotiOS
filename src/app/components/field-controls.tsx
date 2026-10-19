@@ -1,3 +1,4 @@
+import { OperationKey } from "./operation-key";
 export function FieldHidden({
   slug,
   jobId,
@@ -14,11 +15,7 @@ export function FieldHidden({
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="jobId" value={jobId} />
       <input type="hidden" name="expectedVersion" value={version} />
-      <input
-        type="hidden"
-        name="clientOperationId"
-        value={crypto.randomUUID()}
-      />
+      <OperationKey initialValue={crypto.randomUUID()} />
       {visitId ? <input type="hidden" name="visitId" value={visitId} /> : null}
     </>
   );

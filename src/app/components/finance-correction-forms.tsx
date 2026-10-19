@@ -1,11 +1,14 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { useRecoverableActionState } from "./use-recoverable-action";
+import { useEffect, useState } from "react";
 import {
   adjustReceivableAction,
   correctPaymentAction,
   type CorrectionFormState,
 } from "@/app/actions/finance-corrections";
 const messages: Record<string, string> = {
+  UNCERTAIN_RESULT:
+    "Não foi possível confirmar o resultado. Confira o histórico e repita esta mesma operação para confirmar, sem duplicar o registro.",
   EXCEEDS_OUTSTANDING: "O valor supera o saldo exigível.",
   CANCEL_REQUIRES_FULL_OUTSTANDING: "Cancele o saldo exigível completo.",
   ALLOCATION_ORIGIN_LIMIT: "A alocação não possui esse saldo disponível.",
@@ -71,9 +74,12 @@ export function AdjustmentForm({
   originals: { id: string; label: string }[];
   releases: { id: string; label: string }[];
 }) {
-  const [state, action, pending] = useActionState(adjustReceivableAction, {
-      error: "",
-    }),
+  const [state, action, pending] = useRecoverableActionState(
+      adjustReceivableAction,
+      {
+        error: "",
+      },
+    ),
     [kind, setKind] = useState("CREDIT"),
     [currentOperation, setOperation] = useState(operationId);
   useEffect(() => {
@@ -89,76 +95,92 @@ export function AdjustmentForm({
       onReset={(event) => event.preventDefault()}
       className="stack-form"
     >
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="receivableId" value={receivableId} />
-      <input type="hidden" name="clientOperationId" value={currentOperation} />
-      <Result state={state} />
-      <label>
-        Tipo de ajuste
-        <select
-          name="kind"
-          aria-label="Tipo de ajuste"
-          value={kind}
-          onChange={(e) => setKind(e.target.value)}
-        >
-          <option value="CREDIT">Crédito comercial</option>
-          <option value="DEBIT">Nova obrigação autorizada</option>
-          <option value="CANCEL">Cancelar saldo exigível</option>
-          <option value="WRITE_OFF">Baixa por perda</option>
-          <option value="ADJUSTMENT_REVERSAL">Reverter ajuste anterior</option>
-        </select>
-      </label>
-      {kind === "ADJUSTMENT_REVERSAL" ? (
+      <fieldset
+        className="command-fields"
+        disabled={pending || state.error === "UNCERTAIN_RESULT"}
+      >
+        <input type="hidden" name="slug" value={slug} />
+        <input type="hidden" name="receivableId" value={receivableId} />
+        <input
+          type="hidden"
+          name="clientOperationId"
+          value={currentOperation}
+        />
+        <Result state={state} />
         <label>
-          Ajuste original
+          Tipo de ajuste
           <select
-            name="originalAdjustmentId"
-            aria-label="Ajuste original"
-            required
+            name="kind"
+            aria-label="Tipo de ajuste"
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
           >
-            <option value="">Selecione</option>
-            {originals.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.label}
-              </option>
-            ))}
+            <option value="CREDIT">Crédito comercial</option>
+            <option value="DEBIT">Nova obrigação autorizada</option>
+            <option value="CANCEL">Cancelar saldo exigível</option>
+            <option value="WRITE_OFF">Baixa por perda</option>
+            <option value="ADJUSTMENT_REVERSAL">
+              Reverter ajuste anterior
+            </option>
           </select>
         </label>
-      ) : null}
-      <Proof />
-      {releases.length ? (
-        <>
+        {kind === "ADJUSTMENT_REVERSAL" ? (
           <label>
-            Liberação junto ao ajuste (opcional)
+            Ajuste original
             <select
-              name="releaseOrigin"
-              aria-label="Liberação junto ao ajuste (opcional)"
+              name="originalAdjustmentId"
+              aria-label="Ajuste original"
+              required
             >
-              <option value="">Sem liberação</option>
-              {releases.map((a) => (
+              <option value="">Selecione</option>
+              {originals.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.label}
                 </option>
               ))}
             </select>
           </label>
-          <label>
-            Valor a liberar em centavos
-            <input
-              name="releaseAmountMinor"
-              inputMode="numeric"
-              pattern="[0-9]+"
-            />
-          </label>
-          <p>
-            A liberação e o ajuste serão registrados juntos. O dinheiro
-            permanece sem alocar.
-          </p>
-        </>
+        ) : null}
+        <Proof />
+        {releases.length ? (
+          <>
+            <label>
+              Liberação junto ao ajuste (opcional)
+              <select
+                name="releaseOrigin"
+                aria-label="Liberação junto ao ajuste (opcional)"
+              >
+                <option value="">Sem liberação</option>
+                {releases.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Valor a liberar em centavos
+              <input
+                name="releaseAmountMinor"
+                inputMode="numeric"
+                pattern="[0-9]+"
+              />
+            </label>
+            <p>
+              A liberação e o ajuste serão registrados juntos. O dinheiro
+              permanece sem alocar.
+            </p>
+          </>
+        ) : null}
+        <button disabled={pending}>
+          {pending ? "Registrando…" : "Registrar ajuste"}
+        </button>
+      </fieldset>
+      {state.error === "UNCERTAIN_RESULT" ? (
+        <button type="submit" disabled={pending}>
+          Repetir mesma operação
+        </button>
       ) : null}
-      <button disabled={pending}>
-        {pending ? "Registrando…" : "Registrar ajuste"}
-      </button>
     </form>
   );
 }
@@ -177,9 +199,12 @@ export function PaymentCorrectionForm({
   debts: { id: string; label: string }[];
   canonical: { id: string; label: string }[];
 }) {
-  const [state, action, pending] = useActionState(correctPaymentAction, {
-      error: "",
-    }),
+  const [state, action, pending] = useRecoverableActionState(
+      correctPaymentAction,
+      {
+        error: "",
+      },
+    ),
     [kind, setKind] = useState("RELEASE_ALLOCATION"),
     [currentOperation, setOperation] = useState(operationId);
   useEffect(() => {
@@ -195,101 +220,120 @@ export function PaymentCorrectionForm({
       onReset={(event) => event.preventDefault()}
       className="stack-form"
     >
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="paymentId" value={paymentId} />
-      <input type="hidden" name="clientOperationId" value={currentOperation} />
-      <Result state={state} />
-      <label>
-        Correção
-        <select
-          name="kind"
-          aria-label="Correção"
-          value={kind}
-          onChange={(e) => setKind(e.target.value)}
-        >
-          <option value="RELEASE_ALLOCATION">Liberar alocação</option>
-          <option value="REALLOCATE">Realocar para outra obrigação</option>
-          <option value="VOID_DUPLICATE">Invalidar registro duplicado</option>
-        </select>
-      </label>
-      <p>
-        O dinheiro confirmado permanece preservado. A duplicata exige prova e
-        seu valor bruto integral.
-      </p>
-      {kind !== "VOID_DUPLICATE" ? (
+      <fieldset
+        className="command-fields"
+        disabled={pending || state.error === "UNCERTAIN_RESULT"}
+      >
+        <input type="hidden" name="slug" value={slug} />
+        <input type="hidden" name="paymentId" value={paymentId} />
+        <input
+          type="hidden"
+          name="clientOperationId"
+          value={currentOperation}
+        />
+        <Result state={state} />
         <label>
-          Alocação de origem
-          <select name="allocationId" aria-label="Alocação de origem" required>
-            <option value="">Selecione</option>
-            {allocations.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <label>
-          Recebimento canônico
+          Correção
           <select
-            name="canonicalPaymentId"
-            aria-label="Recebimento canônico"
-            required
+            name="kind"
+            aria-label="Correção"
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
           >
-            <option value="">Selecione</option>
-            {canonical.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.label}
-              </option>
-            ))}
+            <option value="RELEASE_ALLOCATION">Liberar alocação</option>
+            <option value="REALLOCATE">Realocar para outra obrigação</option>
+            <option value="VOID_DUPLICATE">Invalidar registro duplicado</option>
           </select>
         </label>
-      )}
-      {kind !== "RELEASE_ALLOCATION" ? (
-        <>
+        <p>
+          O dinheiro confirmado permanece preservado. A duplicata exige prova e
+          seu valor bruto integral.
+        </p>
+        {kind !== "VOID_DUPLICATE" ? (
           <label>
-            Obrigação de destino{kind === "VOID_DUPLICATE" ? " (opcional)" : ""}
+            Alocação de origem
             <select
-              name="destinationReceivableId"
-              aria-label={
-                kind === "VOID_DUPLICATE"
-                  ? "Obrigação de destino (opcional)"
-                  : "Obrigação de destino"
-              }
-              required={kind === "REALLOCATE"}
+              name="allocationId"
+              aria-label="Alocação de origem"
+              required
             >
               <option value="">Selecione</option>
-              {debts.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.label}
+              {allocations.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
                 </option>
               ))}
             </select>
           </label>
+        ) : (
           <label>
-            Motivo para terceiro (se aplicável)
-            <input name="thirdPartyReason" />
+            Recebimento canônico
+            <select
+              name="canonicalPaymentId"
+              aria-label="Recebimento canônico"
+              required
+            >
+              <option value="">Selecione</option>
+              {canonical.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
           </label>
+        )}
+        {kind !== "RELEASE_ALLOCATION" ? (
+          <>
+            <label>
+              Obrigação de destino
+              {kind === "VOID_DUPLICATE" ? " (opcional)" : ""}
+              <select
+                name="destinationReceivableId"
+                aria-label={
+                  kind === "VOID_DUPLICATE"
+                    ? "Obrigação de destino (opcional)"
+                    : "Obrigação de destino"
+                }
+                required={kind === "REALLOCATE"}
+              >
+                <option value="">Selecione</option>
+                {debts.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Motivo para terceiro (se aplicável)
+              <input name="thirdPartyReason" />
+            </label>
+            <label>
+              Evidência para terceiro (se aplicável)
+              <input name="thirdPartyEvidence" />
+            </label>
+          </>
+        ) : null}
+        <Proof />
+        {kind === "VOID_DUPLICATE" ? (
           <label>
-            Evidência para terceiro (se aplicável)
-            <input name="thirdPartyEvidence" />
+            Valor a reaplicar em centavos (se escolher destino)
+            <input
+              name="allocationAmountMinor"
+              inputMode="numeric"
+              pattern="[0-9]+"
+            />
           </label>
-        </>
+        ) : null}
+        <button disabled={pending}>
+          {pending ? "Registrando…" : "Registrar correção"}
+        </button>
+      </fieldset>
+      {state.error === "UNCERTAIN_RESULT" ? (
+        <button type="submit" disabled={pending}>
+          Repetir mesma operação
+        </button>
       ) : null}
-      <Proof />
-      {kind === "VOID_DUPLICATE" ? (
-        <label>
-          Valor a reaplicar em centavos (se escolher destino)
-          <input
-            name="allocationAmountMinor"
-            inputMode="numeric"
-            pattern="[0-9]+"
-          />
-        </label>
-      ) : null}
-      <button disabled={pending}>
-        {pending ? "Registrando…" : "Registrar correção"}
-      </button>
     </form>
   );
 }

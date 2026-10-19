@@ -1,3 +1,6 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -94,31 +97,20 @@ export default async function CustomersPage({
         </Link>
       </header>
 
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
-
       {error ? (
         <div className="form-message" role="alert">
           Ocorreu um erro ao processar o cliente ({error}).
         </div>
       ) : null}
 
-      <section className="workspace-card" aria-labelledby="new-customer-title">
-        <h2 id="new-customer-title">Novo cliente</h2>
-        <form action={createCustomerAction} className="stack-form">
+      <CreatePanel title="Novo cliente" trigger="Novo cliente">
+        <CommandForm
+          messages={{}}
+          action={createCustomerAction}
+          className="stack-form"
+        >
           <input type="hidden" name="slug" value={organization.slug} />
-          <input
-            type="hidden"
-            name="clientOperationId"
-            value={crypto.randomUUID()}
-          />
+          <OperationKey initialValue={crypto.randomUUID()} />
 
           <div>
             <label htmlFor="displayName">Nome / Razão Social *</label>
@@ -170,9 +162,9 @@ export default async function CustomersPage({
             />
           </div>
 
-          <button type="submit">Cadastrar cliente</button>
-        </form>
-      </section>
+          <SubmitButton>Cadastrar cliente</SubmitButton>
+        </CommandForm>
+      </CreatePanel>
 
       <section className="workspace-card" aria-labelledby="search-title">
         <h2 id="search-title">Buscar clientes</h2>
@@ -205,11 +197,17 @@ export default async function CustomersPage({
                       {c.display_name}
                     </Link>
                   </strong>
-                  <span className="badge">{c.kind}</span>
+                  <span className="badge">
+                    {c.kind === "BUSINESS" ? "Empresa" : "Pessoa física"}
+                  </span>
                   <span
                     className={`badge ${c.status === "ACTIVE" ? "badge-open" : "badge-closed"}`}
                   >
-                    {c.status}
+                    {c.status === "ACTIVE"
+                      ? "Ativo"
+                      : c.status === "ARCHIVED"
+                        ? "Arquivado"
+                        : "Anonimizado"}
                   </span>
                 </div>
                 <div className="supporting-copy">

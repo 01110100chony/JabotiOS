@@ -1,4 +1,4 @@
-import { runCompose, runSql } from "./docker-postgres.mjs";
+import { runCompose, runSql, testProject } from "./docker-postgres.mjs";
 
 runCompose(["down", "--volumes", "--remove-orphans"]);
 runCompose(["up", "--detach", "--wait", "--wait-timeout", "90"]);
@@ -26,5 +26,5 @@ for (let attempt = 1; ; attempt += 1) {
 }
 
 process.stdout.write(
-  "DB_RESET_TEST=PASS project=jabotios-m1-test provider_fixture=auth.users\n",
+  `DB_RESET_TEST=PASS project=${testProject} provider_fixture=auth.users\n`,
 );

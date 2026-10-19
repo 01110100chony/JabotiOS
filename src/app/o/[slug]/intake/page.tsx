@@ -1,3 +1,7 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
+import { textileErrors } from "@/app/components/textile-controls";
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { convertRequestToQuoteAction } from "@/app/actions/quotes";
 import { convertRequestToFieldAction } from "@/app/actions/field";
@@ -120,17 +124,6 @@ export default async function IntakePage({
         </Link>
       </header>
 
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        <Link href={`/o/${organization.slug}/quotes`}>Orçamentos</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
-
       {error ? (
         <div className="form-message" role="alert">
           Ocorreu um erro: {error}
@@ -138,15 +131,14 @@ export default async function IntakePage({
       ) : null}
 
       {/* Formulário de nova demanda */}
-      <section className="workspace-card" aria-labelledby="new-request-title">
-        <h2 id="new-request-title">Nova demanda</h2>
-        <form action={createServiceRequestAction} className="stack-form">
+      <CreatePanel title="Nova demanda" trigger="Nova demanda">
+        <CommandForm
+          messages={{}}
+          action={createServiceRequestAction}
+          className="stack-form"
+        >
           <input type="hidden" name="slug" value={organization.slug} />
-          <input
-            type="hidden"
-            name="clientOperationId"
-            value={crypto.randomUUID()}
-          />
+          <OperationKey initialValue={crypto.randomUUID()} />
 
           <div>
             <label htmlFor="description">Descrição da demanda *</label>
@@ -184,9 +176,9 @@ export default async function IntakePage({
             </select>
           </div>
 
-          <button type="submit">Registrar demanda</button>
-        </form>
-      </section>
+          <SubmitButton>Registrar demanda</SubmitButton>
+        </CommandForm>
+      </CreatePanel>
 
       {/* Lista de demandas com filtro de status */}
       <section className="workspace-card" aria-labelledby="list-title">
@@ -205,19 +197,19 @@ export default async function IntakePage({
               className={`badge ${!statusFilter ? "badge-qualified" : ""}`}
               href={`/o/${organization.slug}/intake`}
             >
-              Todas abertas
+              Em aberto
             </Link>
             <Link
               className={`badge ${statusFilter === "OPEN" ? "badge-open" : ""}`}
               href={`/o/${organization.slug}/intake?status=OPEN`}
             >
-              Apenas Novas (OPEN)
+              Novas
             </Link>
             <Link
               className={`badge ${statusFilter === "QUALIFIED" ? "badge-qualified" : ""}`}
               href={`/o/${organization.slug}/intake?status=QUALIFIED`}
             >
-              Apenas Qualificadas (QUALIFIED)
+              Qualificadas
             </Link>
           </div>
         </div>
@@ -232,9 +224,29 @@ export default async function IntakePage({
                   <span
                     className={`badge ${req.status === "OPEN" ? "badge-open" : req.status === "QUALIFIED" ? "badge-qualified" : "badge-closed"}`}
                   >
-                    {req.status}
+                    {
+                      {
+                        OPEN: "Nova",
+                        QUALIFIED: "Qualificada",
+                        CONVERTED: "Convertida",
+                        CLOSED: "Encerrada",
+                      }[req.status]
+                    }
                   </span>
-                  <span className="badge">{req.source}</span>
+                  <span className="badge">
+                    {
+                      {
+                        PHONE: "Telefone",
+                        IN_PERSON: "Presencial",
+                        EMAIL: "E-mail",
+                        WHATSAPP_LINK: "WhatsApp",
+                        REFERRAL: "Indicação",
+                        MANUAL: "Balcão",
+                        RECURRENCE: "Recorrência",
+                        IMPORT: "Importação",
+                      }[req.source]
+                    }
+                  </span>
                   <strong>{req.description}</strong>
                 </div>
 
@@ -263,17 +275,17 @@ export default async function IntakePage({
                 {/* Ações disponíveis: Qualificar (se OPEN) e Fechar */}
                 <div className="action-row">
                   {req.status === "OPEN" ? (
-                    <form action={qualifyRequestAction} className="inline-form">
+                    <CommandForm
+                      messages={{}}
+                      action={qualifyRequestAction}
+                      className="inline-form"
+                    >
                       <input
                         type="hidden"
                         name="slug"
                         value={organization.slug}
                       />
-                      <input
-                        type="hidden"
-                        name="clientOperationId"
-                        value={crypto.randomUUID()}
-                      />
+                      <OperationKey initialValue={crypto.randomUUID()} />
                       <input type="hidden" name="requestId" value={req.id} />
                       <input
                         type="hidden"
@@ -282,6 +294,7 @@ export default async function IntakePage({
                       />
                       {!req.customerId ? (
                         <select
+                          aria-label="Cliente para qualificar a demanda"
                           name="customerId"
                           defaultValue=""
                           style={{
@@ -308,11 +321,12 @@ export default async function IntakePage({
                       >
                         Qualificar demanda
                       </button>
-                    </form>
+                    </CommandForm>
                   ) : null}
 
                   {req.status === "QUALIFIED" ? (
-                    <form
+                    <CommandForm
+                      messages={{}}
                       action={convertRequestToQuoteAction}
                       className="inline-form"
                     >
@@ -327,11 +341,7 @@ export default async function IntakePage({
                         name="expectedVersion"
                         value={req.version}
                       />
-                      <input
-                        type="hidden"
-                        name="clientOperationId"
-                        value={crypto.randomUUID()}
-                      />
+                      <OperationKey initialValue={crypto.randomUUID()} />
                       {!req.customerId ? (
                         <>
                           <label htmlFor={`quote-customer-${req.id}`}>
@@ -351,12 +361,13 @@ export default async function IntakePage({
                         </>
                       ) : null}
                       <button type="submit">Criar orçamento da demanda</button>
-                    </form>
+                    </CommandForm>
                   ) : null}
                   {req.status === "QUALIFIED" ? (
                     <details>
                       <summary>Criar produção têxtil da demanda</summary>
-                      <form
+                      <CommandForm
+                        messages={textileErrors}
                         action={convertRequestToTextileAction}
                         className="stack-form"
                       >
@@ -405,20 +416,89 @@ export default async function IntakePage({
                         <TextileItemFields prefix={`request-${req.id}`} />
                         <TextileRouteFields prefix={`request-${req.id}`} />
                         <button>Criar ordem da demanda</button>
-                      </form>
+                      </CommandForm>
                     </details>
                   ) : null}
                   {req.status === "OPEN" || req.status === "QUALIFIED" ? (
                     req.status === "QUALIFIED" ? (
-                      <form
-                        action={convertRequestToFieldAction}
-                        className="stack-form"
+                      <details className="inline-disclosure">
+                        <summary>Preparar serviço da demanda</summary>
+                        <CommandForm
+                          messages={{}}
+                          action={convertRequestToFieldAction}
+                          className="stack-form"
+                        >
+                          <input
+                            type="hidden"
+                            name="slug"
+                            value={organization.slug}
+                          />
+                          <input
+                            type="hidden"
+                            name="requestId"
+                            value={req.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={req.version}
+                          />
+                          <OperationKey initialValue={crypto.randomUUID()} />
+                          {!req.customerId ? (
+                            <>
+                              <label htmlFor={`field-customer-${req.id}`}>
+                                Cliente do serviço
+                              </label>
+                              <select
+                                id={`field-customer-${req.id}`}
+                                name="customerId"
+                                required
+                              >
+                                {customers.map((c) => (
+                                  <option key={c.id} value={c.id}>
+                                    {c.display_name}
+                                  </option>
+                                ))}
+                              </select>
+                            </>
+                          ) : null}
+                          <label htmlFor={`field-title-${req.id}`}>
+                            Título do serviço
+                          </label>
+                          <input
+                            id={`field-title-${req.id}`}
+                            name="title"
+                            required
+                            defaultValue="Serviço da demanda"
+                            maxLength={200}
+                          />
+                          <label htmlFor={`field-address-${req.id}`}>
+                            Endereço do serviço
+                          </label>
+                          <textarea
+                            id={`field-address-${req.id}`}
+                            name="addressSnapshot"
+                            maxLength={10000}
+                          />
+                          <button>Criar serviço da demanda</button>
+                        </CommandForm>
+                      </details>
+                    ) : null
+                  ) : null}
+                  {req.status === "OPEN" || req.status === "QUALIFIED" ? (
+                    <details className="inline-disclosure">
+                      <summary>Encerrar demanda</summary>
+                      <CommandForm
+                        messages={{}}
+                        action={closeRequestAction}
+                        className="inline-form"
                       >
                         <input
                           type="hidden"
                           name="slug"
                           value={organization.slug}
                         />
+                        <OperationKey initialValue={crypto.randomUUID()} />
                         <input type="hidden" name="requestId" value={req.id} />
                         <input
                           type="hidden"
@@ -426,91 +506,29 @@ export default async function IntakePage({
                           value={req.version}
                         />
                         <input
-                          type="hidden"
-                          name="clientOperationId"
-                          value={crypto.randomUUID()}
+                          name="reason"
+                          type="text"
+                          placeholder="Motivo do encerramento (opcional)"
+                          style={{
+                            minHeight: "2.2rem",
+                            fontSize: "0.85rem",
+                            padding: "0.2rem 0.5rem",
+                          }}
                         />
-                        {!req.customerId ? (
-                          <>
-                            <label htmlFor={`field-customer-${req.id}`}>
-                              Cliente do serviço
-                            </label>
-                            <select
-                              id={`field-customer-${req.id}`}
-                              name="customerId"
-                              required
-                            >
-                              {customers.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {c.display_name}
-                                </option>
-                              ))}
-                            </select>
-                          </>
-                        ) : null}
-                        <label htmlFor={`field-title-${req.id}`}>
-                          Título do serviço
-                        </label>
-                        <input
-                          id={`field-title-${req.id}`}
-                          name="title"
-                          required
-                          defaultValue="Serviço da demanda"
-                          maxLength={200}
-                        />
-                        <label htmlFor={`field-address-${req.id}`}>
-                          Endereço do serviço
-                        </label>
-                        <textarea
-                          id={`field-address-${req.id}`}
-                          name="addressSnapshot"
-                          maxLength={10000}
-                        />
-                        <button>Criar serviço da demanda</button>
-                      </form>
-                    ) : null
-                  ) : null}
-                  {req.status === "OPEN" || req.status === "QUALIFIED" ? (
-                    <form action={closeRequestAction} className="inline-form">
-                      <input
-                        type="hidden"
-                        name="slug"
-                        value={organization.slug}
-                      />
-                      <input
-                        type="hidden"
-                        name="clientOperationId"
-                        value={crypto.randomUUID()}
-                      />
-                      <input type="hidden" name="requestId" value={req.id} />
-                      <input
-                        type="hidden"
-                        name="expectedVersion"
-                        value={req.version}
-                      />
-                      <input
-                        name="reason"
-                        type="text"
-                        placeholder="Motivo do encerramento (opcional)"
-                        style={{
-                          minHeight: "2.2rem",
-                          fontSize: "0.85rem",
-                          padding: "0.2rem 0.5rem",
-                        }}
-                      />
-                      <button
-                        className="secondary-button"
-                        type="submit"
-                        style={{
-                          fontSize: "0.85rem",
-                          minHeight: "2.2rem",
-                          padding: "0.3rem 0.8rem",
-                          color: "#c5221f",
-                        }}
-                      >
-                        Fechar
-                      </button>
-                    </form>
+                        <button
+                          className="secondary-button"
+                          type="submit"
+                          style={{
+                            fontSize: "0.85rem",
+                            minHeight: "2.2rem",
+                            padding: "0.3rem 0.8rem",
+                            color: "#c5221f",
+                          }}
+                        >
+                          Fechar
+                        </button>
+                      </CommandForm>
+                    </details>
                   ) : null}
                 </div>
               </article>

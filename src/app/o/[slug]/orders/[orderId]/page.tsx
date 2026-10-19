@@ -1,3 +1,5 @@
+import { CommandForm } from "@/app/components/command-form";
+import { textileErrors } from "@/app/components/textile-controls";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireVerifiedSession } from "@/server/auth/session";
@@ -98,7 +100,7 @@ export default async function OrderPage({
     open = !["DELIVERED", "CANCELLED"].includes(order.status),
     quantityOpen = order.status === "IN_PROGRESS";
   return (
-    <main className="app-shell textile-detail">
+    <main className="app-shell textile-page textile-detail">
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name} · Operação têxtil</p>
@@ -123,17 +125,23 @@ export default async function OrderPage({
           <h2>Conduzir a ordem</h2>
           <div className="inline-form">
             {order.status === "DRAFT" ? (
-              <form action={action.releaseProductionOrderAction}>
+              <CommandForm
+                messages={textileErrors}
+                action={action.releaseProductionOrderAction}
+              >
                 <Hidden
                   slug={org.slug}
                   orderId={orderId}
                   version={order.version}
                 />
                 <button>Liberar ordem</button>
-              </form>
+              </CommandForm>
             ) : null}
             {["READY", "ON_HOLD"].includes(order.status) ? (
-              <form action={action.startProductionOrderAction}>
+              <CommandForm
+                messages={textileErrors}
+                action={action.startProductionOrderAction}
+              >
                 <Hidden
                   slug={org.slug}
                   orderId={orderId}
@@ -144,11 +152,12 @@ export default async function OrderPage({
                     ? "Retomar produção"
                     : "Iniciar produção"}
                 </button>
-              </form>
+              </CommandForm>
             ) : null}
             {quantityOpen ? (
               <>
-                <form
+                <CommandForm
+                  messages={textileErrors}
                   action={action.holdProductionOrderAction}
                   className="stack-form"
                 >
@@ -165,26 +174,32 @@ export default async function OrderPage({
                     maxLength={1000}
                   />
                   <button>Pausar produção</button>
-                </form>
-                <form action={action.markReadyForDeliveryAction}>
+                </CommandForm>
+                <CommandForm
+                  messages={textileErrors}
+                  action={action.markReadyForDeliveryAction}
+                >
                   <Hidden
                     slug={org.slug}
                     orderId={orderId}
                     version={order.version}
                   />
                   <button>Marcar pronta para entrega</button>
-                </form>
+                </CommandForm>
               </>
             ) : null}
             {order.status === "READY_FOR_DELIVERY" ? (
-              <form action={action.deliverOrderAction}>
+              <CommandForm
+                messages={textileErrors}
+                action={action.deliverOrderAction}
+              >
                 <Hidden
                   slug={org.slug}
                   orderId={orderId}
                   version={order.version}
                 />
                 <button>Concluir entrega da ordem</button>
-              </form>
+              </CommandForm>
             ) : null}
           </div>
           <p>
@@ -207,7 +222,8 @@ export default async function OrderPage({
               {management && order.status === "DRAFT" ? (
                 <details>
                   <summary>Editar item</summary>
-                  <form
+                  <CommandForm
+                    messages={textileErrors}
                     action={action.editDraftProductionItemAction}
                     className="stack-form"
                   >
@@ -219,7 +235,7 @@ export default async function OrderPage({
                     />
                     <TextileItemFields prefix={`edit-${i.id}`} item={i} />
                     <button>Salvar item</button>
-                  </form>
+                  </CommandForm>
                 </details>
               ) : null}
             </li>
@@ -228,7 +244,8 @@ export default async function OrderPage({
         {management && order.status === "DRAFT" ? (
           <details>
             <summary>Adicionar item</summary>
-            <form
+            <CommandForm
+              messages={textileErrors}
               action={action.addProductionItemAction}
               className="stack-form"
             >
@@ -242,7 +259,7 @@ export default async function OrderPage({
                 position={Math.max(0, ...items.map((i) => i.position)) + 1}
               />
               <button>Adicionar item</button>
-            </form>
+            </CommandForm>
           </details>
         ) : null}
       </section>
@@ -293,7 +310,8 @@ export default async function OrderPage({
               ["PENDING", "IN_PROGRESS"].includes(op.status) ? (
                 <details>
                   <summary>Atribuir responsável</summary>
-                  <form
+                  <CommandForm
+                    messages={textileErrors}
                     action={action.assignOperationAction}
                     className="stack-form"
                   >
@@ -320,11 +338,14 @@ export default async function OrderPage({
                       ))}
                     </select>
                     <button>Salvar responsável</button>
-                  </form>
+                  </CommandForm>
                 </details>
               ) : null}
               {op.status === "PENDING" && quantityOpen ? (
-                <form action={action.startOperationAction}>
+                <CommandForm
+                  messages={textileErrors}
+                  action={action.startOperationAction}
+                >
                   <Hidden
                     slug={org.slug}
                     orderId={orderId}
@@ -335,11 +356,12 @@ export default async function OrderPage({
                   {!mayStart ? (
                     <p>Aguardando encerramento da etapa anterior.</p>
                   ) : null}
-                </form>
+                </CommandForm>
               ) : null}
               {op.status === "IN_PROGRESS" && quantityOpen ? (
                 <>
-                  <form
+                  <CommandForm
+                    messages={textileErrors}
                     action={action.recordQuantityAction}
                     className="stack-form"
                   >
@@ -383,8 +405,11 @@ export default async function OrderPage({
                       criam peças.
                     </p>
                     <button>Registrar apontamento</button>
-                  </form>
-                  <form action={action.completeOperationAction}>
+                  </CommandForm>
+                  <CommandForm
+                    messages={textileErrors}
+                    action={action.completeOperationAction}
+                  >
                     <Hidden
                       slug={org.slug}
                       orderId={orderId}
@@ -392,7 +417,7 @@ export default async function OrderPage({
                       version={op.version}
                     />
                     <button>Concluir etapa</button>
-                  </form>
+                  </CommandForm>
                 </>
               ) : null}
               {management &&
@@ -404,7 +429,8 @@ export default async function OrderPage({
                     O desvio não registra produção; a próxima etapa recebe
                     apenas a disponibilidade anterior.
                   </p>
-                  <form
+                  <CommandForm
+                    messages={textileErrors}
                     action={action.skipOperationAction}
                     className="stack-form"
                   >
@@ -422,7 +448,7 @@ export default async function OrderPage({
                       maxLength={1000}
                     />
                     <button>Pular etapa</button>
-                  </form>
+                  </CommandForm>
                 </details>
               ) : null}
             </article>
@@ -465,7 +491,8 @@ export default async function OrderPage({
               </p>
               {final &&
               ["IN_PROGRESS", "READY_FOR_DELIVERY"].includes(order.status) ? (
-                <form
+                <CommandForm
+                  messages={textileErrors}
                   action={action.recordDeliveryAction}
                   className="stack-form"
                 >
@@ -486,7 +513,7 @@ export default async function OrderPage({
                     inputMode="decimal"
                   />
                   <button>Registrar entrega parcial ou total</button>
-                </form>
+                </CommandForm>
               ) : null}
               {final &&
               ["IN_PROGRESS", "READY_FOR_DELIVERY", "DELIVERED"].includes(
@@ -494,7 +521,8 @@ export default async function OrderPage({
               ) ? (
                 <details>
                   <summary>Registrar perda final</summary>
-                  <form
+                  <CommandForm
+                    messages={textileErrors}
                     action={action.recordFinalLossAction}
                     className="stack-form"
                   >
@@ -537,7 +565,7 @@ export default async function OrderPage({
                       required
                     />
                     <button>Registrar perda final</button>
-                  </form>
+                  </CommandForm>
                 </details>
               ) : null}
               {first &&
@@ -553,7 +581,8 @@ export default async function OrderPage({
                     A redução preserva o plano original e a produção já
                     registrada.
                   </p>
-                  <form
+                  <CommandForm
+                    messages={textileErrors}
                     action={action.reduceScopeAction}
                     className="stack-form"
                   >
@@ -582,7 +611,7 @@ export default async function OrderPage({
                       maxLength={1000}
                     />
                     <button>Confirmar redução de escopo</button>
-                  </form>
+                  </CommandForm>
                 </details>
               ) : null}
             </article>
@@ -616,7 +645,10 @@ export default async function OrderPage({
               ) : file.status === "PENDING" ? (
                 <>
                   <span>Envio pendente</span>
-                  <form action={action.discardTextileReservationAction}>
+                  <CommandForm
+                    messages={textileErrors}
+                    action={action.discardTextileReservationAction}
+                  >
                     <Hidden
                       slug={org.slug}
                       orderId={orderId}
@@ -624,7 +656,7 @@ export default async function OrderPage({
                     />
                     <input type="hidden" name="objectId" value={file.id} />
                     <button>Descartar reserva pendente</button>
-                  </form>
+                  </CommandForm>
                 </>
               ) : (
                 <span>Reserva rejeitada</span>
@@ -654,7 +686,6 @@ export default async function OrderPage({
         </ol>
         {management && first ? (
           <TextileCorrections
-            key={`${first.version}:${correctionRows[0]?.id ?? "empty"}:${correctionRows[0]?.operation_version ?? "0"}`}
             slug={org.slug}
             orderId={orderId}
             firstVersion={first.version}
@@ -692,7 +723,8 @@ export default async function OrderPage({
           <details>
             <summary>Cancelar ordem</summary>
             <p>O cancelamento preserva produção, entregas e histórico.</p>
-            <form
+            <CommandForm
+              messages={textileErrors}
               action={action.cancelProductionOrderAction}
               className="stack-form"
             >
@@ -709,7 +741,7 @@ export default async function OrderPage({
                 required
               />
               <button>Cancelar ordem</button>
-            </form>
+            </CommandForm>
           </details>
         </section>
       ) : null}

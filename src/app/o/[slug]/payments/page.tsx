@@ -50,7 +50,7 @@ export default async function PaymentsPage({
     }),
   ]);
   return (
-    <main className="app-shell">
+    <main className="app-shell finance-page">
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name}</p>
@@ -85,7 +85,18 @@ export default async function PaymentsPage({
                     dateStyle: "short",
                     timeStyle: "short",
                   }).format(new Date(p.confirmed_at))}{" "}
-                  · {p.method} · Manual
+                  ·{" "}
+                  {(
+                    {
+                      CASH: "Dinheiro",
+                      PIX: "Pix",
+                      TRANSFER: "Transferência",
+                      BOLETO: "Boleto",
+                      CARD: "Cartão",
+                      OTHER: "Outro",
+                    } as Record<string, string>
+                  )[p.method] ?? p.method}{" "}
+                  · Manual
                 </p>
               </li>
             ))}

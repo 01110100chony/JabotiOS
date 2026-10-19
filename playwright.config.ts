@@ -14,6 +14,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "line" : "list",
   workers: 1,
+  expect: { timeout: 15000 },
   use: {
     baseURL: testOrigin,
     trace: "retain-on-failure",

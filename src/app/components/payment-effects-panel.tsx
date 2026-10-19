@@ -63,6 +63,11 @@ export async function PaymentEffectsPanel({
   return (
     <section className="workspace-card payment-effects">
       <h2>Reversões e restaurações</h2>
+      <p className="supporting-copy">
+        Registre efeitos já efetivados. Este registro não solicita devolução ao
+        provedor. A restauração recompõe o saldo livre; alocar novamente é uma
+        ação separada.
+      </p>
       {!invalidated ? (
         <details>
           <summary>Registrar efeito já confirmado</summary>
@@ -80,6 +85,9 @@ export async function PaymentEffectsPanel({
         </details>
       ) : null}
       <h3>Reversões efetivas</h3>
+      {!reversals.length ? (
+        <p className="history-empty">Nenhuma reversão neste recorte.</p>
+      ) : null}
       <ol>
         {reversals.map((r) => (
           <li key={r.id}>
@@ -155,6 +163,9 @@ export async function PaymentEffectsPanel({
         </details>
       ) : null}
       <h3>Restaurações</h3>
+      {!restored.length ? (
+        <p className="history-empty">Nenhuma restauração neste recorte.</p>
+      ) : null}
       <ol>
         {restored.map((r) => (
           <li key={r.id}>

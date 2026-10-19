@@ -11,6 +11,7 @@ async function login(page: Page) {
 async function customer(page: Page) {
   const name = `Cliente correção ${Date.now()}`;
   await page.goto("/o/equipe-unica/customers");
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("PERSON");
   await page

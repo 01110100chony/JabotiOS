@@ -1,4 +1,5 @@
 "use server";
+import { finishFormAction } from "./form-result";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -107,11 +108,11 @@ async function mutate(
   try {
     result = await work(c);
   } catch (e) {
-    redirect(`${c.back}?error=${encodeURIComponent(errorCode(e))}`);
+    return { error: errorCode(e) };
   }
   revalidatePath(`/o/${c.org.slug}/orders`);
   revalidatePath(`/o/${c.org.slug}/orders/${result.orderId}`);
-  redirect(`/o/${c.org.slug}/orders/${result.orderId}`);
+  return finishFormAction(`/o/${c.org.slug}/orders/${result.orderId}`);
 }
 function item(form: FormData) {
   return {

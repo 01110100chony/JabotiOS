@@ -1,3 +1,6 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireVerifiedSession } from "@/server/auth/session";
@@ -52,10 +55,7 @@ export default async function JobsPage({
         </div>
         <Link href={`/o/${org.slug}`}>Início</Link>
       </header>
-      <nav className="shell-nav" aria-label="Field">
-        <Link href={`/o/${org.slug}/jobs`}>Serviços</Link>
-        <Link href={`/o/${org.slug}/calendar`}>Agenda</Link>
-      </nav>
+
       {error ? (
         <p role="alert" className="error-message">
           {error}
@@ -94,15 +94,14 @@ export default async function JobsPage({
         ) : null}
       </section>
       {management ? (
-        <section className="workspace-card" aria-labelledby="create-job">
-          <h2 id="create-job">Novo serviço</h2>
-          <form action={createJobAction} className="stack-form">
+        <CreatePanel title="Novo serviço" trigger="Novo serviço">
+          <CommandForm
+            messages={{}}
+            action={createJobAction}
+            className="stack-form"
+          >
             <input type="hidden" name="slug" value={org.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
+            <OperationKey initialValue={crypto.randomUUID()} />
             <label htmlFor="customerId">Cliente</label>
             <select id="customerId" name="customerId" required>
               <option value="">Selecione</option>
@@ -134,15 +133,15 @@ export default async function JobsPage({
               defaultValue="0"
               required
             />
-            <button type="submit">Criar serviço</button>
-          </form>
+            <SubmitButton>Criar serviço</SubmitButton>
+          </CommandForm>
           {customers.total > 100 ? (
             <p>
               Exibindo os primeiros 100 clientes ativos. Abra uma demanda do
               cliente para converter em serviço.
             </p>
           ) : null}
-        </section>
+        </CreatePanel>
       ) : null}
     </main>
   );

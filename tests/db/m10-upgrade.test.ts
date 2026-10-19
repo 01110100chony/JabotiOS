@@ -1,3 +1,4 @@
+import { testDatabaseUrl } from "../support/postgres";
 import { readFile, readdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
@@ -14,18 +15,17 @@ import {
 } from "../../src/server/execution/field-commands";
 test("M10 empty replay and populated M9 upgrade preserve every previous row and sealed obligation", async () => {
   const root = new Pool({
-      connectionString:
-        "postgresql://jabotios_test:jabotios_test@127.0.0.1:54331/jabotios_test",
+      connectionString: testDatabaseUrl("jabotios_test"),
     }),
     name = `jabotios_m10_upgrade_${randomUUID().replaceAll("-", "")}`;
   if (!/^jabotios_m10_upgrade_[a-f0-9]{32}$/u.test(name))
     throw Error("INVALID_TEST_DATABASE_NAME");
   await root.query(`CREATE DATABASE ${name}`);
   const admin = new Pool({
-      connectionString: `postgresql://jabotios_test:jabotios_test@127.0.0.1:54331/${name}`,
+      connectionString: testDatabaseUrl("jabotios_test", name),
     }),
     user = new Pool({
-      connectionString: `postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/${name}`,
+      connectionString: testDatabaseUrl("app_user_runtime", name),
     });
   try {
     await admin.query(

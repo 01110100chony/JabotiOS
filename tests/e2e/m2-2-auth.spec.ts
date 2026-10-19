@@ -29,7 +29,10 @@ test("selects one organization and exposes owner settings", async ({
     timeout: serverActionTimeout,
   });
   await expect(
-    page.getByRole("heading", { name: "Equipe Única", exact: true }),
+    page.getByRole("heading", {
+      name: "Sua operação, no ritmo certo.",
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Configurações" }).click();
   await expect(page.getByText("America/Sao_Paulo")).toBeVisible();

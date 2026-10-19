@@ -1,3 +1,5 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -84,18 +86,23 @@ export default async function CustomerDetailPage({
   );
 
   return (
-    <main className="app-shell">
+    <main className="app-shell detail-page">
       <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
       <header className="shell-header">
         <div>
           <p className="eyebrow">CRM · Detalhes do cliente</p>
           <h1>{customer.display_name}</h1>
           <p className="supporting-copy">
-            {customer.kind} · Versão {customer.version} ·{" "}
+            {customer.kind === "BUSINESS" ? "Empresa" : "Pessoa física"} ·
+            Versão {customer.version} ·{" "}
             <span
               className={`badge ${customer.status === "ACTIVE" ? "badge-open" : "badge-closed"}`}
             >
-              {customer.status}
+              {customer.status === "ACTIVE"
+                ? "Ativo"
+                : customer.status === "ARCHIVED"
+                  ? "Arquivado"
+                  : "Anonimizado"}
             </span>
           </p>
         </div>
@@ -106,16 +113,6 @@ export default async function CustomerDetailPage({
           Voltar à lista
         </Link>
       </header>
-
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
 
       {error ? (
         <div className="form-message" role="alert">
@@ -129,13 +126,13 @@ export default async function CustomerDetailPage({
           aria-labelledby="edit-customer-title"
         >
           <h2 id="edit-customer-title">Editar dados do cliente</h2>
-          <form action={updateCustomerAction} className="stack-form">
+          <CommandForm
+            messages={{}}
+            action={updateCustomerAction}
+            className="stack-form"
+          >
             <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
+            <OperationKey initialValue={crypto.randomUUID()} />
             <input type="hidden" name="customerId" value={customer.id} />
             <input
               type="hidden"
@@ -196,15 +193,15 @@ export default async function CustomerDetailPage({
             <div className="action-row">
               <button type="submit">Salvar alterações</button>
             </div>
-          </form>
+          </CommandForm>
 
-          <form action={archiveCustomerAction} className="inline-form">
+          <CommandForm
+            messages={{}}
+            action={archiveCustomerAction}
+            className="inline-form"
+          >
             <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
+            <OperationKey initialValue={crypto.randomUUID()} />
             <input type="hidden" name="customerId" value={customer.id} />
             <input
               type="hidden"
@@ -218,7 +215,7 @@ export default async function CustomerDetailPage({
             >
               Arquivar cliente
             </button>
-          </form>
+          </CommandForm>
         </section>
       ) : null}
 
@@ -227,13 +224,13 @@ export default async function CustomerDetailPage({
         <h2 id="contacts-title">Contatos ({contacts.length})</h2>
 
         {customer.status === "ACTIVE" ? (
-          <form action={addContactAction} className="stack-form">
+          <CommandForm
+            messages={{}}
+            action={addContactAction}
+            className="stack-form"
+          >
             <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
+            <OperationKey initialValue={crypto.randomUUID()} />
             <input type="hidden" name="customerId" value={customer.id} />
 
             <div>
@@ -281,7 +278,7 @@ export default async function CustomerDetailPage({
             </div>
 
             <button type="submit">Adicionar contato</button>
-          </form>
+          </CommandForm>
         ) : null}
 
         <div className="entity-list">
@@ -303,17 +300,17 @@ export default async function CustomerDetailPage({
                   {contact.phone ? <span>· {contact.phone}</span> : null}
                 </div>
                 {contact.status === "ACTIVE" ? (
-                  <form action={archiveContactAction} className="inline-form">
+                  <CommandForm
+                    messages={{}}
+                    action={archiveContactAction}
+                    className="inline-form"
+                  >
                     <input
                       type="hidden"
                       name="slug"
                       value={organization.slug}
                     />
-                    <input
-                      type="hidden"
-                      name="clientOperationId"
-                      value={crypto.randomUUID()}
-                    />
+                    <OperationKey initialValue={crypto.randomUUID()} />
                     <input
                       type="hidden"
                       name="customerId"
@@ -332,7 +329,7 @@ export default async function CustomerDetailPage({
                     >
                       Arquivar contato
                     </button>
-                  </form>
+                  </CommandForm>
                 ) : null}
               </article>
             ))
@@ -345,13 +342,13 @@ export default async function CustomerDetailPage({
         <h2 id="locations-title">Locais de Serviço ({locations.length})</h2>
 
         {customer.status === "ACTIVE" ? (
-          <form action={addServiceLocationAction} className="stack-form">
+          <CommandForm
+            messages={{}}
+            action={addServiceLocationAction}
+            className="stack-form"
+          >
             <input type="hidden" name="slug" value={organization.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
+            <OperationKey initialValue={crypto.randomUUID()} />
             <input type="hidden" name="customerId" value={customer.id} />
 
             <div>
@@ -419,7 +416,7 @@ export default async function CustomerDetailPage({
             </div>
 
             <button type="submit">Adicionar local</button>
-          </form>
+          </CommandForm>
         ) : null}
 
         <div className="entity-list">
@@ -442,7 +439,8 @@ export default async function CustomerDetailPage({
                   {loc.instructions ? ` · Obs: ${loc.instructions}` : ""}
                 </div>
                 {loc.status === "ACTIVE" ? (
-                  <form
+                  <CommandForm
+                    messages={{}}
                     action={archiveServiceLocationAction}
                     className="inline-form"
                   >
@@ -451,11 +449,7 @@ export default async function CustomerDetailPage({
                       name="slug"
                       value={organization.slug}
                     />
-                    <input
-                      type="hidden"
-                      name="clientOperationId"
-                      value={crypto.randomUUID()}
-                    />
+                    <OperationKey initialValue={crypto.randomUUID()} />
                     <input
                       type="hidden"
                       name="customerId"
@@ -474,7 +468,7 @@ export default async function CustomerDetailPage({
                     >
                       Arquivar local
                     </button>
-                  </form>
+                  </CommandForm>
                 ) : null}
               </article>
             ))

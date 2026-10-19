@@ -1,3 +1,6 @@
+import { CommandForm } from "@/app/components/command-form";
+import { OperationKey } from "@/app/components/operation-key";
+import { PinReceivableOrigin } from "@/app/components/pin-receivable-origin";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
@@ -114,7 +117,10 @@ export default async function ReceivablesPage({
     : null;
   const base = `/o/${org.slug}/receivables`;
   return (
-    <main className="app-shell">
+    <main className="app-shell finance-page">
+      {source.kind === "MANUAL" ? (
+        <PinReceivableOrigin originKey={source.key} operationId={operationId} />
+      ) : null}
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name}</p>
@@ -242,9 +248,13 @@ export default async function ReceivablesPage({
             ) : null}
           </nav>
         ) : null}
-        <form action={issueReceivableAction}>
+        <CommandForm
+          key={source.kind === "MANUAL" ? source.key : source.id}
+          action={issueReceivableAction}
+          messages={errors}
+        >
           <input type="hidden" name="slug" value={org.slug} />
-          <input type="hidden" name="clientOperationId" value={operationId} />
+          <OperationKey initialValue={operationId} />
           <input type="hidden" name="sourceKind" value={source.kind} />
           {source.kind === "MANUAL" ? (
             <input type="hidden" name="originKey" value={source.key} />
@@ -317,7 +327,7 @@ export default async function ReceivablesPage({
             maxLength={10000}
           />
           <button type="submit">Emitir obrigação</button>
-        </form>
+        </CommandForm>
       </section>
     </main>
   );

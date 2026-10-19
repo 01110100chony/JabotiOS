@@ -1,4 +1,38 @@
-# Continuation — M10 and M11 complete
+# Continuation — Oficina contemporânea through M11
+
+UI-M11 visual integration is IN_PROGRESS on codex/oficina-m11-integration,
+checkout C:/Users/garot/.codex/worktrees/7b22/JabotiOS. User authorization
+2026-10-18; bounded plan docs/implementation/UI_M11_INTEGRATION_PLAN.md,
+plan/ledger commit395c826. Functional base a9344c4, visual direction493cc90.
+The current M11 implementation was retained; the M6.2 frontend base did not
+replace domain code, migrations, financial chronology or the current ledger.
+
+Shell, local Manrope/brand, mobile navigation and creation panels now cover
+Field, Textile and operational finance through M11. Named actions/queries,
+per-request authorization, exact money and pagination remain intact. Forms
+retain payload/key on failure, replay uncertain outcomes and clear only after
+confirmed success. Textile corrections preserve selections and wait for fresh
+versions before another correction. No src/server/schema/dependency changes.
+
+Validation: unit54/DB55/RLS82/concurrency132/goldens38/browser25 PASS,
+386 distinct applicable cases; focused browser repeats11/11,2/2 and final
+reflow1/1 PASS. Formatter/lint/typecheck/production build and independent
+read-only review PASS.25 real PNGs,320/390/768/1440, no horizontal overflow.
+Evidence and coverage: docs/implementation/evidence/UI-M11/. Do not count
+repeated runs as new cases. Final code SHA/closure still pending.
+
+Persistent synthetic preview http://localhost:3221, owner one@example.test,
+password JabotiOS-test-2026. Provider TEMP/jabotios-ui-m11-e2e-7b22,
+API62321/DB62322, never reset after user review began. Final E2E is separate:
+TEMP/jabotios-ui-m11-regression-7b22, API63321/DB63322, application3220.
+Standalone PostgreSQL namespace jabotios-ui-m11-test on54341; run its suites
+sequentially. Preserve every pre-existing preview/provider/container.
+
+M12, Finance Gate52/52, analytics44/44 and release remain outside this task.
+Inherited M5-SEC-001 and hosted-pooler evidence remain later requirements.
+No external PSP effect, production mutation, push, merge, tag or deploy.
+
+## Preserved M10/M11 handoff
 
 User authorized M10 and M11 if feasible on2026-10-18. Both milestones PASS.
 Worktree C:/Users/garot/.codex/worktrees/82d4/JabotiOS, current branch

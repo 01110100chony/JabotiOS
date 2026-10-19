@@ -84,11 +84,16 @@ export default async function PaymentPage({
   ]);
   const invalidated = resolution?.canonical_payment_id !== paymentId;
   return (
-    <main className="app-shell">
+    <main className="app-shell finance-page">
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name}</p>
           <h1>Recebimento</h1>
+          <p>
+            <Link href={`/o/${org.slug}/customers/${balance.customer_id}`}>
+              Ver cliente pagador
+            </Link>
+          </p>
           <p>Bruto confirmado: R$ {formatMoneyMinor(balance.gross_minor)}</p>
           <p data-testid="payment-allocated">
             Alocado: R$ {formatMoneyMinor(balance.allocated_minor)}
@@ -176,6 +181,9 @@ export default async function PaymentPage({
       />
       <section className="workspace-card">
         <h2>Histórico de correções</h2>
+        {!history.length ? (
+          <p className="history-empty">Nenhuma correção neste recorte.</p>
+        ) : null}
         <ol>
           {history.map((h) => (
             <li key={h.id}>
@@ -262,7 +270,7 @@ export default async function PaymentPage({
             </nav>
           </>
         ) : (
-          <p>Pagamento totalmente alocado.</p>
+          <p>Sem saldo disponível para nova alocação.</p>
         )}
       </section>
       <section className="workspace-card">

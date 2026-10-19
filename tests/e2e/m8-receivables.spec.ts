@@ -12,6 +12,7 @@ test("M8 mobile explicit manual receivable and worker denial", async ({
   await expect(page).toHaveURL(/\/organizations/u);
   const name = `Cliente cobrança ${Date.now()}`;
   await page.goto("/o/equipe-unica/customers");
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("PERSON");
   await page
@@ -61,7 +62,7 @@ test("M8 mobile explicit manual receivable and worker denial", async ({
   await page
     .getByRole("button", { name: "Emitir obrigação", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await expect(page.locator('input[name="sourceKind"]')).toHaveValue("JOB");
   await expect(page.locator('input[name="sourceId"]')).toHaveValue(jobId);
   await expect(page.locator('input[name="clientOperationId"]')).toHaveValue(
@@ -95,12 +96,22 @@ test("M8 mobile explicit manual receivable and worker denial", async ({
   await page
     .getByRole("button", { name: "Emitir obrigação", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await expect(page.locator('input[name="originKey"]').last()).toHaveValue(
     manualKey,
   );
   await expect(page.locator('input[name="clientOperationId"]')).toHaveValue(
     manualOperation,
+  );
+  await expect(page.getByLabel("Cliente", { exact: true })).toHaveValue(
+    customerId,
+  );
+  await expect(page.getByLabel("Descrição da obrigação")).toHaveValue(
+    "Erro manual",
+  );
+  await expect(page.getByLabel("Valor em centavos (BRL)")).toHaveValue("0");
+  await expect(page.getByLabel("Vencimento", { exact: true })).toHaveValue(
+    "2026-11-01",
   );
   await page.getByLabel("Buscar cliente", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
@@ -111,6 +122,7 @@ test("M8 mobile explicit manual receivable and worker denial", async ({
     manualOperation,
   );
   await page.goto("/o/equipe-unica");
+  await page.getByText("Menu", { exact: true }).click();
   await page.getByRole("button", { name: "Sair", exact: true }).click();
   await expect(page).toHaveURL(/\/login/u);
   await page.getByLabel("Email", { exact: true }).fill("worker@example.test");

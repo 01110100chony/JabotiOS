@@ -1,3 +1,4 @@
+import { testDatabaseUrl } from "../support/postgres";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -8,18 +9,15 @@ import { inspectInvitationAfterTokenVerification } from "../../src/server/access
 import { runTestSql } from "../support/postgres";
 
 const userPool = new Pool({
-  connectionString:
-    "postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
+  connectionString: testDatabaseUrl("app_user_runtime"),
   max: 2,
 });
 const publicPool = new Pool({
-  connectionString:
-    "postgresql://app_public_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
+  connectionString: testDatabaseUrl("app_public_runtime"),
   max: 1,
 });
 const systemPool = new Pool({
-  connectionString:
-    "postgresql://app_system_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
+  connectionString: testDatabaseUrl("app_system_runtime"),
   max: 1,
 });
 

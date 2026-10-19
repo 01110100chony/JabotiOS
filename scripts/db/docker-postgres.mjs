@@ -2,13 +2,17 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
+export const testProject =
+  process.env.JABOTIOS_TEST_COMPOSE_PROJECT ?? "jabotios-m1-test";
+if (!/^jabotios[-a-z0-9]+$/u.test(testProject))
+  throw Error("INVALID_TEST_COMPOSE_PROJECT");
 
 const composeArguments = [
   "compose",
   "--file",
   "compose.test.yaml",
   "--project-name",
-  "jabotios-m1-test",
+  testProject,
 ];
 
 export function runDocker(arguments_, options = {}) {

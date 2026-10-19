@@ -1,3 +1,10 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
+import {
+  CatalogPriceField,
+  CatalogChecklistField,
+} from "@/app/components/catalog-fields";
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -108,16 +115,6 @@ export default async function CatalogPage({
         </Link>
       </header>
 
-      <nav className="shell-nav" aria-label="Navegação principal">
-        <Link href={`/o/${organization.slug}`}>Visão geral</Link>
-        <Link href={`/o/${organization.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${organization.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${organization.slug}/catalog`}>Catálogo</Link>
-        {organization.role === "OWNER" ? (
-          <Link href={`/o/${organization.slug}/settings`}>Configurações</Link>
-        ) : null}
-      </nav>
-
       {error ? (
         <div className="form-message" role="alert">
           Ocorreu um erro: {error}
@@ -125,15 +122,14 @@ export default async function CatalogPage({
       ) : null}
 
       {/* Novo Item do Catálogo */}
-      <section className="workspace-card" aria-labelledby="new-item-title">
-        <h2 id="new-item-title">Novo item do catálogo</h2>
-        <form action={createCatalogItemAction} className="stack-form">
+      <CreatePanel title="Novo item do catálogo" trigger="Novo item">
+        <CommandForm
+          messages={{}}
+          action={createCatalogItemAction}
+          className="stack-form"
+        >
           <input type="hidden" name="slug" value={organization.slug} />
-          <input
-            type="hidden"
-            name="clientOperationId"
-            value={crypto.randomUUID()}
-          />
+          <OperationKey initialValue={crypto.randomUUID()} />
 
           <div>
             <label htmlFor="code">Código de referência *</label>
@@ -195,35 +191,13 @@ export default async function CatalogPage({
             />
           </div>
 
-          <div>
-            <label htmlFor="defaultUnitPriceMinor">
-              Preço padrão em centavos (opcional)
-            </label>
-            <input
-              id="defaultUnitPriceMinor"
-              name="defaultUnitPriceMinor"
-              type="number"
-              min={0}
-              placeholder="Ex: 5000 para R$ 50,00"
-            />
-          </div>
+          <CatalogPriceField />
 
-          <div>
-            <label htmlFor="templateConfig">
-              Configuração / Checklist JSON (opcional)
-            </label>
-            <input
-              id="templateConfig"
-              name="templateConfig"
-              type="text"
-              defaultValue="{}"
-              placeholder="{}"
-            />
-          </div>
+          <CatalogChecklistField />
 
-          <button type="submit">Cadastrar no catálogo</button>
-        </form>
-      </section>
+          <SubmitButton>Cadastrar no catálogo</SubmitButton>
+        </CommandForm>
+      </CreatePanel>
 
       {/* Lista de itens ativos com busca e filtro */}
       <section className="workspace-card" aria-labelledby="catalog-list-title">
@@ -287,7 +261,7 @@ export default async function CatalogPage({
                   <span
                     className={`badge ${item.kind === "SERVICE" ? "badge-qualified" : "badge-open"}`}
                   >
-                    {item.kind}
+                    {item.kind === "SERVICE" ? "Serviço" : "Material"}
                   </span>
                   <strong>{item.name}</strong>
                 </div>
@@ -311,7 +285,8 @@ export default async function CatalogPage({
                   <summary style={{ cursor: "pointer", fontWeight: 700 }}>
                     Editar / Arquivar
                   </summary>
-                  <form
+                  <CommandForm
+                    messages={{}}
                     action={updateCatalogItemAction}
                     className="stack-form"
                     style={{ marginTop: "0.5rem" }}
@@ -321,11 +296,7 @@ export default async function CatalogPage({
                       name="slug"
                       value={organization.slug}
                     />
-                    <input
-                      type="hidden"
-                      name="clientOperationId"
-                      value={crypto.randomUUID()}
-                    />
+                    <OperationKey initialValue={crypto.randomUUID()} />
                     <input type="hidden" name="itemId" value={item.id} />
                     <input
                       type="hidden"
@@ -341,8 +312,9 @@ export default async function CatalogPage({
                     />
 
                     <div>
-                      <label>Nome</label>
+                      <label htmlFor={`catalog-name-${item.id}`}>Nome</label>
                       <input
+                        id={`catalog-name-${item.id}`}
                         name="name"
                         type="text"
                         required
@@ -350,15 +322,9 @@ export default async function CatalogPage({
                       />
                     </div>
 
-                    <div>
-                      <label>Preço padrão em centavos</label>
-                      <input
-                        name="defaultUnitPriceMinor"
-                        type="number"
-                        min={0}
-                        defaultValue={item.defaultUnitPriceMinor ?? ""}
-                      />
-                    </div>
+                    <CatalogPriceField
+                      initialMinor={item.defaultUnitPriceMinor ?? ""}
+                    />
 
                     <div className="action-row">
                       <button
@@ -372,9 +338,10 @@ export default async function CatalogPage({
                         Salvar alterações
                       </button>
                     </div>
-                  </form>
+                  </CommandForm>
 
-                  <form
+                  <CommandForm
+                    messages={{}}
                     action={archiveCatalogItemAction}
                     className="inline-form"
                   >
@@ -383,11 +350,7 @@ export default async function CatalogPage({
                       name="slug"
                       value={organization.slug}
                     />
-                    <input
-                      type="hidden"
-                      name="clientOperationId"
-                      value={crypto.randomUUID()}
-                    />
+                    <OperationKey initialValue={crypto.randomUUID()} />
                     <input type="hidden" name="itemId" value={item.id} />
                     <input
                       type="hidden"
@@ -406,7 +369,7 @@ export default async function CatalogPage({
                     >
                       Arquivar item
                     </button>
-                  </form>
+                  </CommandForm>
                 </details>
               </article>
             ))

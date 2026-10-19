@@ -1,3 +1,6 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
+import { textileErrors } from "@/app/components/textile-controls";
 import Link from "next/link";
 import { QuoteCapabilityControls } from "@/app/components/quote-capability-controls";
 import { notFound, redirect } from "next/navigation";
@@ -54,11 +57,7 @@ function Hidden({
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="quoteId" value={quoteId} />
       <input type="hidden" name="expectedVersion" value={version} />
-      <input
-        type="hidden"
-        name="clientOperationId"
-        value={crypto.randomUUID()}
-      />
+      <OperationKey initialValue={crypto.randomUUID()} />
     </>
   );
 }
@@ -161,7 +160,7 @@ export default async function QuotePage({
   if (!org) redirect("/organizations?error=membership_required");
   if (org.role !== "OWNER" && org.role !== "MANAGER")
     return (
-      <main className="app-shell">
+      <main className="app-shell detail-page">
         <h1>Acesso negado</h1>
         <Link href={`/o/${org.slug}`}>Voltar</Link>
       </main>
@@ -187,7 +186,7 @@ export default async function QuotePage({
     error = quoteErrorMessage(code),
     path = `/o/${org.slug}/quotes/${q.id}`;
   return (
-    <main className="app-shell">
+    <main className="app-shell detail-page">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
       <header className="shell-header">
         <div>
@@ -236,7 +235,8 @@ export default async function QuotePage({
             </Link>
           ) : (
             <>
-              <form
+              <CommandForm
+                messages={{}}
                 action={convertAcceptedQuoteToFieldAction}
                 className="stack-form"
               >
@@ -251,11 +251,7 @@ export default async function QuotePage({
                   name="expectedVersion"
                   value={execution.version}
                 />
-                <input
-                  type="hidden"
-                  name="clientOperationId"
-                  value={crypto.randomUUID()}
-                />
+                <OperationKey initialValue={crypto.randomUUID()} />
                 <label htmlFor="execution-title">Título operacional</label>
                 <input
                   id="execution-title"
@@ -278,10 +274,11 @@ export default async function QuotePage({
                   O orçamento aceito preserva o escopo e os valores originais.
                 </p>
                 <button>Criar serviço do orçamento aceito</button>
-              </form>
+              </CommandForm>
               <details>
                 <summary>Converter para produção têxtil</summary>
-                <form
+                <CommandForm
+                  messages={textileErrors}
                   action={convertAcceptedQuoteToTextileAction}
                   className="stack-form"
                 >
@@ -307,7 +304,7 @@ export default async function QuotePage({
                     Este aceite terá um único destino de execução.
                   </p>
                   <button>Criar produção do orçamento aceito</button>
-                </form>
+                </CommandForm>
               </details>
             </>
           )}
@@ -317,7 +314,11 @@ export default async function QuotePage({
         <>
           <section className="workspace-card">
             <h2>Dados e condições</h2>
-            <form action={editQuoteAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={editQuoteAction}
+              className="stack-form"
+            >
               <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
               <label htmlFor="customerName">Cliente apresentado</label>
               <input
@@ -349,7 +350,7 @@ export default async function QuotePage({
                 maxLength={10000}
               />
               <button type="submit">Salvar condições</button>
-            </form>
+            </CommandForm>
           </section>
           <section className="workspace-card" aria-labelledby="items-title">
             <h2 id="items-title">Itens</h2>
@@ -365,7 +366,11 @@ export default async function QuotePage({
                   </p>
                   <details>
                     <summary>Editar item</summary>
-                    <form action={editQuoteItemAction} className="stack-form">
+                    <CommandForm
+                      messages={{}}
+                      action={editQuoteItemAction}
+                      className="stack-form"
+                    >
                       <Hidden
                         slug={org.slug}
                         quoteId={q.id}
@@ -379,9 +384,9 @@ export default async function QuotePage({
                       />
                       <ItemFields line={line} next={line.position} />
                       <button type="submit">Salvar item</button>
-                    </form>
+                    </CommandForm>
                   </details>
-                  <form action={removeQuoteItemAction}>
+                  <CommandForm messages={{}} action={removeQuoteItemAction}>
                     <Hidden
                       slug={org.slug}
                       quoteId={q.id}
@@ -396,7 +401,7 @@ export default async function QuotePage({
                     <button className="secondary-button" type="submit">
                       Remover item
                     </button>
-                  </form>
+                  </CommandForm>
                 </li>
               ))}
             </ol>
@@ -404,13 +409,17 @@ export default async function QuotePage({
           </section>
           <section className="workspace-card" aria-labelledby="add-item-title">
             <h2 id="add-item-title">Adicionar item</h2>
-            <form action={addQuoteItemAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={addQuoteItemAction}
+              className="stack-form"
+            >
               <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
               <ItemFields
                 next={Math.max(0, ...lines.map((i) => i.position)) + 1}
               />
               <button type="submit">Adicionar item</button>
-            </form>
+            </CommandForm>
           </section>
           <section className="workspace-card">
             <h2>Emitir revisão</h2>
@@ -418,7 +427,11 @@ export default async function QuotePage({
               Confira os valores e as condições. A emissão preserva estes dados;
               alterações posteriores usam uma nova revisão.
             </p>
-            <form action={sendQuoteAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={sendQuoteAction}
+              className="stack-form"
+            >
               <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
               <label htmlFor="validUntil">Válido até · {org.timezone}</label>
               <input
@@ -437,7 +450,7 @@ export default async function QuotePage({
               >
                 Emitir orçamento
               </button>
-            </form>
+            </CommandForm>
           </section>
         </>
       ) : issued ? (
@@ -462,10 +475,10 @@ export default async function QuotePage({
               {org.role === "OWNER" &&
               (q.outbox_status === "TERMINAL" ||
                 q.outbox_status === "RECONCILIATION") ? (
-                <form action={retryQuotePdfAction}>
+                <CommandForm messages={{}} action={retryQuotePdfAction}>
                   <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
                   <button type="submit">Tentar gerar PDF novamente</button>
-                </form>
+                </CommandForm>
               ) : null}
             </>
           )}
@@ -483,7 +496,7 @@ export default async function QuotePage({
           <h2>Links emitidos</h2>
           <ul>
             {capabilities.map((cap) => (
-              <li key={cap.id}>
+              <li key={cap.id} data-capability-id={cap.id}>
                 {cap.action === "ACCEPT_QUOTE" ? "Aceite" : "Visualização"} ·{" "}
                 {cap.consumed_at
                   ? "Utilizado"
@@ -493,7 +506,7 @@ export default async function QuotePage({
                       ? "Expirado"
                       : "Ativo"}
                 {!cap.consumed_at && !cap.revoked_at ? (
-                  <form action={revokeQuoteLinkAction}>
+                  <CommandForm messages={{}} action={revokeQuoteLinkAction}>
                     <Hidden
                       slug={org.slug}
                       quoteId={q.id}
@@ -508,7 +521,7 @@ export default async function QuotePage({
                     <button type="submit" className="secondary-button">
                       Revogar link
                     </button>
-                  </form>
+                  </CommandForm>
                 ) : null}
               </li>
             ))}
@@ -520,7 +533,11 @@ export default async function QuotePage({
           <section className="workspace-card">
             <h2>Registrar aceite manual</h2>
             <p>Registre o aceite recebido do cliente para esta revisão.</p>
-            <form action={acceptQuoteManualAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={acceptQuoteManualAction}
+              className="stack-form"
+            >
               <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
               <label htmlFor="acceptorName">Nome de quem aceitou</label>
               <input
@@ -540,11 +557,15 @@ export default async function QuotePage({
               <button type="submit" disabled={!ready || expired}>
                 Registrar aceite
               </button>
-            </form>
+            </CommandForm>
           </section>
           <section className="workspace-card">
             <h2>Encerrar revisão</h2>
-            <form action={rejectQuoteAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={rejectQuoteAction}
+              className="stack-form"
+            >
               <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
               <label htmlFor="rejectReason">Motivo da recusa</label>
               <input
@@ -556,8 +577,12 @@ export default async function QuotePage({
               <button className="secondary-button" type="submit">
                 Registrar recusa
               </button>
-            </form>
-            <form action={cancelQuoteAction} className="stack-form">
+            </CommandForm>
+            <CommandForm
+              messages={{}}
+              action={cancelQuoteAction}
+              className="stack-form"
+            >
               <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
               <label htmlFor="cancelReason">Motivo do cancelamento</label>
               <input
@@ -569,14 +594,14 @@ export default async function QuotePage({
               <button className="secondary-button" type="submit">
                 Cancelar revisão
               </button>
-            </form>
+            </CommandForm>
           </section>
         </>
       ) : null}
       {!q.acceptance_id ? (
         <section className="workspace-card">
           <h2>Nova revisão</h2>
-          <form action={createRevisionAction}>
+          <CommandForm messages={{}} action={createRevisionAction}>
             <Hidden slug={org.slug} quoteId={q.id} version={q.version} />
             <input type="hidden" name="seriesId" value={q.series_id} />
             <input
@@ -587,7 +612,7 @@ export default async function QuotePage({
             <button className="secondary-button" type="submit">
               Criar nova revisão
             </button>
-          </form>
+          </CommandForm>
         </section>
       ) : (
         <section className="workspace-card">

@@ -1,4 +1,5 @@
 import type { ItemRow } from "@/server/execution/textile-commands";
+import { OperationKey } from "./operation-key";
 export function TextileHidden({
   slug,
   orderId,
@@ -15,11 +16,7 @@ export function TextileHidden({
   return (
     <>
       <input type="hidden" name="slug" value={slug} />
-      <input
-        type="hidden"
-        name="clientOperationId"
-        value={crypto.randomUUID()}
-      />
+      <OperationKey initialValue={crypto.randomUUID()} />
       {orderId ? <input type="hidden" name="orderId" value={orderId} /> : null}
       {version ? (
         <input type="hidden" name="expectedVersion" value={version} />
@@ -158,34 +155,35 @@ export function TextileRouteFields({
     </>
   );
 }
+export const textileErrors: Record<string, string> = {
+  STALE_VERSION:
+    "A ordem mudou. Confira os dados atualizados antes de tentar novamente.",
+  FORBIDDEN: "Seu acesso não permite esta ação.",
+  TEXTILE_DISABLED:
+    "Habilite a operação têxtil nas configurações da organização.",
+  TEXTILE_CONSERVATION:
+    "A quantidade excede o saldo ou invalida produção e entregas já registradas.",
+  OPERATION_NOT_BALANCED:
+    "Classifique a entrada de todos os itens e resolva o retrabalho pendente antes de concluir.",
+  PREVIOUS_OPERATION_OPEN:
+    "Conclua a etapa anterior antes de iniciar esta operação.",
+  ORDER_NOT_READY_FOR_DELIVERY:
+    "Encerre as etapas e confira se há quantidade suficiente para o escopo acordado.",
+  AGREED_QUANTITY_NOT_DELIVERED:
+    "Registre a entrega de toda a quantidade acordada antes de encerrar.",
+  EXPECTED_VERSION_REQUIRED: "Atualize a página antes de aplicar a correção.",
+  DELIVERY_RECORD_ERROR_EVIDENCE_REQUIRED:
+    "Informe a evidência do erro de registro da entrega.",
+  COMPENSATION_EXCEEDS_BALANCE:
+    "A correção excede o saldo corrigível do apontamento.",
+  RESPONSIBLE_NOT_ACTIVE: "Atribua um responsável ativo antes de iniciar.",
+};
 export function TextileError({ code }: { code?: string | undefined }) {
   if (!code) return null;
-  const messages: Record<string, string> = {
-    STALE_VERSION:
-      "A ordem mudou. Confira os dados atualizados antes de tentar novamente.",
-    FORBIDDEN: "Seu acesso não permite esta ação.",
-    TEXTILE_DISABLED:
-      "Habilite a operação têxtil nas configurações da organização.",
-    TEXTILE_CONSERVATION:
-      "A quantidade excede o saldo ou invalida produção e entregas já registradas.",
-    OPERATION_NOT_BALANCED:
-      "Classifique a entrada de todos os itens e resolva o retrabalho pendente antes de concluir.",
-    PREVIOUS_OPERATION_OPEN:
-      "Conclua a etapa anterior antes de iniciar esta operação.",
-    ORDER_NOT_READY_FOR_DELIVERY:
-      "Encerre as etapas e confira se há quantidade suficiente para o escopo acordado.",
-    AGREED_QUANTITY_NOT_DELIVERED:
-      "Registre a entrega de toda a quantidade acordada antes de encerrar.",
-    EXPECTED_VERSION_REQUIRED: "Atualize a página antes de aplicar a correção.",
-    DELIVERY_RECORD_ERROR_EVIDENCE_REQUIRED:
-      "Informe a evidência do erro de registro da entrega.",
-    COMPENSATION_EXCEEDS_BALANCE:
-      "A correção excede o saldo corrigível do apontamento.",
-    RESPONSIBLE_NOT_ACTIVE: "Atribua um responsável ativo antes de iniciar.",
-  };
+
   return (
     <p role="alert" className="error-message">
-      {messages[code] ??
+      {textileErrors[code] ??
         "A ação não foi concluída. Confira o estado, a quantidade e a precisão informados."}
     </p>
   );

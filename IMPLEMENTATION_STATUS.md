@@ -908,4 +908,18 @@ only and records this code revision for reproducibility.
 - Allowed surface src/app, UI tests, local harness and implementation evidence.
   No server/schema semantics, normative documents, dependencies or M12+ changes.
 - Coordinator owns ledger/integration; read-only scout reviews route coverage.
-- Verification and closure pending; no gate or milestone reclassification claimed.
+- UI-M11.1 PASS: route/action/form/query inventory and coverage matrix, selective
+  port of the approved visual direction without replacing M11 or its ledger.
+- UI-M11.2 PASS: common shell, role-scoped navigation, Textile and finance through
+  M11, complete forms/history/pagination and exact retry/success recovery.
+- UI-M11.3 PASS: unit54/DB55/RLS82/concurrency132/goldens38/browser25 =386 distinct
+  applicable cases. Production browser repeats11/11,2/2,reflow1/1 PASS; formatter,
+  lint,typecheck,build,diff-check and independent read-only review PASS.
+- Evidence: docs/implementation/evidence/UI-M11/{coverage.md,validation.md,
+  screenshots/README.md};25 real PNGs,320/390/768/1440, focus/keyboard/Escape,
+  reduced-motion, no overflow, private receipts and O/M/W/tenant restrictions.
+- No src/server, migration, dependency or normative changes. Historical evidence
+  images restored; generated local change observed in82d4 preserved untouched.
+- UI-M11.4: local implementation commit and documentation closure in progress.
+  Synthetic preview3221/provider62321 remains persistent and isolated from tests.
+  M12, Finance52/52, analytics44/44 and release remain outside this integration.

@@ -12,6 +12,7 @@ test("M11 mobile effective reversal, scoped restoration, retry preservation and 
   await expect(page).toHaveURL(/\/organizations/u);
   const name = `Cliente restauração ${Date.now()}`;
   await page.goto("/o/equipe-unica/customers");
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(name);
   await page.getByLabel(/Tipo/u).selectOption("PERSON");
   await page

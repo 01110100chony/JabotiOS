@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Operação simples para pequenas equipes de serviço.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f4f7f2",
-    theme_color: "#173224",
+    background_color: "#f5f3ec",
+    theme_color: "#173c31",
   };
 }

@@ -1,3 +1,4 @@
+import { testDatabaseUrl } from "../support/postgres";
 import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -27,8 +28,7 @@ import { createOrganization } from "../../src/server/access/organization-command
 import { runTestSql } from "../support/postgres";
 
 const userPool = new Pool({
-  connectionString:
-    "postgresql://app_user_runtime:jabotios_test@127.0.0.1:54331/jabotios_test",
+  connectionString: testDatabaseUrl("app_user_runtime"),
   max: 8,
 });
 

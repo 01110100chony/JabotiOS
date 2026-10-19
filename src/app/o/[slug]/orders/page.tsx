@@ -1,3 +1,5 @@
+import { CommandForm } from "@/app/components/command-form";
+import { textileErrors } from "@/app/components/textile-controls";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireVerifiedSession } from "@/server/auth/session";
@@ -75,7 +77,7 @@ export default async function OrdersPage({
       ? (await teamRoster(pool, query)).filter((m) => m.status === "ACTIVE")
       : [];
   return (
-    <main className="app-shell">
+    <main className="app-shell textile-page">
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name}</p>
@@ -154,7 +156,11 @@ export default async function OrdersPage({
               </Link>
             ) : null}
           </nav>
-          <form action={createProductionOrderAction} className="stack-form">
+          <CommandForm
+            messages={textileErrors}
+            action={createProductionOrderAction}
+            className="stack-form"
+          >
             <TextileHidden slug={org.slug} />
             <label htmlFor="order-customer">Cliente</label>
             <select id="order-customer" name="customerId" required>
@@ -172,7 +178,7 @@ export default async function OrdersPage({
             <TextileItemFields prefix="create" />
             <TextileRouteFields prefix="create" members={members} />
             <button type="submit">Criar ordem</button>
-          </form>
+          </CommandForm>
         </section>
       ) : null}
     </main>

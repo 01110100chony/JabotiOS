@@ -1,3 +1,4 @@
+import { CommandForm } from "@/app/components/command-form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireVerifiedSession } from "@/server/auth/session";
@@ -149,7 +150,11 @@ export default async function JobPage({
         <section className="workspace-card" aria-labelledby="job-controls">
           <h2 id="job-controls">Controle do serviço</h2>
           {job.status === "DRAFT" ? (
-            <form action={prepareJobAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={prepareJobAction}
+              className="stack-form"
+            >
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -164,10 +169,10 @@ export default async function JobPage({
                 maxLength={10000}
               />
               <button>Preparar serviço</button>
-            </form>
+            </CommandForm>
           ) : null}
           {job.status === "READY" || job.status === "ON_HOLD" ? (
-            <form action={startJobAction}>
+            <CommandForm messages={{}} action={startJobAction}>
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -178,10 +183,14 @@ export default async function JobPage({
                   ? "Retomar serviço"
                   : "Iniciar serviço"}
               </button>
-            </form>
+            </CommandForm>
           ) : null}
           {job.status === "READY" || job.status === "IN_PROGRESS" ? (
-            <form action={holdJobAction} className="inline-form">
+            <CommandForm
+              messages={{}}
+              action={holdJobAction}
+              className="inline-form"
+            >
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -195,7 +204,7 @@ export default async function JobPage({
                 maxLength={10000}
               />
               <button className="secondary-button">Pausar serviço</button>
-            </form>
+            </CommandForm>
           ) : null}
         </section>
       ) : null}
@@ -207,7 +216,7 @@ export default async function JobPage({
             <div className="action-row" key={a.id}>
               <span>{label(a.membership_id)}</span>
               {management ? (
-                <form action={revokeJobAssignmentAction}>
+                <CommandForm messages={{}} action={revokeJobAssignmentAction}>
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -217,12 +226,16 @@ export default async function JobPage({
                   <button className="secondary-button">
                     Revogar atribuição do serviço
                   </button>
-                </form>
+                </CommandForm>
               ) : null}
             </div>
           ))}
         {management && open ? (
-          <form action={assignJobAction} className="inline-form">
+          <CommandForm
+            messages={{}}
+            action={assignJobAction}
+            className="inline-form"
+          >
             <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
             <label htmlFor="job-member">Integrante do serviço</label>
             <select id="job-member" name="membershipId" required>
@@ -235,7 +248,7 @@ export default async function JobPage({
                 ))}
             </select>
             <button>Atribuir serviço</button>
-          </form>
+          </CommandForm>
         ) : null}
         {!management ? (
           <p>
@@ -271,7 +284,10 @@ export default async function JobPage({
                   <div key={a.id} className="action-row">
                     <span>{label(a.membership_id)}</span>
                     {management ? (
-                      <form action={revokeVisitAssignmentAction}>
+                      <CommandForm
+                        messages={{}}
+                        action={revokeVisitAssignmentAction}
+                      >
                         <FieldHidden
                           slug={org.slug}
                           jobId={job.id}
@@ -282,14 +298,18 @@ export default async function JobPage({
                         <button className="secondary-button">
                           Revogar atribuição da visita
                         </button>
-                      </form>
+                      </CommandForm>
                     ) : null}
                   </div>
                 ))}
               {management &&
               open &&
               (v.status === "SCHEDULED" || v.status === "IN_PROGRESS") ? (
-                <form action={assignVisitAction} className="inline-form">
+                <CommandForm
+                  messages={{}}
+                  action={assignVisitAction}
+                  className="inline-form"
+                >
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -307,10 +327,14 @@ export default async function JobPage({
                       ))}
                   </select>
                   <button>Atribuir visita</button>
-                </form>
+                </CommandForm>
               ) : null}
               {job.status === "IN_PROGRESS" && v.status === "SCHEDULED" ? (
-                <form action={startVisitAction} className="stack-form">
+                <CommandForm
+                  messages={{}}
+                  action={startVisitAction}
+                  className="stack-form"
+                >
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -324,10 +348,14 @@ export default async function JobPage({
                     maxLength={10000}
                   />
                   <button>Iniciar visita</button>
-                </form>
+                </CommandForm>
               ) : null}
               {job.status === "IN_PROGRESS" && v.status === "IN_PROGRESS" ? (
-                <form action={completeVisitAction} className="stack-form">
+                <CommandForm
+                  messages={{}}
+                  action={completeVisitAction}
+                  className="stack-form"
+                >
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -342,12 +370,16 @@ export default async function JobPage({
                     maxLength={10000}
                   />
                   <button>Concluir visita</button>
-                </form>
+                </CommandForm>
               ) : null}
               {management && open && v.status === "SCHEDULED" ? (
                 <details>
                   <summary>Reagendar ou encerrar agendamento</summary>
-                  <form action={rescheduleVisitAction} className="stack-form">
+                  <CommandForm
+                    messages={{}}
+                    action={rescheduleVisitAction}
+                    className="stack-form"
+                  >
                     <FieldHidden
                       slug={org.slug}
                       jobId={job.id}
@@ -388,8 +420,12 @@ export default async function JobPage({
                       maxLength={10000}
                     />
                     <button>Reagendar visita</button>
-                  </form>
-                  <form action={markNoShowAction} className="inline-form">
+                  </CommandForm>
+                  <CommandForm
+                    messages={{}}
+                    action={markNoShowAction}
+                    className="inline-form"
+                  >
                     <FieldHidden
                       slug={org.slug}
                       jobId={job.id}
@@ -404,8 +440,12 @@ export default async function JobPage({
                       maxLength={10000}
                     />
                     <button>Registrar ausência</button>
-                  </form>
-                  <form action={cancelVisitAction} className="inline-form">
+                  </CommandForm>
+                  <CommandForm
+                    messages={{}}
+                    action={cancelVisitAction}
+                    className="inline-form"
+                  >
                     <FieldHidden
                       slug={org.slug}
                       jobId={job.id}
@@ -424,14 +464,15 @@ export default async function JobPage({
                     <button className="secondary-button">
                       Cancelar visita
                     </button>
-                  </form>
+                  </CommandForm>
                 </details>
               ) : null}
             </article>
           ))}
         </div>
         {management && open ? (
-          <form
+          <CommandForm
+            messages={{}}
             action={scheduleVisitAction}
             className="stack-form"
             aria-label="Agendar visita"
@@ -462,7 +503,7 @@ export default async function JobPage({
               defaultValue={job.address_snapshot ?? ""}
             />
             <button>Agendar visita</button>
-          </form>
+          </CommandForm>
         ) : null}
       </section>
       <section className="workspace-card" aria-labelledby="checklist-title">
@@ -474,7 +515,8 @@ export default async function JobPage({
               {c.required ? " · Obrigatório" : ""}
               {c.visit_id ? " · Da visita" : " · Do serviço"}
               {open ? (
-                <form
+                <CommandForm
+                  messages={{}}
                   action={
                     c.done ? undoChecklistAction : completeChecklistAction
                   }
@@ -496,13 +538,17 @@ export default async function JobPage({
                   <button>
                     {c.done ? "Desmarcar item" : "Marcar item feito"}
                   </button>
-                </form>
+                </CommandForm>
               ) : null}
             </li>
           ))}
         </ul>
         {management && job.status === "DRAFT" ? (
-          <form action={instantiateChecklistAction} className="stack-form">
+          <CommandForm
+            messages={{}}
+            action={instantiateChecklistAction}
+            className="stack-form"
+          >
             <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
             <input type="hidden" name="position" value={nextPosition} />
             <label htmlFor="checklist-label">Item do checklist</label>
@@ -521,7 +567,7 @@ export default async function JobPage({
               Obrigatório
             </label>
             <button>Adicionar item ao checklist</button>
-          </form>
+          </CommandForm>
         ) : null}
       </section>
       <section className="workspace-card" aria-labelledby="materials-title">
@@ -540,7 +586,11 @@ export default async function JobPage({
               ) : null}
               {m.void_reason ? <p>{m.void_reason}</p> : null}
               {!m.voided_at ? (
-                <form action={voidMaterialAction} className="stack-form">
+                <CommandForm
+                  messages={{}}
+                  action={voidMaterialAction}
+                  className="stack-form"
+                >
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -557,13 +607,17 @@ export default async function JobPage({
                   <button className="secondary-button">
                     Anular apontamento
                   </button>
-                </form>
+                </CommandForm>
               ) : null}
             </li>
           ))}
         </ul>
         {open ? (
-          <form action={recordMaterialAction} className="stack-form">
+          <CommandForm
+            messages={{}}
+            action={recordMaterialAction}
+            className="stack-form"
+          >
             <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
             <label htmlFor="material-scope">Escopo do material</label>
             <select id="material-scope" name="visitId">
@@ -624,7 +678,7 @@ export default async function JobPage({
               </>
             ) : null}
             <button>Registrar material</button>
-          </form>
+          </CommandForm>
         ) : null}
       </section>
       <section className="workspace-card" aria-labelledby="files-title">
@@ -656,7 +710,10 @@ export default async function JobPage({
                 </span>
               )}
               {a.status === "PENDING" && (management || a.purpose !== "PDF") ? (
-                <form action={discardFieldReservationAction}>
+                <CommandForm
+                  messages={{}}
+                  action={discardFieldReservationAction}
+                >
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -670,7 +727,7 @@ export default async function JobPage({
                   <button className="secondary-button">
                     Descartar reserva pendente
                   </button>
-                </form>
+                </CommandForm>
               ) : null}
             </li>
           ))}
@@ -688,21 +745,25 @@ export default async function JobPage({
           />
         ) : null}
         {management ? (
-          <form action={generateJobPdfAction}>
+          <CommandForm messages={{}} action={generateJobPdfAction}>
             <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
             <button>Gerar ordem de serviço PDF</button>
             <p>
               O PDF preserva os dados operacionais apresentados no momento da
               solicitação. Atualize esta página após o processamento.
             </p>
-          </form>
+          </CommandForm>
         ) : null}
       </section>
       {management ? (
         <section className="workspace-card" aria-labelledby="completion-title">
           <h2 id="completion-title">Fechamento e retorno</h2>
           {job.status === "IN_PROGRESS" ? (
-            <form action={completeJobAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={completeJobAction}
+              className="stack-form"
+            >
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -720,10 +781,14 @@ export default async function JobPage({
                 Confirmo que a entrega operacional foi reconhecida.
               </label>
               <button>Concluir serviço</button>
-            </form>
+            </CommandForm>
           ) : null}
           {open ? (
-            <form action={cancelJobAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={cancelJobAction}
+              className="stack-form"
+            >
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -738,10 +803,14 @@ export default async function JobPage({
                 Uma visita em andamento precisa ter seu resultado registrado
                 antes do cancelamento.
               </p>
-            </form>
+            </CommandForm>
           ) : null}
           {job.status === "COMPLETED" ? (
-            <form action={returnJobAction} className="stack-form">
+            <CommandForm
+              messages={{}}
+              action={returnJobAction}
+              className="stack-form"
+            >
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -755,7 +824,7 @@ export default async function JobPage({
                 maxLength={10000}
               />
               <button>Criar retorno técnico</button>
-            </form>
+            </CommandForm>
           ) : null}
         </section>
       ) : null}

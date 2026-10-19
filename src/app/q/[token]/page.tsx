@@ -1,5 +1,8 @@
+import { Brand } from "@/app/components/brand";
+import { CommandForm } from "@/app/components/command-form";
+import { OperationKey } from "@/app/components/operation-key";
 import { randomUUID } from "node:crypto";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getPublicPool } from "@/server/db/pool";
 import { assertSameOriginAction } from "@/server/auth/session";
 import {
@@ -33,7 +36,11 @@ export default async function PresentedQuotePage({
     );
     if (!accepted) notFound();
     return (
-      <main className="app-shell">
+      <main className="app-shell public-quote">
+        <header className="public-quote-header">
+          <Brand />
+          <span>Um combinado claro. Um trabalho bem feito.</span>
+        </header>
         <section className="workspace-card">
           <h1>Aceite registrado</h1>
           <p>
@@ -53,28 +60,40 @@ export default async function PresentedQuotePage({
     "use server";
     await assertSameOriginAction();
     const rawName = form.get("acceptorName"),
-      rawReference = form.get("acceptorReference");
-    let succeeded = false;
+      rawReference = form.get("acceptorReference"),
+      submittedOperation = form.get("clientOperationId");
+    if (
+      typeof submittedOperation !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
+        submittedOperation,
+      )
+    )
+      return { error: "accept_failed" };
     try {
       if (typeof rawName !== "string") throw Error("INVALID_ACCEPTOR");
       await acceptQuotePublic(getPublicPool(), {
         token,
-        clientOperationId: operation,
+        clientOperationId: submittedOperation,
         correlationId: randomUUID(),
         acceptorName: rawName,
         acceptorReference:
           typeof rawReference === "string" ? rawReference : null,
       });
-      succeeded = true;
-    } catch {}
-    redirect(
-      succeeded
-        ? `/q/${token}?receipt=${operation}`
-        : `/q/${token}?error=accept_failed`,
-    );
+    } catch {
+      return { error: "accept_failed" };
+    }
+    return {
+      error: "",
+      nextOperationId: randomUUID(),
+      redirectTo: `/q/${token}?receipt=${submittedOperation}`,
+    };
   }
   return (
-    <main className="app-shell">
+    <main className="app-shell public-quote">
+      <header className="public-quote-header">
+        <Brand />
+        <span>Um combinado claro. Um trabalho bem feito.</span>
+      </header>
       <header>
         <h1>Orçamento apresentado</h1>
         <p>{quoteStatusLabel(presented.status)}</p>
@@ -100,7 +119,15 @@ export default async function PresentedQuotePage({
             Confira os itens, valores e condições acima. A confirmação se refere
             exatamente a esta revisão.
           </p>
-          <form action={accept} className="stack-form">
+          <CommandForm
+            action={accept}
+            messages={{
+              accept_failed:
+                "Não foi possível registrar o aceite. Confira os dados e a disponibilidade deste link.",
+            }}
+            className="stack-form"
+          >
+            <OperationKey initialValue={operation} />
             <label htmlFor="acceptorName">Seu nome</label>
             <input
               id="acceptorName"
@@ -115,7 +142,7 @@ export default async function PresentedQuotePage({
               maxLength={512}
             />
             <button type="submit">Confirmar aceite</button>
-          </form>
+          </CommandForm>
         </section>
       ) : null}
     </main>

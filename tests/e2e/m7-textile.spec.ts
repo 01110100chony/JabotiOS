@@ -44,6 +44,7 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
   const customer = `Cliente Textile ${Date.now()}`,
     title = `Produção Textile ${Date.now()}`;
   await page.goto("/o/equipe-unica/customers");
+  await page.getByRole("button", { name: "Novo cliente", exact: true }).click();
   await page.getByLabel(/Nome \/ Razão Social/u).fill(customer);
   await page.getByLabel(/Tipo/u).selectOption("PERSON");
   await page
@@ -115,7 +116,35 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
     await own
       .getByRole("button", { name: "Iniciar etapa", exact: true })
       .click();
+    const quantityForm = own.locator("form").filter({
+      has: worker.getByRole("button", {
+        name: "Registrar apontamento",
+        exact: true,
+      }),
+    });
+    const failedKey = await quantityForm
+      .locator('input[name="clientOperationId"]')
+      .inputValue();
+    await own
+      .getByLabel("Quantidade do apontamento", { exact: true })
+      .fill("999999");
+    await own
+      .getByRole("button", { name: "Registrar apontamento", exact: true })
+      .click();
+    await expect(quantityForm.getByRole("alert")).toBeVisible();
+    await expect(
+      own.getByLabel("Quantidade do apontamento", { exact: true }),
+    ).toHaveValue("999999");
+    await expect(
+      quantityForm.locator('input[name="clientOperationId"]'),
+    ).toHaveValue(failedKey);
     await point(own, "GOOD", "7");
+    await expect(
+      own.getByLabel("Quantidade do apontamento", { exact: true }),
+    ).toHaveValue("");
+    await expect(
+      quantityForm.locator('input[name="clientOperationId"]'),
+    ).not.toHaveValue(failedKey);
     await point(own, "REWORK_OPEN", "2");
     await point(own, "REWORK_PASS", "2");
     await point(own, "REWORK_RESOLVE", "2");
@@ -190,7 +219,9 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
     await page
       .getByRole("button", { name: "Concluir entrega da ordem" })
       .click();
-    await expect(page).toHaveURL(/AGREED_QUANTITY_NOT_DELIVERED/u);
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Registre a entrega de toda a quantidade acordada antes de encerrar.",
+    );
     await page.getByLabel("Quantidade entregue", { exact: true }).fill("5");
     await page
       .getByRole("button", { name: "Registrar entrega parcial ou total" })

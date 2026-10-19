@@ -20,6 +20,12 @@ const labels: Record<string, string> = {
   WRITE_OFF: "Baixa",
   ADJUSTMENT_REVERSAL: "Reversão",
 };
+const origins: Record<string, { label: string; route?: string }> = {
+  MANUAL: { label: "Compromisso manual" },
+  QUOTE: { label: "Orçamento", route: "quotes" },
+  JOB: { label: "Serviço de campo", route: "jobs" },
+  PRODUCTION_ORDER: { label: "Ordem de produção", route: "orders" },
+};
 export default async function Page({
   params,
   searchParams,
@@ -39,6 +45,7 @@ export default async function Page({
   const q = { organizationId: org.id, verifiedUserId: session.userId },
     b = await receivableBalance(pool, { ...q, receivableId });
   if (!b) notFound();
+  const origin = origins[b.origin_kind];
   const offset = s.offset && /^\d{1,6}$/u.test(s.offset) ? Number(s.offset) : 0,
     allocationOffset =
       s.allocationOffset && /^\d{1,6}$/u.test(s.allocationOffset)
@@ -55,12 +62,34 @@ export default async function Page({
       }),
     ]);
   return (
-    <main className="app-shell">
+    <main className="app-shell finance-page">
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name}</p>
-          <h1>{b.public_number}</h1>
+          <h1>Obrigação</h1>
+          <p className="supporting-copy">Referência: {b.public_number}</p>
           <p>{b.description}</p>
+          <p>
+            Cliente:{" "}
+            <Link href={`/o/${org.slug}/customers/${b.customer_id}`}>
+              {b.customer_name_snapshot}
+            </Link>
+          </p>
+          <p>
+            Origem:{" "}
+            {origin?.route ? (
+              <Link href={`/o/${org.slug}/${origin.route}/${b.origin_key}`}>
+                {origin.label}
+              </Link>
+            ) : (
+              (origin?.label ?? "Origem registrada")
+            )}{" "}
+            · Parcela {b.installment_no}
+          </p>
+          <p>
+            Vencimento: {b.due_date}
+            {b.overdue ? " · Vencida" : ""}
+          </p>
           <p data-testid="receivable-outstanding">
             Saldo exigível: R$ {formatMoneyMinor(b.outstanding_minor)}
           </p>
@@ -114,6 +143,9 @@ export default async function Page({
       </section>
       <section className="workspace-card">
         <h2>Histórico de ajustes</h2>
+        {!history.length ? (
+          <p className="history-empty">Nenhum ajuste neste recorte.</p>
+        ) : null}
         <ol>
           {history.map((a) => (
             <li key={a.id}>

@@ -1,3 +1,6 @@
+import { OperationKey } from "@/app/components/operation-key";
+import { CommandForm } from "@/app/components/command-form";
+import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createQuoteAction } from "@/app/actions/quotes";
@@ -58,26 +61,21 @@ export default async function QuotesPage({
         </div>
         <Link href={`/o/${org.slug}`}>Voltar</Link>
       </header>
-      <nav className="shell-nav">
-        <Link href={`/o/${org.slug}/customers`}>Clientes</Link>
-        <Link href={`/o/${org.slug}/intake`}>Demandas</Link>
-        <Link href={`/o/${org.slug}/catalog`}>Catálogo</Link>
-      </nav>
+
       {error ? (
         <p role="alert" className="form-message">
           {error}
         </p>
       ) : null}
-      <section className="workspace-card" aria-labelledby="new-quote-title">
-        <h2 id="new-quote-title">Novo orçamento</h2>
+      <CreatePanel title="Novo orçamento" trigger="Novo orçamento">
         {customers.items.length ? (
-          <form action={createQuoteAction} className="stack-form">
+          <CommandForm
+            messages={{}}
+            action={createQuoteAction}
+            className="stack-form"
+          >
             <input type="hidden" name="slug" value={org.slug} />
-            <input
-              type="hidden"
-              name="clientOperationId"
-              value={crypto.randomUUID()}
-            />
+            <OperationKey initialValue={crypto.randomUUID()} />
             <label htmlFor="customerId">Cliente</label>
             <select id="customerId" name="customerId" required>
               {customers.items.map((c) => (
@@ -88,8 +86,8 @@ export default async function QuotesPage({
             </select>
             <label htmlFor="terms">Condições comerciais</label>
             <textarea id="terms" name="terms" maxLength={10000} />
-            <button type="submit">Criar orçamento</button>
-          </form>
+            <SubmitButton>Criar orçamento</SubmitButton>
+          </CommandForm>
         ) : (
           <p>
             <Link href={`/o/${org.slug}/customers`}>
@@ -97,7 +95,7 @@ export default async function QuotesPage({
             </Link>
           </p>
         )}
-      </section>
+      </CreatePanel>
       <section className="workspace-card" aria-labelledby="opportunities-title">
         <h2 id="opportunities-title">Oportunidades</h2>
         {quotes.length ? (

@@ -1,4 +1,5 @@
 "use server";
+import { formRedirect, recoverFormAction } from "./form-result";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import {
@@ -85,350 +86,406 @@ async function runFieldAction<T>(
       e instanceof Error && /^[A-Z][A-Z0-9_]{0,99}$/u.test(e.message)
         ? e.message
         : "COMMAND_FAILED";
-    redirect(`${back}?error=${encodeURIComponent(code)}`);
+    formRedirect(`${back}?error=${encodeURIComponent(code)}`);
   }
 }
 export async function createJobAction(form: FormData) {
-  const { pool, org, identity, back } = await fieldActionContext(form);
-  const r = await runFieldAction(back, () =>
-    createJob(pool, {
-      ...identity,
-      customerId: field(form, "customerId"),
-      title: field(form, "title"),
-      description: field(form, "description"),
-      addressSnapshot: field(form, "addressSnapshot"),
-      evidenceRequiredCount: Number(
-        field(form, "evidenceRequiredCount") || "0",
-      ),
-    }),
-  );
-  redirect(`/o/${org.slug}/jobs/${r.jobId}`);
+  return recoverFormAction(async () => {
+    const { pool, org, identity, back } = await fieldActionContext(form);
+    const r = await runFieldAction(back, () =>
+      createJob(pool, {
+        ...identity,
+        customerId: field(form, "customerId"),
+        title: field(form, "title"),
+        description: field(form, "description"),
+        addressSnapshot: field(form, "addressSnapshot"),
+        evidenceRequiredCount: Number(
+          field(form, "evidenceRequiredCount") || "0",
+        ),
+      }),
+    );
+    formRedirect(`/o/${org.slug}/jobs/${r.jobId}`);
+  });
 }
 export async function prepareJobAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    prepareJob(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      noVisitExceptionReason: field(form, "noVisitExceptionReason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      prepareJob(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        noVisitExceptionReason: field(form, "noVisitExceptionReason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function startJobAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    startJob(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      noVisitExceptionReason: field(form, "noVisitExceptionReason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      startJob(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        noVisitExceptionReason: field(form, "noVisitExceptionReason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function holdJobAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    holdJob(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      holdJob(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function scheduleVisitAction(form: FormData) {
-  const { pool, org, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    scheduleVisit(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      scheduledStart: parseCivilInput(
-        field(form, "scheduledStart"),
-        org.timezone,
-      ),
-      scheduledEnd: parseCivilInput(field(form, "scheduledEnd"), org.timezone),
-      addressSnapshot: field(form, "addressSnapshot"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, org, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      scheduleVisit(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        scheduledStart: parseCivilInput(
+          field(form, "scheduledStart"),
+          org.timezone,
+        ),
+        scheduledEnd: parseCivilInput(
+          field(form, "scheduledEnd"),
+          org.timezone,
+        ),
+        addressSnapshot: field(form, "addressSnapshot"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function assignJobAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    assignJob(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      membershipId: field(form, "membershipId"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      assignJob(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        membershipId: field(form, "membershipId"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function revokeJobAssignmentAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    revokeJobAssignment(pool, {
-      ...identity,
-      assignmentId: field(form, "assignmentId"),
-      expectedVersion: field(form, "expectedVersion"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      revokeJobAssignment(pool, {
+        ...identity,
+        assignmentId: field(form, "assignmentId"),
+        expectedVersion: field(form, "expectedVersion"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function assignVisitAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    assignVisit(pool, {
-      ...identity,
-      visitId: field(form, "visitId"),
-      membershipId: field(form, "membershipId"),
-      expectedVersion: field(form, "expectedVersion"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      assignVisit(pool, {
+        ...identity,
+        visitId: field(form, "visitId"),
+        membershipId: field(form, "membershipId"),
+        expectedVersion: field(form, "expectedVersion"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function revokeVisitAssignmentAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    revokeVisitAssignment(pool, {
-      ...identity,
-      assignmentId: field(form, "assignmentId"),
-      expectedVersion: field(form, "expectedVersion"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      revokeVisitAssignment(pool, {
+        ...identity,
+        assignmentId: field(form, "assignmentId"),
+        expectedVersion: field(form, "expectedVersion"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function instantiateChecklistAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    instantiateChecklist(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      templateVersion: "manual-v1",
-      items: [
-        {
-          position: Number(field(form, "position")),
-          label: field(form, "label"),
-          required: form.get("required") === "on",
-          ...(field(form, "visitId")
-            ? { visitId: field(form, "visitId") }
-            : {}),
-        },
-      ],
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      instantiateChecklist(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        templateVersion: "manual-v1",
+        items: [
+          {
+            position: Number(field(form, "position")),
+            label: field(form, "label"),
+            required: form.get("required") === "on",
+            ...(field(form, "visitId")
+              ? { visitId: field(form, "visitId") }
+              : {}),
+          },
+        ],
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function startVisitAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    startVisit(pool, {
-      ...identity,
-      visitId: field(form, "visitId"),
-      expectedVersion: field(form, "expectedVersion"),
-      ...(form.has("operationalNote")
-        ? { operationalNote: field(form, "operationalNote") }
-        : {}),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      startVisit(pool, {
+        ...identity,
+        visitId: field(form, "visitId"),
+        expectedVersion: field(form, "expectedVersion"),
+        ...(form.has("operationalNote")
+          ? { operationalNote: field(form, "operationalNote") }
+          : {}),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function completeVisitAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    completeVisit(pool, {
-      ...identity,
-      visitId: field(form, "visitId"),
-      expectedVersion: field(form, "expectedVersion"),
-      outcomeNote: field(form, "outcomeNote"),
-      ...(form.has("operationalNote")
-        ? { operationalNote: field(form, "operationalNote") }
-        : {}),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      completeVisit(pool, {
+        ...identity,
+        visitId: field(form, "visitId"),
+        expectedVersion: field(form, "expectedVersion"),
+        outcomeNote: field(form, "outcomeNote"),
+        ...(form.has("operationalNote")
+          ? { operationalNote: field(form, "operationalNote") }
+          : {}),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function markNoShowAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    markNoShow(pool, {
-      ...identity,
-      visitId: field(form, "visitId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      markNoShow(pool, {
+        ...identity,
+        visitId: field(form, "visitId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function cancelVisitAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    cancelVisit(pool, {
-      ...identity,
-      visitId: field(form, "visitId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      cancelVisit(pool, {
+        ...identity,
+        visitId: field(form, "visitId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function rescheduleVisitAction(form: FormData) {
-  const { pool, org, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    rescheduleVisit(pool, {
-      ...identity,
-      visitId: field(form, "visitId"),
-      expectedVersion: field(form, "expectedVersion"),
-      scheduledStart: parseCivilInput(
-        field(form, "scheduledStart"),
-        org.timezone,
-      ),
-      scheduledEnd: parseCivilInput(field(form, "scheduledEnd"), org.timezone),
-      addressSnapshot: field(form, "addressSnapshot"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, org, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      rescheduleVisit(pool, {
+        ...identity,
+        visitId: field(form, "visitId"),
+        expectedVersion: field(form, "expectedVersion"),
+        scheduledStart: parseCivilInput(
+          field(form, "scheduledStart"),
+          org.timezone,
+        ),
+        scheduledEnd: parseCivilInput(
+          field(form, "scheduledEnd"),
+          org.timezone,
+        ),
+        addressSnapshot: field(form, "addressSnapshot"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function convertRequestToFieldAction(form: FormData) {
-  const { pool, org, identity, back } = await fieldActionContext(form);
-  const r = await runFieldAction(back, () =>
-    convertRequestToField(pool, {
-      ...identity,
-      requestId: field(form, "requestId"),
-      expectedVersion: field(form, "expectedVersion"),
-      ...(field(form, "customerId")
-        ? { customerId: field(form, "customerId") }
-        : {}),
-      title: field(form, "title"),
-      addressSnapshot: field(form, "addressSnapshot"),
-    }),
-  );
-  redirect(`/o/${org.slug}/jobs/${r.jobId}`);
+  return recoverFormAction(async () => {
+    const { pool, org, identity, back } = await fieldActionContext(form);
+    const r = await runFieldAction(back, () =>
+      convertRequestToField(pool, {
+        ...identity,
+        requestId: field(form, "requestId"),
+        expectedVersion: field(form, "expectedVersion"),
+        ...(field(form, "customerId")
+          ? { customerId: field(form, "customerId") }
+          : {}),
+        title: field(form, "title"),
+        addressSnapshot: field(form, "addressSnapshot"),
+      }),
+    );
+    formRedirect(`/o/${org.slug}/jobs/${r.jobId}`);
+  });
 }
 export async function convertAcceptedQuoteToFieldAction(form: FormData) {
-  const { pool, org, identity, back } = await fieldActionContext(form);
-  const r = await runFieldAction(back, () =>
-    convertAcceptedQuoteToField(pool, {
-      ...identity,
-      acceptanceId: field(form, "acceptanceId"),
-      expectedVersion: field(form, "expectedVersion"),
-      ...(field(form, "title") ? { title: field(form, "title") } : {}),
-      ...(field(form, "description")
-        ? { description: field(form, "description") }
-        : {}),
-    }),
-  );
-  redirect(`/o/${org.slug}/jobs/${r.jobId}`);
+  return recoverFormAction(async () => {
+    const { pool, org, identity, back } = await fieldActionContext(form);
+    const r = await runFieldAction(back, () =>
+      convertAcceptedQuoteToField(pool, {
+        ...identity,
+        acceptanceId: field(form, "acceptanceId"),
+        expectedVersion: field(form, "expectedVersion"),
+        ...(field(form, "title") ? { title: field(form, "title") } : {}),
+        ...(field(form, "description")
+          ? { description: field(form, "description") }
+          : {}),
+      }),
+    );
+    formRedirect(`/o/${org.slug}/jobs/${r.jobId}`);
+  });
 }
 export async function completeChecklistAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    completeChecklistItem(pool, {
-      ...identity,
-      checklistItemId: field(form, "checklistItemId"),
-      expectedVersion: field(form, "expectedVersion"),
-      note: field(form, "note"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      completeChecklistItem(pool, {
+        ...identity,
+        checklistItemId: field(form, "checklistItemId"),
+        expectedVersion: field(form, "expectedVersion"),
+        note: field(form, "note"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function undoChecklistAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    undoChecklistItem(pool, {
-      ...identity,
-      checklistItemId: field(form, "checklistItemId"),
-      expectedVersion: field(form, "expectedVersion"),
-      note: field(form, "note"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      undoChecklistItem(pool, {
+        ...identity,
+        checklistItemId: field(form, "checklistItemId"),
+        expectedVersion: field(form, "expectedVersion"),
+        note: field(form, "note"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function recordMaterialAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    recordMaterialUsage(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      ...(field(form, "visitId") ? { visitId: field(form, "visitId") } : {}),
-      description: field(form, "description"),
-      unit: field(form, "unit"),
-      quantity: field(form, "quantity"),
-      quantityScale: Number(field(form, "quantityScale")),
-      ...(field(form, "costMinor")
-        ? { costMinor: field(form, "costMinor") }
-        : {}),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      recordMaterialUsage(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        ...(field(form, "visitId") ? { visitId: field(form, "visitId") } : {}),
+        description: field(form, "description"),
+        unit: field(form, "unit"),
+        quantity: field(form, "quantity"),
+        quantityScale: Number(field(form, "quantityScale")),
+        ...(field(form, "costMinor")
+          ? { costMinor: field(form, "costMinor") }
+          : {}),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function voidMaterialAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    voidMaterialUsage(pool, {
-      ...identity,
-      materialUsageId: field(form, "materialUsageId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      voidMaterialUsage(pool, {
+        ...identity,
+        materialUsageId: field(form, "materialUsageId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function completeJobAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    completeJob(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      deliveryAcknowledged: form.get("deliveryAcknowledged") === "on",
-      deliveryNote: field(form, "deliveryNote"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      completeJob(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        deliveryAcknowledged: form.get("deliveryAcknowledged") === "on",
+        deliveryNote: field(form, "deliveryNote"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function cancelJobAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    cancelJob(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      cancelJob(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 export async function returnJobAction(form: FormData) {
-  const { pool, identity, back, org } = await fieldActionContext(form);
-  const result = await runFieldAction(back, () =>
-    createReturnJob(pool, {
-      ...identity,
-      previousJobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: field(form, "reason"),
-    }),
-  );
-  redirect(`/o/${org.slug}/jobs/${result.jobId}`);
+  return recoverFormAction(async () => {
+    const { pool, identity, back, org } = await fieldActionContext(form);
+    const result = await runFieldAction(back, () =>
+      createReturnJob(pool, {
+        ...identity,
+        previousJobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: field(form, "reason"),
+      }),
+    );
+    formRedirect(`/o/${org.slug}/jobs/${result.jobId}`);
+  });
 }
 export async function generateJobPdfAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form);
-  await runFieldAction(back, () =>
-    generateJobPdfRequest(pool, {
-      ...identity,
-      jobId: field(form, "jobId"),
-      expectedVersion: field(form, "expectedVersion"),
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form);
+    await runFieldAction(back, () =>
+      generateJobPdfRequest(pool, {
+        ...identity,
+        jobId: field(form, "jobId"),
+        expectedVersion: field(form, "expectedVersion"),
+      }),
+    );
+    formRedirect(back);
+  });
 }
 function fieldStorage() {
   const url = process.env.SUPABASE_URL,
@@ -526,14 +583,16 @@ export async function rejectFieldUploadAction(form: FormData) {
   }
 }
 export async function discardFieldReservationAction(form: FormData) {
-  const { pool, identity, back } = await fieldActionContext(form, true);
-  await runFieldAction(back, () =>
-    rejectFieldUpload(pool, {
-      ...identity,
-      objectId: field(form, "objectId"),
-      expectedVersion: field(form, "expectedVersion"),
-      reason: "Reserva descartada pelo responsável",
-    }),
-  );
-  redirect(back);
+  return recoverFormAction(async () => {
+    const { pool, identity, back } = await fieldActionContext(form, true);
+    await runFieldAction(back, () =>
+      rejectFieldUpload(pool, {
+        ...identity,
+        objectId: field(form, "objectId"),
+        expectedVersion: field(form, "expectedVersion"),
+        reason: "Reserva descartada pelo responsável",
+      }),
+    );
+    formRedirect(back);
+  });
 }
