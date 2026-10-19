@@ -9,6 +9,7 @@ import {
   positiveMoney,
   civilDate,
   type FinanceIdentity,
+  type FinanceProvenance,
   type FinanceAudit,
 } from "./receivables";
 export type PaymentMethod =
@@ -130,7 +131,7 @@ export async function assertAllocationChronology(
 }
 export async function allocate(
   c: PoolClient,
-  input: FinanceIdentity,
+  input: FinanceProvenance,
   paymentId: string,
   requests: NormalizedAllocation[],
   confirmedAt: string,
@@ -165,7 +166,7 @@ export async function allocate(
       throw new DomainCommandError("THIRD_PARTY_EVIDENCE_REQUIRED");
     const id = randomUUID();
     await c.query(
-      "INSERT INTO app.payment_allocations(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,receivable_id,currency,amount_minor,effective_at,third_party_reason,correction_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10,$11)",
+      "INSERT INTO app.payment_allocations(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,receivable_id,currency,amount_minor,effective_at,third_party_reason,correction_id) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
       [
         id,
         input.organizationId,
@@ -291,7 +292,7 @@ export async function recordManualPayment(
         throw new DomainCommandError("INVALID_FINANCIAL_CHRONOLOGY");
       const id = randomUUID();
       await c.query(
-        "INSERT INTO app.payments(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,currency,gross_minor,confirmed_at,source,method,payer_name_snapshot,manual_reference) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,'MANUAL',$9,$10,$11)",
+        "INSERT INTO app.payments(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,currency,gross_minor,confirmed_at,source,method,payer_name_snapshot,manual_reference) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,'MANUAL',$9,$10,$11)",
         [
           id,
           input.organizationId,

@@ -6,6 +6,11 @@ import { hashCommandRequest } from "../access/request-hash";
 import { withTransactionContext } from "../db/transaction-context";
 import { parseMoneyMinor } from "./money";
 
+export type FinanceProvenance = {
+  organizationId: string;
+  clientOperationId: string;
+  correlationId: string;
+};
 export type FinanceIdentity = {
   organizationId: string;
   verifiedUserId: string;
@@ -98,6 +103,15 @@ const financialFactCommands = [
   "ReversePayment",
   "RecordEffectiveReversal",
   "RestorePayment",
+  "ApplyWebhookFacts",
+  "ConfirmExternalPayment",
+  "ConfirmDistinctPayment",
+  "LinkVerifiedPayment",
+  "ReconcilePayment",
+  "ObserveSettlement",
+  "ObserveFee",
+  "ObserveDispute",
+  "AttachConfirmationEvidence",
 ];
 export async function financeCommand(
   pool: Pool,

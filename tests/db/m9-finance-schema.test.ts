@@ -29,12 +29,12 @@ test("M9 exact three new tenant tables, forced RLS, append-only grants and invok
     runTestSql(
       "SELECT count(*) FROM information_schema.columns WHERE table_schema='app' AND ((table_name='payments' AND column_name='attempt_id') )",
     ),
-  ).toBe("0");
+  ).toBe("1");
   expect(
     runTestSql(
       "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts')",
     ),
-  ).toBe("0");
+  ).toBe("1");
 });
 test("actual PostgreSQL rejects financial fact edits/deletes and invalid currency/amount", async () => {
   const pool = runtimePool("user");

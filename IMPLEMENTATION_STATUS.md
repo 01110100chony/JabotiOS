@@ -1,5 +1,37 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — M12 (2026-10-19)
+
+- Status: `IN_PROGRESS`; user requested M12 from the frontend integrated through M11.
+- Base: `codex/oficina-m11-integration`, `c144dbb`; clean starting checkout.
+  Active branch `codex/m12-provider-neutral`, worktree
+  `C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`. Original detached M3 checkout
+  was advanced to the explicitly requested integrated segment; no user changes.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
+  canonical LF SHA256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+  All eight normative identities and three identical plan copies verified.
+- Prerequisites: M11 and M4 PASS; Oficina integration PASS at `c144dbb`.
+- M12.1: E/T24,32,33,44,46,47; nullable payment attempt FK; account and typed
+  external identity, observation chains, FIN/ASYNC/INTEGRATION RLS, claim helpers.
+- M12.2: test-only fake PaymentProvider; authenticated durable inbox, bounded
+  claims/retry/replay/raw purge, canonical confirmation and observations;
+  FG008–010/020/029/032–034/044/048; atomic facts plus PROCESSED.
+- M12.3: evidence-backed reconciliation/link/distinct/reject and canonical queries;
+  FG011–013. Heuristic similarity creates only PENDING, never another receipt.
+- M12.4: literal FG001–052 at one integrated implementation SHA against real
+  PostgreSQL/runtime roles/transactions, including concurrent connections;
+  `FINANCE_GATE=PASS` requires 52 unique IDs passed, zero failed/skipped.
+- Allowed: new forward SQL migration, finance/platform services, same-handle
+  context extension, scoped authorized queries/BFF/Oficina UI when needed,
+  focused schema/RLS/concurrency/golden/browser tests, evidence and continuation.
+- Acceptance: canonical economic identity independent of event identity,
+  fail-closed account/claim scope, append-only observations and current-head
+  supersession, manual payments without fake attempts/accounts, exact amounts,
+  rollback/stale-claim safety, clean/populated upgrades, all repository gates.
+- Non-goals: real PSP/production webhook endpoint, M15 connection/attempt commands,
+  recurrence/analytics, dependency changes, normative edits, production operations,
+  push/merge/deploy. Existing Oficina UI and user previews must be preserved.
+
 ## Active authorization — M11 (2026-10-18)
 
 - Status: `PASS`. User authorized M11 if feasible; M10 and M11 fully passed.

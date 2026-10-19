@@ -15,6 +15,7 @@ import {
 } from "@/server/finance/correction-queries";
 import { PaymentCorrectionForm } from "@/app/components/finance-correction-forms";
 import { PaymentEffectsPanel } from "@/app/components/payment-effects-panel";
+import { paymentObservations } from "@/server/finance/external-payment-queries";
 import { receivables } from "@/server/finance/receivable-queries";
 import { paymentReceipts } from "@/server/finance/payment-files";
 import { formatMoneyMinor } from "@/server/finance/money";
@@ -83,6 +84,15 @@ export default async function PaymentPage({
     canonicalPayments(pool, { ...q, limit: 25, offset: debtOffset }),
   ]);
   const invalidated = resolution?.canonical_payment_id !== paymentId;
+  const observations = await paymentObservations(pool, { ...q, paymentId });
+  const fee = observations.find((o) => o.kind === "FEE_KNOWN");
+  const observationLabels: Record<string, string> = {
+    FEE_KNOWN: "Taxa conhecida",
+    SETTLEMENT: "Disponibilidade informada",
+    DISPUTE_OPEN: "Disputa em análise",
+    DISPUTE_CLOSED: "Disputa encerrada",
+    CONFIRMATION_EVIDENCE: "Confirmação verificada",
+  };
   return (
     <main className="app-shell finance-page">
       <header className="shell-header">
@@ -272,6 +282,32 @@ export default async function PaymentPage({
         ) : (
           <p>Sem saldo disponível para nova alocação.</p>
         )}
+      </section>
+      <section className="workspace-card">
+        <h2>Evidências do recebimento</h2>
+        <p>
+          {fee?.fee_minor !== null && fee?.fee_minor !== undefined
+            ? `Taxa conhecida: R$ ${formatMoneyMinor(fee.fee_minor)}`
+            : "Taxa ainda não informada."}
+        </p>
+        <p>
+          Taxas e disputas não alteram o principal recebido nem as alocações.
+        </p>
+        {observations.length ? (
+          <ul>
+            {observations.map((o) => (
+              <li key={o.id}>
+                {observationLabels[o.kind] ?? "Evidência verificada"}
+                {o.available_at
+                  ? ` · ${new Intl.DateTimeFormat("pt-BR", { timeZone: org.timezone, dateStyle: "short" }).format(new Date(o.available_at))}`
+                  : ""}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Nenhuma observação externa registrada.</p>
+        )}
+        <Link href={`/o/${org.slug}/reconciliation`}>Ver conciliação</Link>
       </section>
       <section className="workspace-card">
         <h2>Comprovantes privados</h2>

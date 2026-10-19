@@ -9,6 +9,7 @@ import {
   positiveMoney,
   civilDate,
   type FinanceIdentity,
+  type FinanceProvenance,
 } from "./receivables";
 import { readPaymentBalance } from "./payments";
 import {
@@ -32,7 +33,7 @@ export type ReversalInput = EffectInput & {
   withdrawals: Withdrawal[];
 };
 export type RestorationInput = EffectInput & { reversalId: string };
-function normalize(input: EffectInput) {
+function normalize(input: Omit<EffectInput, "verifiedUserId">) {
   if (input.effectiveAt !== undefined) {
     if (
       typeof input.effectiveAt !== "string" ||
@@ -94,155 +95,178 @@ async function reverse(pool: Pool, input: ReversalInput, name: string) {
     kind: input.kind,
     withdrawals: normalizeWithdrawals(input.withdrawals, input.currency),
   };
-  return financeCommand(pool, input, name, i, async (c) => {
-    await lockFinance(c, "PAYMENT", [i.paymentId]);
-    const origins = (await allocationOrigins(c, i.paymentId)).filter((a) =>
-      i.withdrawals.some((w) => w.allocationId === a.id),
-    );
-    await lockFinance(
+  return financeCommand(pool, input, name, i, (c) =>
+    reversePaymentOnClient(c, input),
+  );
+}
+export async function reversePaymentOnClient(
+  c: PoolClient,
+  input: FinanceProvenance & Omit<ReversalInput, keyof FinanceIdentity>,
+) {
+  if (!["REFUND", "CHARGEBACK", "PRINCIPAL_REVERSAL"].includes(input.kind))
+    throw new DomainCommandError("INVALID_REVERSAL_KIND");
+  const i = {
+    ...normalize(input),
+    kind: input.kind,
+    withdrawals: normalizeWithdrawals(input.withdrawals, input.currency),
+  };
+
+  await lockFinance(c, "PAYMENT", [i.paymentId]);
+  const origins = (await allocationOrigins(c, i.paymentId)).filter((a) =>
+    i.withdrawals.some((w) => w.allocationId === a.id),
+  );
+  await lockFinance(
+    c,
+    "RECEIVABLE",
+    origins.map((a) => a.receivable_id),
+  );
+  await lockFinance(
+    c,
+    "ALLOCATION",
+    origins.map((a) => a.id),
+  );
+  const before = await readPaymentBalance(c, i.paymentId),
+    p = (
+      await c.query<{ confirmed_at: string }>(
+        "SELECT confirmed_at::text FROM app.payments WHERE id=$1",
+        [i.paymentId],
+      )
+    ).rows[0];
+  if (!p || before.currency !== i.currency)
+    throw new DomainCommandError("FINANCIAL_TARGET_NOT_FOUND");
+  const r = BigInt(i.amountMinor),
+    x = i.withdrawals.reduce((s, w) => s + BigInt(w.amountMinor), 0n),
+    u = BigInt(before.unallocated_minor),
+    a = BigInt(before.allocated_minor);
+  if (r > BigInt(before.gross_minor) - BigInt(before.reversed_minor))
+    throw new DomainCommandError("AMOUNT_EXCEEDS_REVERSIBLE");
+  const effectiveAt = await effectTime(c, i.effectiveAt, p.confirmed_at);
+  // FG037 gives the specific origin limit priority when both limits fail.
+  await validateWithdrawalOrigins(
+    c,
+    i.paymentId,
+    i.currency,
+    i.withdrawals,
+    effectiveAt,
+  );
+  if (x > r || x > a)
+    throw new DomainCommandError("REVERSAL_DEALLOCATION_LIMIT");
+  if (x < (r > u ? r - u : 0n))
+    throw new DomainCommandError("ATOMIC_DEALLOCATION_REQUIRED");
+  const id = randomUUID();
+  await c.query(
+    "INSERT INTO app.payment_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,currency,amount_minor,kind,effective_at,evidence_reference) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,$9,$10)",
+    [
+      id,
+      input.organizationId,
+      input.correlationId,
+      input.clientOperationId,
+      i.paymentId,
+      i.currency,
+      i.amountMinor,
+      i.kind,
+      effectiveAt,
+      i.evidenceReference,
+    ],
+  );
+  const withdrawals = await withdrawAllocations(
       c,
-      "RECEIVABLE",
-      origins.map((a) => a.receivable_id),
-    );
-    await lockFinance(
-      c,
-      "ALLOCATION",
-      origins.map((a) => a.id),
-    );
-    const before = await readPaymentBalance(c, i.paymentId),
-      p = (
-        await c.query<{ confirmed_at: string }>(
-          "SELECT confirmed_at::text FROM app.payments WHERE id=$1",
-          [i.paymentId],
-        )
-      ).rows[0];
-    if (!p || before.currency !== i.currency)
-      throw new DomainCommandError("FINANCIAL_TARGET_NOT_FOUND");
-    const r = BigInt(i.amountMinor),
-      x = i.withdrawals.reduce((s, w) => s + BigInt(w.amountMinor), 0n),
-      u = BigInt(before.unallocated_minor),
-      a = BigInt(before.allocated_minor);
-    if (r > BigInt(before.gross_minor) - BigInt(before.reversed_minor))
-      throw new DomainCommandError("AMOUNT_EXCEEDS_REVERSIBLE");
-    const effectiveAt = await effectTime(c, i.effectiveAt, p.confirmed_at);
-    // FG037 gives the specific origin limit priority when both limits fail.
-    await validateWithdrawalOrigins(
-      c,
+      input,
       i.paymentId,
       i.currency,
       i.withdrawals,
+      { reversalId: id },
       effectiveAt,
-    );
-    if (x > r || x > a)
-      throw new DomainCommandError("REVERSAL_DEALLOCATION_LIMIT");
-    if (x < (r > u ? r - u : 0n))
-      throw new DomainCommandError("ATOMIC_DEALLOCATION_REQUIRED");
-    const id = randomUUID();
-    await c.query(
-      "INSERT INTO app.payment_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,currency,amount_minor,kind,effective_at,evidence_reference) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10)",
-      [
-        id,
-        input.organizationId,
-        input.correlationId,
-        input.clientOperationId,
-        i.paymentId,
-        i.currency,
-        i.amountMinor,
-        i.kind,
-        effectiveAt,
-        i.evidenceReference,
-      ],
-    );
-    const withdrawals = await withdrawAllocations(
-        c,
-        input,
-        i.paymentId,
-        i.currency,
-        i.withdrawals,
-        { reversalId: id },
-        effectiveAt,
-      ),
-      after = await readPaymentBalance(c, i.paymentId);
-    await assertPaymentTimeline(c, i.paymentId);
-    const event = {
-      entityId: id,
-      kind: "PAYMENT_REVERSAL",
-      event:
-        i.kind === "CHARGEBACK" ? "CHARGEBACK_EFFECTIVE" : "REVERSAL_EFFECTIVE",
-      before: { ...before },
-      after: {
-        ...after,
-        paymentId: i.paymentId,
-        amountMinor: i.amountMinor,
-        withdrawnMinor: x.toString(),
-        effectiveAt,
-        evidenceReference: i.evidenceReference,
-      },
-      reason: i.reason,
-    };
-    return {
-      ...event,
-      additionalIds: withdrawals.ids,
-      auditEvents: [event, ...withdrawals.events],
-    };
-  });
+    ),
+    after = await readPaymentBalance(c, i.paymentId);
+  await assertPaymentTimeline(c, i.paymentId);
+  const event = {
+    entityId: id,
+    kind: "PAYMENT_REVERSAL",
+    event:
+      i.kind === "CHARGEBACK" ? "CHARGEBACK_EFFECTIVE" : "REVERSAL_EFFECTIVE",
+    before: { ...before },
+    after: {
+      ...after,
+      paymentId: i.paymentId,
+      amountMinor: i.amountMinor,
+      withdrawnMinor: x.toString(),
+      effectiveAt,
+      evidenceReference: i.evidenceReference,
+    },
+    reason: i.reason,
+  };
+  return {
+    ...event,
+    additionalIds: withdrawals.ids,
+    auditEvents: [event, ...withdrawals.events],
+  };
 }
+
 export const reversePayment = (p: Pool, i: ReversalInput) =>
   reverse(p, i, "ReversePayment");
 export const recordEffectiveReversal = (p: Pool, i: ReversalInput) =>
   reverse(p, i, "RecordEffectiveReversal");
 export async function restorePayment(pool: Pool, input: RestorationInput) {
   const i = { ...normalize(input), reversalId: financeId(input.reversalId) };
-  return financeCommand(pool, input, "RestorePayment", i, async (c) => {
-    await lockFinance(c, "PAYMENT", [i.paymentId]);
-    await lockFinance(c, "REVERSAL", [i.reversalId]);
-    const before = await readPaymentBalance(c, i.paymentId),
-      origin = (
-        await c.query<{
-          effective_at: string;
-          currency: string;
-          remaining_minor: string;
-        }>(
-          "SELECT r.effective_at::text,r.currency,(r.amount_minor-coalesce((SELECT sum(s.amount_minor) FROM app.payment_restorations s WHERE s.organization_id=r.organization_id AND s.payment_reversal_id=r.id),0))::text remaining_minor FROM app.payment_reversals r WHERE r.id=$1 AND r.payment_id=$2",
-          [i.reversalId, i.paymentId],
-        )
-      ).rows[0];
-    if (!origin || origin.currency !== i.currency)
-      throw new DomainCommandError("FINANCIAL_TARGET_NOT_FOUND");
-    if (BigInt(i.amountMinor) > BigInt(origin.remaining_minor))
-      throw new DomainCommandError("ORIGIN_RESTORABLE_LIMIT");
-    const effectiveAt = await effectTime(c, i.effectiveAt, origin.effective_at),
-      id = randomUUID();
-    await c.query(
-      "INSERT INTO app.payment_restorations(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,payment_reversal_id,currency,amount_minor,effective_at,evidence_reference) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10)",
-      [
-        id,
-        input.organizationId,
-        input.correlationId,
-        input.clientOperationId,
-        i.paymentId,
-        i.reversalId,
-        i.currency,
-        i.amountMinor,
-        effectiveAt,
-        i.evidenceReference,
-      ],
-    );
-    await assertPaymentTimeline(c, i.paymentId);
-    return {
-      entityId: id,
-      kind: "PAYMENT_RESTORATION",
-      event: "PRINCIPAL_RESTORED",
-      before: { ...before },
-      after: {
-        ...(await readPaymentBalance(c, i.paymentId)),
-        paymentId: i.paymentId,
-        reversalId: i.reversalId,
-        amountMinor: i.amountMinor,
-        effectiveAt,
-        evidenceReference: i.evidenceReference,
-      },
-      reason: i.reason,
-    };
-  });
+  return financeCommand(pool, input, "RestorePayment", i, (c) =>
+    restorePaymentOnClient(c, input),
+  );
+}
+export async function restorePaymentOnClient(
+  c: PoolClient,
+  input: FinanceProvenance & Omit<RestorationInput, keyof FinanceIdentity>,
+) {
+  const i = { ...normalize(input), reversalId: financeId(input.reversalId) };
+
+  await lockFinance(c, "PAYMENT", [i.paymentId]);
+  await lockFinance(c, "REVERSAL", [i.reversalId]);
+  const before = await readPaymentBalance(c, i.paymentId),
+    origin = (
+      await c.query<{
+        effective_at: string;
+        currency: string;
+        remaining_minor: string;
+      }>(
+        "SELECT r.effective_at::text,r.currency,(r.amount_minor-coalesce((SELECT sum(s.amount_minor) FROM app.payment_restorations s WHERE s.organization_id=r.organization_id AND s.payment_reversal_id=r.id),0))::text remaining_minor FROM app.payment_reversals r WHERE r.id=$1 AND r.payment_id=$2",
+        [i.reversalId, i.paymentId],
+      )
+    ).rows[0];
+  if (!origin || origin.currency !== i.currency)
+    throw new DomainCommandError("FINANCIAL_TARGET_NOT_FOUND");
+  if (BigInt(i.amountMinor) > BigInt(origin.remaining_minor))
+    throw new DomainCommandError("ORIGIN_RESTORABLE_LIMIT");
+  const effectiveAt = await effectTime(c, i.effectiveAt, origin.effective_at),
+    id = randomUUID();
+  await c.query(
+    "INSERT INTO app.payment_restorations(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,payment_reversal_id,currency,amount_minor,effective_at,evidence_reference) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,$9,$10)",
+    [
+      id,
+      input.organizationId,
+      input.correlationId,
+      input.clientOperationId,
+      i.paymentId,
+      i.reversalId,
+      i.currency,
+      i.amountMinor,
+      effectiveAt,
+      i.evidenceReference,
+    ],
+  );
+  await assertPaymentTimeline(c, i.paymentId);
+  return {
+    entityId: id,
+    kind: "PAYMENT_RESTORATION",
+    event: "PRINCIPAL_RESTORED",
+    before: { ...before },
+    after: {
+      ...(await readPaymentBalance(c, i.paymentId)),
+      paymentId: i.paymentId,
+      reversalId: i.reversalId,
+      amountMinor: i.amountMinor,
+      effectiveAt,
+      evidenceReference: i.evidenceReference,
+    },
+    reason: i.reason,
+  };
 }

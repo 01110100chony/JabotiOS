@@ -1,4 +1,32 @@
-# Continuation — Oficina contemporânea through M11
+# Continuation — M12 on the integrated Oficina frontend
+
+M12 is IN_PROGRESS on `codex/m12-provider-neutral`, worktree
+`C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`, from the clean integrated
+M11/Oficina base `c144dbbb53b1f28f97cd65fc82642855476202d0`. User authorized
+continuation and careful completion on 2026-10-19. Approved plan remains
+`docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final; normative hashes
+are unchanged. The active ledger is `IMPLEMENTATION_STATUS.md` and detailed
+evidence is `docs/implementation/evidence/M12/validation.md`.
+
+M12.1–M12.3 implementation is present: six tables, nine forward migrations,
+authenticated durable inbox, exact canonical payment/effect identities,
+append-only observations, evidence-backed reconciliation and scoped Oficina UI.
+The integrated database has 48 tables and 51 migrations. A test-only fake
+provider proves adapter behavior; no production PSP endpoint or adapter is
+enabled. Manual finance remains functional independently.
+
+Final regression and the committed-SHA M12.4 Finance Gate are pending. Do not
+claim PASS until 52 unique FG IDs pass against actual transactions with zero
+failure/skip. Run shared suites sequentially in the disposable PostgreSQL
+namespace `jabotios-m12-b3e3-test`, port 54351, DOCKER_CONTEXT=default. Browser
+tests use TEMP/jabotios-m12-e2e-b3e3, API64321/DB64322/application3240. Preserve
+all pre-existing previews, especially the user-reviewed M11 application3221.
+
+No production mutation, real PSP effect, push, merge, tag or deploy is authorized.
+M13 recurrence, M14 analytics and M16 retention adoption/release remain later
+work. Inherited M5-SEC-001 and hosted transaction-pooler evidence remain open.
+
+## Preserved Oficina contemporânea through M11 handoff
 
 UI-M11 visual integration is PASS on codex/oficina-m11-integration,
 checkout C:/Users/garot/.codex/worktrees/7b22/JabotiOS. User authorization

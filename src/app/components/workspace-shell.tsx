@@ -86,6 +86,12 @@ export function WorkspaceShell({
             icon: "payments" as const,
             group: "Financeiro",
           },
+          {
+            label: "Conciliação",
+            path: "/reconciliation",
+            icon: "payments" as const,
+            group: "Financeiro",
+          },
         ]
       : []),
     ...(organization.role === "OWNER"

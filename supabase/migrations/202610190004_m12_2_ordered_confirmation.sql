@@ -1,0 +1,10 @@
+BEGIN;
+SET LOCAL ROLE app_migrator;
+ALTER POLICY inbox_completed_authz ON app.webhook_inbox USING(session_user='app_system_runtime' AND organization_id=app_private.context_org() AND id=app_private.context_claim_id() AND status='PROCESSED' AND claim_generation=app_private.context_claim_generation() AND EXISTS(SELECT 1 FROM app.command_receipts r WHERE r.organization_id=webhook_inbox.organization_id AND r.result_ids[1]=webhook_inbox.id AND r.client_operation_id::text=app_private.context_claim_token()));
+CREATE POLICY cases_system_resolve ON app.reconciliation_cases FOR UPDATE TO app_system_runtime USING(organization_id=app_private.context_org() AND integration_account_id=app_private.inbox_account() AND external_resource_id=app_private.inbox_evidence()->>'paymentResourceId' AND status='PENDING' AND candidate_payment_id IS NULL AND reason_code='PAYMENT_IDENTITY_UNRESOLVED') WITH CHECK(organization_id=app_private.context_org() AND integration_account_id=app_private.inbox_account() AND status='DISTINCT' AND app_private.system_payment_scope(resolved_payment_id));
+GRANT SELECT(timezone) ON app.organizations TO app_authz_reader;
+CREATE FUNCTION app_private.inbox_timezone() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $f$ SELECT o.timezone FROM app.organizations o WHERE o.id=app_private.context_org() AND app_private.inbox_account() IS NOT NULL $f$;
+REVOKE ALL ON FUNCTION app_private.inbox_timezone() FROM PUBLIC;GRANT EXECUTE ON FUNCTION app_private.inbox_timezone() TO app_user_runtime,app_system_runtime;
+RESET ROLE;
+ALTER FUNCTION app_private.inbox_timezone() OWNER TO app_authz_reader;
+COMMIT;

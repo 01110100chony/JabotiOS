@@ -39,7 +39,7 @@ test("financial cutoff transactions use real REPEATABLE READ READ ONLY and clear
 test("M10 exact contract prefix:40 tables, new facts forced RLS, transaction registration defaults, invoker views and no write grants", () => {
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('payment_reversals','payment_restorations')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('payment_reversals','payment_restorations','payment_attempts','payment_observations','reconciliation_cases','webhook_inbox','external_references','integration_accounts')",
     ),
   ).toBe("40");
   expect(
@@ -61,7 +61,7 @@ test("M10 exact contract prefix:40 tables, new facts forced RLS, transaction reg
     runTestSql(
       "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('payment_attempts')",
     ),
-  ).toBe("0");
+  ).toBe("1");
 });
 test("real constraints reject cross-tenant/payment/currency/origin and correction shapes; immutable facts cannot change", async () => {
   const f = await financeFixture(pool),

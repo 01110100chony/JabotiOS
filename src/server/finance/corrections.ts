@@ -8,6 +8,7 @@ import {
   financeText,
   positiveMoney,
   type FinanceIdentity,
+  type FinanceProvenance,
   type FinanceAudit,
 } from "./receivables";
 import {
@@ -116,6 +117,12 @@ export async function lockCorrectionScope(
     i.paymentId,
     ...(i.canonicalPaymentId ? [i.canonicalPaymentId] : []),
   ]);
+  if (corrections.some((i) => i.kind === "VOID_DUPLICATE"))
+    await lockFinance(
+      c,
+      "ACCOUNT",
+      await externalCorrectionAccounts(c, payments),
+    );
   await lockFinance(c, "PAYMENT", payments);
   const origins = (
     await Promise.all(
@@ -139,6 +146,14 @@ export async function lockCorrectionScope(
     origins.map((a) => a.id),
   );
   await lockFinance(c, "ADJUSTMENT", adjustments);
+}
+async function externalCorrectionAccounts(c: PoolClient, payments: string[]) {
+  return (
+    await c.query<{ integration_account_id: string }>(
+      "SELECT DISTINCT e.integration_account_id FROM app.external_references e WHERE e.resource_kind='PAYMENT' AND (e.payment_id=ANY($1::uuid[]) OR EXISTS(SELECT 1 FROM app.financial_corrections x WHERE x.organization_id=e.organization_id AND x.payment_id=e.payment_id AND x.canonical_payment_id=ANY($1::uuid[]) AND x.kind='VOID_DUPLICATE')) ORDER BY e.integration_account_id",
+      [payments],
+    )
+  ).rows.map((row) => row.integration_account_id);
 }
 export async function validateWithdrawalOrigins(
   c: PoolClient,
@@ -170,7 +185,7 @@ export async function validateWithdrawalOrigins(
 }
 export async function withdrawAllocations(
   c: PoolClient,
-  input: FinanceIdentity,
+  input: FinanceProvenance,
   paymentId: string,
   currency: string,
   withdrawals: Withdrawal[],
@@ -192,7 +207,7 @@ export async function withdrawAllocations(
     const before = await readDebtBalance(c, a.receivable_id),
       id = randomUUID();
     await c.query(
-      "INSERT INTO app.allocation_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,allocation_id,currency,amount_minor,effective_at,correction_id,payment_reversal_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10,$11)",
+      "INSERT INTO app.allocation_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,allocation_id,currency,amount_minor,effective_at,correction_id,payment_reversal_id) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
       [
         id,
         input.organizationId,
@@ -234,8 +249,12 @@ export async function applyCorrection(
 ) {
   const before = await readPaymentBalance(c, i.paymentId),
     p = (
-      await c.query<{ gross_minor: string; confirmed_at: string }>(
-        "SELECT gross_minor::text,confirmed_at::text FROM app.payments WHERE id=$1",
+      await c.query<{
+        gross_minor: string;
+        confirmed_at: string;
+        customer_id: string;
+      }>(
+        "SELECT gross_minor::text,confirmed_at::text,customer_id FROM app.payments WHERE id=$1",
         [i.paymentId],
       )
     ).rows[0];
@@ -259,6 +278,18 @@ export async function applyCorrection(
     )
       throw new DomainCommandError("INVALID_DUPLICATE_CORRECTION");
     const canonical = await readPaymentBalance(c, i.canonicalPaymentId ?? "");
+    const accounts = await externalCorrectionAccounts(c, [
+      i.paymentId,
+      i.canonicalPaymentId ?? "",
+    ]);
+    if (accounts.length > 1)
+      throw new DomainCommandError("ACCOUNT_IDENTITY_MISMATCH");
+    if (
+      (await externalCorrectionAccounts(c, [i.paymentId])).length &&
+      (canonical.gross_minor !== p.gross_minor ||
+        canonical.customer_id !== p.customer_id)
+    )
+      throw new DomainCommandError("EXTERNAL_IDENTITY_CONFLICT");
     if (
       canonical.currency !== i.currency ||
       (
@@ -290,7 +321,7 @@ export async function applyCorrection(
     ).rows[0]?.now;
   if (!effectiveAt) throw new DomainCommandError("CLOCK_UNAVAILABLE");
   await c.query(
-    "INSERT INTO app.financial_corrections(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,canonical_payment_id,currency,amount_minor,effective_at,kind,reason,evidence_reference) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
+    "INSERT INTO app.financial_corrections(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,canonical_payment_id,currency,amount_minor,effective_at,kind,reason,evidence_reference) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
     [
       id,
       input.organizationId,

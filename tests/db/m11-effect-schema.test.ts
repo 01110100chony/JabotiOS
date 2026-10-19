@@ -18,7 +18,9 @@ const pool = correctionPool();
 afterAll(() => pool.end());
 test("M11 final prefix has42 forced tenant tables,2 immutable facts, invoker views and no runtime update grants", () => {
   expect(
-    runTestSql("SELECT count(*) FROM pg_tables WHERE schemaname='app'"),
+    runTestSql(
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('payment_attempts','payment_observations','reconciliation_cases','webhook_inbox','external_references','integration_accounts')",
+    ),
   ).toBe("42");
   expect(
     runTestSql(

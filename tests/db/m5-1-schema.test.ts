@@ -21,7 +21,7 @@ beforeAll(() =>
 test("M5.1 retains its17 tables before file/Field additions and five FORCE RLS tables owned by migrator", () => {
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments','jobs','visits','job_assignments','visit_assignments','checklist_items','material_usages','job_attachments','visit_attachments','production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables','payments','payment_allocations','payment_attachments','financial_corrections','allocation_reversals','receivable_adjustments','payment_reversals','payment_restorations')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('stored_objects','quote_attachments','jobs','visits','job_assignments','visit_assignments','checklist_items','material_usages','job_attachments','visit_attachments','production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables','payments','payment_allocations','payment_attachments','financial_corrections','allocation_reversals','receivable_adjustments','payment_reversals','payment_restorations','payment_attempts','payment_observations','reconciliation_cases','webhook_inbox','external_references','integration_accounts')",
     ),
   ).toBe("17");
   expect(

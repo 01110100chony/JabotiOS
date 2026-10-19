@@ -54,11 +54,31 @@ type PublicTransactionContext = Readonly<{
   commandName: "ResolvePresentedQuoteCapability" | "AcceptQuote";
 }>;
 
+type WebhookIngestContext = Readonly<{
+  mode: "SYSTEM";
+  organizationId: string;
+  systemOperation: "WEBHOOK_INGEST";
+  integrationAccountId: string;
+  commandName: "PersistVerifiedWebhook";
+}>;
+type PaymentApplyContext = Readonly<{
+  mode: "SYSTEM";
+  organizationId: string;
+  systemOperation: "PAYMENT_APPLY" | "RECONCILE";
+  commandName: "ReadClaimedInbox" | "ApplyWebhookFacts" | "FinalizeInbox";
+  claimId: string;
+  claimToken: string;
+  claimGeneration: string;
+  deadlineAt?: number;
+}>;
+
 export type TransactionContext =
   | UserTransactionContext
   | SystemTransactionContext
   | OutboxTransactionContext
   | PdfTransactionContext
+  | WebhookIngestContext
+  | PaymentApplyContext
   | PublicTransactionContext;
 
 export type TransactionWork<Result> = (client: PoolClient) => Promise<Result>;
@@ -70,11 +90,7 @@ function assertUuid(value: string, field: string): void {
 }
 
 function assertContext(context: TransactionContext): void {
-  if (
-    context.mode === "SYSTEM" &&
-    (context.systemOperation === "OUTBOX_DELIVER" ||
-      context.systemOperation === "PDF")
-  ) {
+  if (context.mode === "SYSTEM" && "claimId" in context) {
     assertUuid(context.claimId, "claimId");
     assertUuid(context.claimToken, "claimToken");
     if (!/^[1-9][0-9]*$/u.test(context.claimGeneration))
@@ -82,6 +98,8 @@ function assertContext(context: TransactionContext): void {
   }
   if (context.mode === "PUBLIC_CAPABILITY")
     assertUuid(context.capabilityId, "capabilityId");
+  if (context.mode === "SYSTEM" && "integrationAccountId" in context)
+    assertUuid(context.integrationAccountId, "integrationAccountId");
   assertUuid(context.organizationId, "organizationId");
   if (!COMMAND_PATTERN.test(context.commandName)) {
     throw new TypeError("commandName has an invalid format");
@@ -98,8 +116,7 @@ export async function setTransactionContext(
   assertContext(context);
   if (
     context.mode === "SYSTEM" &&
-    (context.systemOperation === "OUTBOX_DELIVER" ||
-      context.systemOperation === "PDF") &&
+    "deadlineAt" in context &&
     context.deadlineAt !== undefined
   ) {
     const remaining = Math.min(
@@ -126,7 +143,8 @@ export async function setTransactionContext(
        set_config('app.claim_id', $6, true),
        set_config('app.claim_token', $7, true),
        set_config('app.claim_generation', $8, true),
-       set_config('app.command_name', $5, true)`,
+       set_config('app.command_name', $5, true),
+       set_config('app.integration_account_id', $10, true)`,
     [
       context.mode,
       context.organizationId,
@@ -137,6 +155,7 @@ export async function setTransactionContext(
       "claimToken" in context ? context.claimToken : "",
       "claimGeneration" in context ? context.claimGeneration : "",
       context.mode === "PUBLIC_CAPABILITY" ? context.capabilityId : "",
+      "integrationAccountId" in context ? context.integrationAccountId : "",
     ],
   );
 

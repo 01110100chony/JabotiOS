@@ -54,7 +54,7 @@ export default async function PaymentsPage({
       <header className="shell-header">
         <div>
           <p className="eyebrow">{org.name}</p>
-          <h1>Recebimentos manuais</h1>
+          <h1>Recebimentos</h1>
           <p>
             Registre o valor recebido e escolha como liquidar as obrigações.
           </p>
@@ -62,6 +62,7 @@ export default async function PaymentsPage({
         <Link href={`/o/${org.slug}`}>Início</Link>
       </header>
       <nav className="shell-nav">
+        <Link href={`/o/${org.slug}/reconciliation`}>Conciliação</Link>
         <Link href={`/o/${org.slug}/receivables`}>Contas a receber</Link>
         <Link href={base}>Todos</Link>
         <Link href={`${base}?only=unallocated`}>Com saldo sem alocação</Link>
