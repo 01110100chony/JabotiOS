@@ -3,6 +3,9 @@
 Base funcional a9344c4, direção 493cc90. Integração parte de M11; nenhum ledger
 ou código de domínio antigo substitui a base atual. M12+ fora do escopo.
 
+Status PASS. Código validado `eccd78fa43178d707f1aa6c479612bb35916c4f7`;
+386 casos distintos aplicáveis PASS, com reexecuções dirigidas sem dupla contagem.
+
 | Funcionalidade existente                                             | Adaptação realizada                                                                                                               | Evidência de validação                                                                                                                  |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Entrada, Auth, organizações/equipe                                   | Manrope local, marca, entrada Oficina, shell e menu mobile; autorização por request preservada                                    | foundation, m2-2-auth, ui-direction                                                                                                     |

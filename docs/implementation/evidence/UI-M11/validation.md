@@ -1,6 +1,6 @@
 # UI-M11 — validação integrada Oficina contemporânea
 
-Status: IN_PROGRESS. Autorização explícita do usuário em 2026-10-18.
+Status: PASS. Autorização explícita do usuário em 2026-10-18.
 Branch `codex/oficina-m11-integration`, checkout 7b22; base funcional
 `a9344c42abffdc9dbdeb9dcfe873a460826f4993`. Checkouts 82d4 e
 frontend-direction e previews/providers existentes preservados.
@@ -141,9 +141,13 @@ Preview: `node scripts/dev/local-preview.mjs`, com workdir do provider62321,
 JABOTIOS_PREVIEW_PORT=3221 e JABOTIOS_PREVIEW_DEV=1. Processo oculto persistente,
 sem reset/provisionamento pelo script. Contas e dados exclusivamente sintéticos.
 
+Provider de regressão63321/63322 e PostgreSQL de teste54341 encerrados após a
+validação. Preview3221/provider62321 mantidos; ambientes preexistentes preservados.
+
 Total386 casos distintos aplicáveis PASS. Repetições não entram novamente na
 soma: unit54 + DB55 + RLS82 + concorrência132 + goldens38 + browser25.
-O fechamento documental registra o SHA do código validado após seu commit.
+Código validado: `eccd78fa43178d707f1aa6c479612bb35916c4f7`.
+Plano/ledger inicial: `395c826`. Fechamento posterior somente documental.
 
 ## Limites
 

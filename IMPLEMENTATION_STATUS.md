@@ -895,7 +895,7 @@ only and records this code revision for reproducibility.
 - M8 was not started. Inherited M5-SEC-001 and hosted release evidence remain outside
   M7. No unresolved M7 invariant, silent fallback or skipped acceptance criterion.
 
-### UI-M11 — IN_PROGRESS (2026-10-18)
+### UI-M11 — PASS (2026-10-18)
 
 - User authorized visual integration between M11 and M12, including local commits.
 - Starting SHA a9344c42abffdc9dbdeb9dcfe873a460826f4993; branch codex/oficina-m11-integration.
@@ -920,6 +920,9 @@ only and records this code revision for reproducibility.
   reduced-motion, no overflow, private receipts and O/M/W/tenant restrictions.
 - No src/server, migration, dependency or normative changes. Historical evidence
   images restored; generated local change observed in82d4 preserved untouched.
-- UI-M11.4: local implementation commit and documentation closure in progress.
+- UI-M11.4 PASS: local implementation commit eccd78fa43178d707f1aa6c479612bb35916c4f7;
+  closure updates documentation only. Plan commit395c826; no application changes
+  after the validated implementation. Changed modules/files are listed by this
+  commit: src/app, local harness/scripts, UI tests and implementation evidence.
   Synthetic preview3221/provider62321 remains persistent and isolated from tests.
   M12, Finance52/52, analytics44/44 and release remain outside this integration.

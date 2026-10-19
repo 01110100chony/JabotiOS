@@ -1,6 +1,6 @@
 # Continuation — Oficina contemporânea through M11
 
-UI-M11 visual integration is IN_PROGRESS on codex/oficina-m11-integration,
+UI-M11 visual integration is PASS on codex/oficina-m11-integration,
 checkout C:/Users/garot/.codex/worktrees/7b22/JabotiOS. User authorization
 2026-10-18; bounded plan docs/implementation/UI_M11_INTEGRATION_PLAN.md,
 plan/ledger commit395c826. Functional base a9344c4, visual direction493cc90.
@@ -19,7 +19,8 @@ Validation: unit54/DB55/RLS82/concurrency132/goldens38/browser25 PASS,
 reflow1/1 PASS. Formatter/lint/typecheck/production build and independent
 read-only review PASS.25 real PNGs,320/390/768/1440, no horizontal overflow.
 Evidence and coverage: docs/implementation/evidence/UI-M11/. Do not count
-repeated runs as new cases. Final code SHA/closure still pending.
+repeated runs as new cases. Validated code SHA:
+eccd78fa43178d707f1aa6c479612bb35916c4f7. The following closure changes docs only.
 
 Persistent synthetic preview http://localhost:3221, owner one@example.test,
 password JabotiOS-test-2026. Provider TEMP/jabotios-ui-m11-e2e-7b22,
