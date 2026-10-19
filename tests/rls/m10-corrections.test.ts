@@ -59,10 +59,11 @@ test("all new facts deny A/B, absent/invalid context, worker, public/system; act
   ).toEqual([]);
   for (const t of tables) {
     expect((await single.query(`SELECT id FROM app.${t}`)).rows).toEqual([]);
-    for (const p of [pub, sys])
-      await expect(p.query(`SELECT id FROM app.${t}`)).rejects.toThrow(
-        "permission denied",
-      );
+    await expect(pub.query(`SELECT id FROM app.${t}`)).rejects.toThrow(
+      "permission denied",
+    );
+    // M12 grants SYSTEM read access, scoped by a live inbox claim through RLS.
+    expect((await sys.query(`SELECT id FROM app.${t}`)).rows).toEqual([]);
   }
   for (const invalid of ["", "invalid"]) {
     const c = await single.connect();

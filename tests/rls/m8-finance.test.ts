@@ -65,10 +65,10 @@ test("MANAGER can issue; WORKER/public/system denied; suspended membership fails
   await expect(
     issueReceivable(pool, { ...manualObligation(f), verifiedUserId: w.userId }),
   ).rejects.toThrow("FORBIDDEN");
-  for (const p of [pub, sys])
-    await expect(p.query("SELECT id FROM app.receivables")).rejects.toThrow(
-      "permission denied",
-    );
+  await expect(pub.query("SELECT id FROM app.receivables")).rejects.toThrow(
+    "permission denied",
+  );
+  expect((await sys.query("SELECT id FROM app.receivables")).rows).toEqual([]);
   runTestSql(
     `UPDATE app.memberships SET status='SUSPENDED',suspended_at=now(),version=version+1 WHERE id='${m.membershipId}'`,
   );
@@ -108,12 +108,20 @@ test("FORCE RLS, no mutation privilege or helper-role assumption; lock helper is
       for (const sql of [
         "UPDATE app.receivables SET principal_minor=1",
         "DELETE FROM app.receivables",
-        "SELECT * FROM app_private.lock_financial_rows('ACCOUNT',ARRAY[]::uuid[])",
+        "SELECT * FROM app_private.lock_financial_rows('UNSUPPORTED',ARRAY[]::uuid[])",
       ]) {
         await c.query("SAVEPOINT denied");
         await expect(c.query(sql)).rejects.toThrow();
         await c.query("ROLLBACK TO SAVEPOINT denied");
       }
+      // ACCOUNT is an active M12 lock kind; this tenant has no provider account.
+      expect(
+        (
+          await c.query(
+            "SELECT * FROM app_private.lock_financial_rows('ACCOUNT',ARRAY[]::uuid[])",
+          )
+        ).rows,
+      ).toEqual([]);
     },
   );
   expect(() =>

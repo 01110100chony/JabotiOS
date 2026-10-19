@@ -65,15 +65,21 @@ test("new financial facts/views deny A/B, worker/public/system and invalid/absen
       })
     )[0]?.payment_id,
   ).toBe(p.paymentId);
-  for (const role of [pub, sys])
-    for (const table of [
-      "payments",
-      "payment_allocations",
-      "payment_attachments",
-    ])
-      await expect(role.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
+  for (const table of [
+    "payments",
+    "payment_allocations",
+    "payment_attachments",
+  ]) {
+    await expect(pub.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
+      "permission denied",
+    );
+    if (table === "payment_attachments")
+      await expect(sys.query(`SELECT id FROM app.${table}`)).rejects.toThrow(
         "permission denied",
       );
+    else
+      expect((await sys.query(`SELECT id FROM app.${table}`)).rows).toEqual([]);
+  }
   for (const relation of [
     "app.payments",
     "app.payment_allocations",

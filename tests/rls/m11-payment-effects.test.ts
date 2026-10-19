@@ -94,10 +94,11 @@ test("new effective facts enforce tenant/membership/role/mode and invalid contex
   ).rejects.toThrow("FINANCIAL_LOCK_DENIED");
   for (const t of ["payment_reversals", "payment_restorations"]) {
     expect((await single.query(`SELECT id FROM app.${t}`)).rows).toEqual([]);
-    for (const runtime of [pub, sys])
-      await expect(runtime.query(`SELECT id FROM app.${t}`)).rejects.toThrow(
-        "permission denied",
-      );
+    await expect(pub.query(`SELECT id FROM app.${t}`)).rejects.toThrow(
+      "permission denied",
+    );
+    // M12 SYSTEM effects require a live inbox claim; absent context exposes none.
+    expect((await sys.query(`SELECT id FROM app.${t}`)).rows).toEqual([]);
   }
   for (const org of ["", "invalid"]) {
     const c = await single.connect();
