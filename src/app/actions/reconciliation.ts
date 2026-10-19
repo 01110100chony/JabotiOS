@@ -16,8 +16,6 @@ import { requiredClientOperationId } from "./operation-id";
 
 type ReconciliationActionResult = {
   error: string;
-  nextOperationId?: string;
-  redirectTo?: string;
 };
 
 async function context(form: FormData, ownerOnly = false) {
@@ -90,14 +88,12 @@ export async function rejectInvalidEvidenceAction(
       resolutionNote: field(form, "resolutionNote"),
     });
     revalidatePath(c.base);
-    return {
-      error: "",
-      nextOperationId: randomUUID(),
-      redirectTo: `${c.base}?result=rejected`,
-    };
   } catch (error) {
     return failure(error);
   }
+  // Revalidation removes the resolved row and its form. Complete navigation in
+  // this response, before that unmount can discard a client-side success effect.
+  redirect(`${c.base}?result=rejected`);
 }
 
 export async function replayInboxAction(
@@ -119,12 +115,8 @@ export async function replayInboxAction(
       reason: field(form, "reason"),
     });
     revalidatePath(c.base);
-    return {
-      error: "",
-      nextOperationId: randomUUID(),
-      redirectTo: `${c.base}?result=replayed`,
-    };
   } catch (error) {
     return failure(error);
   }
+  redirect(`${c.base}?result=replayed`);
 }
