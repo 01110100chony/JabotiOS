@@ -96,9 +96,12 @@ test("M12 mobile reconciliation preserves failed forms, records rejection and li
   await form
     .getByRole("button", { name: "Confirmar rejeição", exact: true })
     .click();
-  await expect(page.getByRole("status")).toHaveText(
-    "Evidência rejeitada. O motivo foi registrado no histórico.",
-  );
+  await expect(
+    page.getByRole("status").filter({
+      hasText:
+        /^Evidência rejeitada\. O motivo foi registrado no histórico\.$/u,
+    }),
+  ).toBeVisible();
   await expect(
     page.getByTestId(`reconciliation-history-${f.caseId}`),
   ).toContainText("Evidência rejeitada");
@@ -120,9 +123,11 @@ test("M12 mobile reconciliation preserves failed forms, records rejection and li
   await event
     .getByRole("button", { name: "Solicitar reprocessamento", exact: true })
     .click();
-  await expect(page.getByRole("status")).toHaveText(
-    "Nova tentativa de processamento solicitada.",
-  );
+  await expect(
+    page.getByRole("status").filter({
+      hasText: /^Nova tentativa de processamento solicitada\.$/u,
+    }),
+  ).toBeVisible();
   expect(
     runTestSql(`SELECT status FROM app.webhook_inbox WHERE id='${f.inboxId}'`),
   ).toBe("READY");
