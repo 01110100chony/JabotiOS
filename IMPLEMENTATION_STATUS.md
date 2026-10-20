@@ -1,5 +1,26 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Local test support — LAN-001 (2026-10-20)
+
+- Status: `LOCAL_PASS`; phone certificate/network acceptance pending user. See `docs/implementation/LAN-001-validation.md`. Firewall modification was blocked by automatic review; no OS trust was installed.
+- Starting SHA: `a179bdbdee3104930b216620d97eb2aa1cf02aa9`, branch
+  `codex/m14-pilot-analytics`. Pre-existing user changes are E2E screenshot PNGs;
+  preserve them exactly and never stage them in this support commit.
+- Plan: `docs/implementation/LOCAL_LAN_TEST_PLAN.md`; local execution support
+  for the approved v1.1-final plan's M14.3 build artifact. The canonical plan
+  hash remains `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Boundary: Freeze sections 5/6/Storage, AGENTS sections 4/8; retain BFF
+  authority, runtime roles and independent Storage JWT policies. A temporary
+  local TLS gateway is test tooling, not another product service/deployment.
+- Allowed: local scripts/docs and support evidence. No application source,
+  domain writer, migration, dependency, role, RLS, retention or metric change.
+- Exit: trusted TLS test, fixed upstreams/route allowlists, loopback backend,
+  preserved Host/Origin/session headers and byte streams, live login/assigned
+  denial/download checks where existing test data permits; scoped firewall
+  instructions and phone CA installation. Phone acceptance requires the user.
+- No reset or synthetic reseeding of the user's current local test database;
+  no router forwarding, internet publishing or production operation.
+
 ## Active authorization — M14 (2026-10-20)
 
 - Status: `PASS`; M14.1–M14.3 complete with an explicitly lean pilot UI.
