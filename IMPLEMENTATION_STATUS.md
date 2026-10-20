@@ -1,6 +1,37 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
-## Active authorization — M13 (2026-10-19)
+## Active authorization — M14 (2026-10-20)
+
+- Status: `IN_PROGRESS`; user authorized M14 with an explicitly lean pilot UI.
+- Starting SHA: `13da01defe5fe3b897899b76b61af597197e8f90`, clean
+  `codex/m13-recurrence`, shared worktree `b3e3/JabotiOS`. M13 and its schema/
+  finance gates are PASS. All eight normative identities and three identical
+  plan copies reverified using canonical LF bytes before editing.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
+  SHA256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- M14.1: MC-001–008/025–030; exact financial facts, historical T/K, civil P/Z,
+  preaggregation, fee coverage and read-only REPEATABLE READ on one handle.
+- M14.2: MC-009–024/031–044; series grain, distinct workload assignments,
+  proven recurrence lineage and item/unit/last-operation Textile balances.
+- M14.3: typed authenticated BFF, small O/M pilot overview, assigned-only W
+  operational cards, on-demand details and labeled parameter-preserving CSV.
+- Allowed: `src/server/analytics`, required app transport/navigation/UI, focused
+  tests/evidence, forward SQL only if required by existing contracts. Existing
+  migrations, domain commands, dependencies and normative documents are read-only.
+- Acceptance: 44 addressable contracts with literal goldens; real PostgreSQL
+  A/B/role/context/pool and N:N/timezone/half-open/correction checks; repository
+  static/build/browser gates; clean diff and recorded evidence before PASS.
+- IMPLEMENTATION_DECISION-ANA-001: retain the 44 frozen calculation contracts;
+  keep the pilot overview to a small actionable subset and load further groups
+  only on demand. No metric catalog expansion, warehouse, aggregate cache,
+  event store, custom dashboard builder, PSP activation or production actions.
+- Coordinator owns code/status; one independent read-only contract reviewer
+  operates under AGENTS.md §17. No push, merge, deploy or normative amendment.
+- Active branch: `codex/m14-pilot-analytics`. All code is implemented; final
+  integrated regression/browser evidence is in progress. No schema migration,
+  new table, dependency, cache or background metric process was needed.
+
+## Previous authorization — M13 (2026-10-19)
 
 - Status: `PASS`; M13.1–M13.3 complete. User explicitly authorized M13 and
   all necessary local executions.

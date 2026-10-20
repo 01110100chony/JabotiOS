@@ -35,6 +35,12 @@ export function WorkspaceShell({
     group: string;
   }[] = [
     { label: "Visão geral", path: "", icon: "overview", group: "Seu espaço" },
+    {
+      label: management ? "Indicadores" : "Meus indicadores",
+      path: "/analytics",
+      icon: "overview",
+      group: "Seu espaço",
+    },
     { label: "Serviços", path: "/jobs", icon: "jobs", group: "Seu espaço" },
     {
       label: "Produção têxtil",
