@@ -79,6 +79,20 @@ test("M13 parallel generation has one nominal identity, exact month-end dates an
       `SELECT generated_through FROM app.recurrence_rules WHERE id='${f.ruleId}'`,
     ),
   ).toBe("2027-08-31");
+  expect(
+    (
+      await dueRecurrences(user, { ...identity(f), throughDate: "2027-08-31" })
+    ).map((o) => o.nominal_due_date),
+  ).toEqual([
+    "2027-01-31",
+    "2027-02-28",
+    "2027-03-31",
+    "2027-04-30",
+    "2027-05-31",
+    "2027-06-30",
+    "2027-07-31",
+    "2027-08-31",
+  ]);
 });
 test("M13 prospective edits preserve snapshots and advance through existing identities", async () => {
   const f = await recurrenceFixture(user);

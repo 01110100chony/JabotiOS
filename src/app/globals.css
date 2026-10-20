@@ -1166,6 +1166,18 @@ a.badge {
 .recurrence-page .workspace-card {
   margin-top: 24px;
 }
+@media (max-width: 640px) {
+  .recurrence-page .shell-header {
+    flex-direction: column;
+  }
+  .recurrence-page .shell-header > div:first-child {
+    max-width: 100%;
+  }
+  .recurrence-page .create-panel {
+    position: static;
+    width: 100%;
+  }
+}
 .action-row {
   display: flex;
   align-items: center;

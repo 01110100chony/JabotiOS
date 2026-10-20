@@ -92,7 +92,7 @@ export function dueRecurrences(
     async (c) =>
       (
         await c.query<OccurrenceRow>(
-          `SELECT ${occurrenceColumns} FROM app.recurrence_occurrences WHERE status IN ('DUE','SNOOZED') AND coalesce(snoozed_until,nominal_due_date)<=$1::date AND ($2::uuid IS NULL OR id>$2) ORDER BY id LIMIT 51`,
+          `SELECT ${occurrenceColumns} FROM app.recurrence_occurrences WHERE status IN ('DUE','SNOOZED') AND coalesce(snoozed_until,nominal_due_date)<=$1::date AND ($2::uuid IS NULL OR (coalesce(snoozed_until,nominal_due_date),id)>(SELECT coalesce(cursor.snoozed_until,cursor.nominal_due_date),cursor.id FROM app.recurrence_occurrences cursor WHERE cursor.id=$2)) ORDER BY coalesce(snoozed_until,nominal_due_date),id LIMIT 51`,
           [
             recurrenceDate(input.throughDate),
             input.afterId ? fieldId(input.afterId) : null,
