@@ -96,6 +96,18 @@ test("M13 parallel generation has one nominal identity, exact month-end dates an
 });
 test("M13 prospective edits preserve snapshots and advance through existing identities", async () => {
   const f = await recurrenceFixture(user);
+  await expect(
+    editFutureRecurrenceRule(user, {
+      ...identity(f),
+      ruleId: f.ruleId,
+      expectedVersion: "1",
+      description: "Stale edit",
+      intervalUnit: "MONTH",
+      intervalCount: 1,
+      anchorDate: "2027-01-31",
+      effectiveFrom: "2027-02-01",
+    }),
+  ).rejects.toThrow("STALE_VERSION");
   const before = runTestSql(
     `SELECT jsonb_agg(to_jsonb(o) ORDER BY nominal_due_date) FROM app.recurrence_occurrences o WHERE rule_id='${f.ruleId}'`,
   );
@@ -133,6 +145,14 @@ test("M13 snooze keeps nominal identity; disable preserves pending work and perm
     expectedVersion: "1",
     snoozedUntil: "2027-05-01",
   });
+  await expect(
+    snoozeOccurrence(user, {
+      ...identity(f),
+      occurrenceId: f.occurrenceId,
+      expectedVersion: "1",
+      snoozedUntil: "2027-06-01",
+    }),
+  ).rejects.toThrow("STALE_VERSION");
   await disableRecurrenceRule(user, {
     ...identity(f),
     ruleId: f.ruleId,
