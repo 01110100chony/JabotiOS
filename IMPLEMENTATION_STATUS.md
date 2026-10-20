@@ -2,7 +2,7 @@
 
 ## Active authorization — M14 (2026-10-20)
 
-- Status: `IN_PROGRESS`; user authorized M14 with an explicitly lean pilot UI.
+- Status: `PASS`; M14.1–M14.3 complete with an explicitly lean pilot UI.
 - Starting SHA: `13da01defe5fe3b897899b76b61af597197e8f90`, clean
   `codex/m13-recurrence`, shared worktree `b3e3/JabotiOS`. M13 and its schema/
   finance gates are PASS. All eight normative identities and three identical
@@ -27,9 +27,47 @@
   event store, custom dashboard builder, PSP activation or production actions.
 - Coordinator owns code/status; one independent read-only contract reviewer
   operates under AGENTS.md §17. No push, merge, deploy or normative amendment.
-- Active branch: `codex/m14-pilot-analytics`. All code is implemented; final
-  integrated regression/browser evidence is in progress. No schema migration,
-  new table, dependency, cache or background metric process was needed.
+- Active branch: `codex/m14-pilot-analytics`. Final implementation/test SHA
+  `8ac6ad451ad60fce0ba9461cf7525401c779050e`; production application source
+  `45733bb5dd8e17881d47650193d2999ef8a0acd4` is unchanged by the later browser
+  focus synchronization. Static/build, unit 60/DB 67/golden 106/RLS 99/browser 29
+  pass. Final complete concurrency 162 also passes on the isolated clean
+  PostgreSQL 18.6 instance; earlier timeouts are retained with their evidence.
+- No schema migration, new table, dependency, cache or background metric process
+  was needed. All 44 MC IDs have literal passing golden assertions. Evidence is
+  in `docs/implementation/evidence/M14/`; no production capacity claim.
+
+### M14 final closure — PASS (2026-10-20)
+
+- Final implementation/test SHA: `8ac6ad451ad60fce0ba9461cf7525401c779050e`.
+  Production source remains identical to `45733bb5dd8e17881d47650193d2999ef8a0acd4`;
+  the intervening change synchronizes the browser test with native route focus.
+  Closure changes evidence/status only.
+- MC-001–044 addressable and tested; 52 independent financial IDs remain covered.
+  Unit 60/DB 67/golden 106/RLS 99/concurrency 162/browser 29 = 523 distinct PASS,
+  including 64 new M14 cases. Final suites have zero failure/skip. Format/lint/
+  strict typecheck/build/catalog/diff gates PASS. All norms/hashes unchanged.
+- Pilot: six O/M cards, three assigned-only W cards, groups loaded on request,
+  exact labeled CSV with its own authorization and no-store. No polling, metric
+  background process, schema migration, table, dependency, cache or infrastructure
+  added to the application. Database remains 50 tables/62 migrations.
+- Evidence: `docs/implementation/evidence/M14/` contains MC/FG coverage, all
+  sanitized case results, catalog/runtime identities, timeout history, completion,
+  changed files and six real PNGs. Four widths and finance/Worker captures were
+  visually inspected without overflow. Exact image bytes were also sent in chat;
+  remote rendering is unconfirmed and no hosted image URL is claimed.
+- Three earlier inherited large-origin test timeouts remain recorded. Fresh
+  namespace `jabotios-m14-concurrency-b3e3`, port 54361, replayed 62 migrations,
+  verified runtime/catalog and passed the complete 162-case command without a
+  source/constraint/timeout change. Its container is stopped, volume retained.
+  Own M14 browser provider/preview stopped; historical PNGs restored; inherited
+  namespace 54351 and pre-existing previews preserved.
+- DEFERRED_FINDING-M14-PERF-001 records accumulated-database financial timing for
+  release preparation; root cause is not declared fixed. No active M14 contract
+  blocker, Freeze conflict, skipped invariant or plan deviation remains.
+- Local build/integration evidence only. Hosted-pooler, inherited M5-SEC-001,
+  retention and production release evidence remain later work. M15/M16/M17 are
+  not authorized. No push, merge, tag, deploy, real PSP or production mutation.
 
 ## Previous authorization — M13 (2026-10-19)
 

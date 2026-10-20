@@ -1,0 +1,66 @@
+{
+  "productionApplicationSourceSha": "45733bb5dd8e17881d47650193d2999ef8a0acd4",
+  "source": "Actual Chromium screenshots from production build. No generated or edited imagery.",
+  "noHorizontalOverflow": true,
+  "remoteDelivery": {
+    "imagePayloadsSent": true,
+    "remoteClientRenderingConfirmed": false,
+    "hostedUrl": null
+  },
+  "captures": [
+    {
+      "file": "analytics-1440.png",
+      "bytes": 142818,
+      "sha256": "2e0e4695fe9fba66c036dc6bd53dd53c55e99b4673f21cf723e6eb59f26cb614",
+      "width": 1440,
+      "height": 1095,
+      "syntheticData": true,
+      "visuallyInspected": true
+    },
+    {
+      "file": "analytics-320.png",
+      "bytes": 112878,
+      "sha256": "38a538e6421b1a77d9c5cbeb7ce044f3d0921173f30aaffdd455d7c8e6e73001",
+      "width": 320,
+      "height": 1858,
+      "syntheticData": true,
+      "visuallyInspected": true
+    },
+    {
+      "file": "analytics-390.png",
+      "bytes": 112117,
+      "sha256": "eebe482165f37b76609395ec2a801cba3809e88c30a622267fb60d9413ea05c6",
+      "width": 390,
+      "height": 1739,
+      "syntheticData": true,
+      "visuallyInspected": true
+    },
+    {
+      "file": "analytics-768.png",
+      "bytes": 108385,
+      "sha256": "08bcfb59fc9e9b0dc187de78307e1b986b64137849196f3096280ec0b5adbd8d",
+      "width": 768,
+      "height": 1312,
+      "syntheticData": true,
+      "visuallyInspected": true
+    },
+    {
+      "file": "analytics-finance-390.png",
+      "bytes": 153200,
+      "sha256": "502095699d1362f9a07409cd1f60b0080d90d96173ba984f7d31043b29790e18",
+      "width": 390,
+      "height": 2374,
+      "syntheticData": true,
+      "visuallyInspected": true
+    },
+    {
+      "file": "analytics-worker-390.png",
+      "bytes": 100616,
+      "sha256": "129bb115bc7a3ccb9da39774c960c2ac4d79d920d92f46db44c12b593301b629",
+      "width": 390,
+      "height": 1427,
+      "syntheticData": true,
+      "visuallyInspected": true
+    }
+  ]
+}

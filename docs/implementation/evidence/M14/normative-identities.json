@@ -1,0 +1,42 @@
+[
+  {
+    "path": "docs/architecture/ARCHITECTURE_FREEZE_v1.md",
+    "canonicalLfSha256": "f560ef92bc92394044ca1250153bb5c7d00f3ae1e1c4bbb81b3df0c787157cf3"
+  },
+  {
+    "path": "docs/schema_contracts/02_DOMAIN_DATA_MODEL_DETAILED.md",
+    "canonicalLfSha256": "f5724514949239592f9733f1fee9b970c28e061b8736bef6c757a2007cba3b1e"
+  },
+  {
+    "path": "docs/schema_contracts/03_DATABASE_SCHEMA_AND_RLS.md",
+    "canonicalLfSha256": "c547b3f77ff97616e1f50dc8fc568ac9583c578dea10a29b04fc9a90dda2274b"
+  },
+  {
+    "path": "docs/schema_contracts/04_FINANCIAL_INVARIANTS_AND_GOLDENS.md",
+    "canonicalLfSha256": "b985222e275d3e8936350e63e9ab689152ab4cd61be25373f8f507cc745306c4"
+  },
+  {
+    "path": "docs/schema_contracts/05_ANALYTICS_METRICS_CONTRACT.md",
+    "canonicalLfSha256": "74b5cc212a768a8936bed9b9e95ee70e2a99c3e0408b3071c62ab192fc6300a4"
+  },
+  {
+    "path": "docs/schema_contracts/POST_FREEZE_CONTRACT_VALIDATION.md",
+    "canonicalLfSha256": "1ea6c39c49c07381301a96f7bdd9e49ecb3b6e0e7a0b75bb283a834b7787baf2"
+  },
+  {
+    "path": "docs/schema_contracts/CONTRACT_ERRATA_03_04_v1.md",
+    "canonicalLfSha256": "4d01c11639985d66f031bd1a72721314c601c0c220aedae1e5eac549595dacd7"
+  },
+  {
+    "path": "docs/implementation/06_IMPLEMENTATION_PLAN.md",
+    "canonicalLfSha256": "6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d"
+  },
+  {
+    "path": "06_IMPLEMENTATION_PLAN.md",
+    "canonicalLfSha256": "6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d"
+  },
+  {
+    "path": "docs/schema_contracts/06_IMPLEMENTATION_PLAN.md",
+    "canonicalLfSha256": "6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d"
+  }
+]

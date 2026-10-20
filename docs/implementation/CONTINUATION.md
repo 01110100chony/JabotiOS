@@ -1,4 +1,38 @@
-# Continuation — M13 recurrence and schema closure
+# Continuation — M14 lean pilot analytics
+
+M14 is PASS on `codex/m14-pilot-analytics`, worktree
+`C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`. Start SHA
+`13da01defe5fe3b897899b76b61af597197e8f90`; final implementation/test SHA
+`8ac6ad451ad60fce0ba9461cf7525401c779050e`. Production application source is
+identical to `45733bb5dd8e17881d47650193d2999ef8a0acd4`. Approved plan v1.1-final
+and normative identities are unchanged. Ledger: `IMPLEMENTATION_STATUS.md`;
+current evidence: `docs/implementation/evidence/M14/`.
+
+All 44 MC contracts and 52 FG IDs are covered. Unit 60/DB 67/golden 106/RLS 99/
+concurrency 162/browser 29 = 523 distinct PASS, 64 new M14 tests; final suites have
+zero failure/skip. Static/build/catalog/diff PASS. Six O/M default cards, three
+assigned-only W cards, groups on request and exact authenticated CSV are present.
+No polling, metric background process, schema migration, dependency or aggregate
+cache. Database remains 50 tables/62 migrations; financial writers are unchanged.
+
+Earlier complete concurrency attempts timed out in inherited large-origin cases;
+all attempts are disclosed. A fresh isolated namespace at 54361 replayed 62
+migrations, verified actual runtime/catalog and passed the complete 162-case run
+without changing source/timeouts/constraints. DEFERRED_FINDING-M14-PERF-001 keeps
+accumulated-database financial timing investigation for release preparation;
+its exact cause is not declared fixed. This is local build evidence, not a
+production-capacity claim. Hosted pooler/M5-SEC-001/release evidence remain later.
+
+Six actual synthetic PNGs are retained and visually inspected. Image bytes were
+sent in chat after local links failed for remote ChatGPT; remote rendering is
+unconfirmed, with no hosted image URL. Historical PNGs were restored. Own M14
+browser provider/preview and clean PostgreSQL container are stopped; the clean
+volume is retained. Preserve inherited namespace `jabotios-m12-b3e3-test`,
+port 54351, and all pre-existing previews. Raw reports remain under
+`TEMP/jabotios-m14-evidence-b3e3`. M15/M16/M17 are not authorized. No push,
+deploy, real PSP or production mutation occurred.
+
+## Previous M13 closure
 
 M13 is PASS on `codex/m13-recurrence`, worktree
 `C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`. User authorized M13 and necessary
