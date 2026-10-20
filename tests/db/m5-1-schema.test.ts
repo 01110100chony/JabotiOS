@@ -33,7 +33,7 @@ test("M5.1 retains its17 tables before file/Field additions and five FORCE RLS t
     runTestSql(
       `SELECT count(*) FROM information_schema.columns WHERE table_schema='app' AND column_name IN ('converted_job_id','converted_order_id','recurrence_occurrence_id') AND table_name IN ('service_requests','quote_series','quote_acceptances')`,
     ),
-  ).toBe("4");
+  ).toBe("6"); // Four execution destinations plus the two M13 recurrence links.
 });
 test("same-series supersedes and acceptance links reject another series even inside one tenant", () => {
   expect(

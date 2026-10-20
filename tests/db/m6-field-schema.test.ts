@@ -13,9 +13,9 @@ test("M6 retains exactly 27 prefix tables under FORCE RLS; only authorized later
   ).toBe("0");
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('recurrence_rules')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename IN ('recurrence_rules','recurrence_occurrences')",
     ),
-  ).toBe("0");
+  ).toBe("2");
 });
 test("FIRST and converted acceptance destination uniqueness are partial real indexes", () => {
   const first = runTestSql(
