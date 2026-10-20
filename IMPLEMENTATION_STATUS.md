@@ -2,7 +2,8 @@
 
 ## Active authorization — M13 (2026-10-19)
 
-- Status: `IN_PROGRESS`; user explicitly authorized “Prossiga com M13”.
+- Status: `PASS`; M13.1–M13.3 complete. User explicitly authorized M13 and
+  all necessary local executions.
 - Starting SHA: `2eef208b6d6c35c682778766e9390def3aa5f958`;
   branch `codex/m12-provider-neutral`, clean shared worktree `b3e3/JabotiOS`.
 - Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
@@ -29,9 +30,43 @@
 - Coordinator is sole writer; independent read-only catalog review delegated
   under AGENTS.md §17. Existing previews and user changes are preserved.
 - Active implementation branch: `codex/m13-recurrence`, created locally from
-  the starting M12 branch after preflight. M13.1 schema/upgrade focused gates
-  pass; M13.2 focused command/RLS tests pass, including accepted-quote lineage;
-  M13.3 integrated regressions and browser verification remain in progress.
+  the starting M12 branch after preflight.
+
+### M13 final closure — PASS (2026-10-20)
+
+- Final implementation/test SHA: `cec43544f902313add7b8abbbed3b9200815565d`.
+  Application source is identical to the production build at `dd4f2af`; later
+  commits strengthen test evidence only. Closure changes documentation/evidence.
+- M13.1: T34/T35 and all five typed recurrence references/FKs, immutable nominal
+  identity and customer lineage, initially deferred conversion cycles, private
+  invoker lineage/opportunity views. Eleven forward migrations `202610190010`–
+  `020`; final catalog 50/50 tables, 62 migrations, zero extra domain table.
+- M13.2: all seven commands/four queries, civil DAY/WEEK/MONTH without clamp
+  drift, future edits preserving persisted snapshots, disable preserving pending,
+  exact snooze identity, exclusive REQUEST/FIELD/TEXTILE conversion and retry,
+  proof of work before recurring quote debt. Daily 90-day outbox generation is
+  current-claim scoped; facts/audit/receipt/successor/DONE commit atomically.
+  Oficina supports management planning, revisions, generation, snooze/dismissal
+  and demand conversion; WORKER is denied. Errors preserve payload/operation key.
+- M13.3: `SCHEMA_GATE=PASS` against the frozen catalog plus Errata tests;
+  `FINANCE_GATE=PASS`, 52 unique FG IDs, zero failed/skipped. Unit57, DB67,
+  RLS95, golden51, concurrency162 and production browser27 =459 distinct PASS.
+  Repeated focused runs are not extra cases. Empty replay and populated upgrade
+  preserve all previous rows/columns; actual runtime roles and pool reuse tested.
+- Formatter/lint/strict typecheck/build/diff PASS. Four actual captures at
+  320/390/768/1440 visually inspected; narrow heading and chronological order
+  corrected. Historical images restored; only the disposable M13 browser provider
+  was stopped. Existing previews and inherited standalone test database retained.
+- Evidence: `docs/implementation/evidence/M13/` contains gate manifests, complete
+  catalog, normative identities, screenshots, validation and changed-file record.
+  Raw reports/logs also retained under `TEMP/jabotios-m13-evidence-b3e3`.
+  Decisions REC-001–004 recorded. Independent read-only SYSTEM review corrections
+  validated; catalog-review limits explicitly documented; no active M13 finding,
+  TODO, skipped invariant, Freeze conflict or plan deviation remains.
+- Scope limits: local validation; hosted transaction-pooler, adopted retention,
+  inherited M5-SEC-001 and production release evidence remain later milestones.
+  M14 not started. No production operation, real PSP activation, push/merge/tag
+  or deploy performed. Dependencies, normative text and old migrations unchanged.
 
 ## Previous authorization — M12 (2026-10-19)
 

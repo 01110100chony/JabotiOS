@@ -1,6 +1,6 @@
 # M13 — recurrence and final schema closure
 
-Status: IN_PROGRESS. User authorized M13 and all necessary local executions.
+Status: PASS. M13.1–M13.3 complete. User authorized M13 and all necessary local executions.
 Start: `2eef208b6d6c35c682778766e9390def3aa5f958`, clean
 `codex/m12-provider-neutral`, worktree `b3e3/JabotiOS`.
 Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
@@ -64,19 +64,42 @@ missing opportunities view. Its exhaustive catalog comparison was incomplete;
 the coordinator performed the actual catalog/FK/unique/column checks and real
 database verification. Neither review is represented as a test execution.
 
-Preliminary results: calendar 3 PASS; recurrence concurrency 11 PASS before the
-additional accepted-quote scenario, which passed its focused run; RLS 7 PASS;
-M13 empty/populated upgrade and schema tests 4 PASS; final `db:check` PASS,
-50/50 tables, 62 migrations. Production build PASS. Final integrated regressions
-and browser evidence are pending and are not claimed complete here.
+Current integrated implementation/test SHA:
+`cec43544f902313add7b8abbbed3b9200815565d`. Application source is identical to
+the visually corrected production build at `dd4f2af`; later commits change tests
+only. All seven recurrence commands and four queries are present. Calendar tests
+cover month-end/leap-year and civil WEEK; PostgreSQL cases prove parallel
+generation, prospective snapshots, stale versions, exclusive conversion,
+snooze/disable/dismissal, direct Textile and complete accepted-quote lineage,
+forged scope denial, exact completed replay and rollback of a failed finalization.
+
+| Gate                                 | Current result                                                         | Evidence                          |
+| ------------------------------------ | ---------------------------------------------------------------------- | --------------------------------- |
+| Unit                                 | 57 PASS, zero failed/skipped                                           | `base-gates.json`                 |
+| Database                             | 67 PASS, zero failed/skipped                                           | `base-gates.json`                 |
+| RLS                                  | 95 PASS, zero failed/skipped                                           | `base-gates.json`                 |
+| Schema                               | 50/50, 62 migrations, PASS                                             | `schema-catalog.json`             |
+| Production browser                   | 27/27 PASS, zero failed/skipped                                        | `browser-gate.json`               |
+| Visual                               | 320/390/768/1440 inspected, no overflow                                | `screenshots/`                    |
+| Format/lint/typecheck/build/diff     | PASS                                                                   | repository scripts and local logs |
+| Finance 52 FG + complete concurrency | 52 unique IDs; 51 golden and 162 concurrency PASS; zero failed/skipped | `finance-gate.json`               |
+
+Total: 459 distinct applicable cases passed. Repeated focused runs are not
+additional cases. The full base and financial gates ran at the final SHA above;
+the 27-scenario production browser used identical application source. The Finance
+Gate retains every FG mapping and every concurrency result. Full raw reports and
+logs are backed up under `TEMP/jabotios-m13-evidence-b3e3`, outside Playwright's
+cleared output directory. There is no remaining active-M13 finding or skipped
+acceptance criterion. Subsequent closure is documentation/evidence only.
 
 Test environment: Node 24.14.1, pnpm 11.19.0, Next 16.3.5, PostgreSQL 18.6.
 Standalone namespace `jabotios-m12-b3e3-test`, port 54351, actual
 `app_user_runtime`, `app_system_runtime` and `app_public_runtime` connections,
 transaction-local context and pg.Pool reuse. Browser provider is disposable
 `TEMP/jabotios-m13-e2e-b3e3`, API63321/DB63322/application3241; all pre-existing
-previews are preserved. Historical PNGs are backed up outside Playwright's
-cleared output directory.
+previews are preserved. The M13 browser provider was stopped after validation.
+Historical PNGs have been restored from the backup outside Playwright's cleared
+output directory; only new M13 captures remain changed.
 
 Initial failures were investigated rather than waived: shared helper execute
 permission, SYSTEM access while planning deferred-trigger expressions, and
@@ -86,6 +109,13 @@ fix and was edited only while unapplied. Test fixture corrections provided their
 own customer and the existing `quote-v1` PDF template. A rollback probe counts
 only protected generation/finalization receipts, excluding the earlier claim's
 legitimate receipt.
+
+The final regression also updated explicit historical-prefix allowlists and the
+integrated table/reference counts after recurrence became active. Earlier prefix
+counts remain exact; the final catalog remains exact at 50. No invariant, grant
+or constraint was relaxed to satisfy a test. Browser waits now require confirmed
+command completion before navigation. Visual inspection corrected the compressed
+320px heading and checked chronological ordering by effective date after snooze.
 
 No normative text, dependency or old migration changed. No Freeze conflict or
 scope deviation. Hosted transaction-pooler, production/retention/security release

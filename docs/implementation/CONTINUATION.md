@@ -1,4 +1,29 @@
-# Continuation — M12 on the integrated Oficina frontend
+# Continuation — M13 recurrence and schema closure
+
+M13 is PASS on `codex/m13-recurrence`, worktree
+`C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`. User authorized M13 and necessary
+local validation; start SHA `2eef208b6d6c35c682778766e9390def3aa5f958`.
+Current implementation/test SHA `cec4354`; application source is unchanged
+since the visually corrected `dd4f2af`. Approved plan and normative hashes remain
+unchanged. The active ledger is `IMPLEMENTATION_STATUS.md`; current evidence is
+`docs/implementation/evidence/M13/`.
+
+The schema has 50 tables and 62 migrations. Recurrence commands, queries,
+claim-scoped daily generation, lineage to work/receivable and scoped Oficina UI
+are present. Browser regression 27/27 and four-width visual inspection passed.
+Final gates: unit57/DB67/RLS95/golden51/concurrency162/browser27 =459 distinct
+PASS, zero failed/skipped. Finance Gate52/52 and Schema Gate50/50 PASS at the
+same final implementation SHA. Format/lint/typecheck/build/diff PASS. M14 has
+not started and requires its own authorization.
+
+Standalone tests use inherited disposable namespace `jabotios-m12-b3e3-test`,
+port54351; browser tests use their own `TEMP/jabotios-m13-e2e-b3e3`,
+API63321/DB63322/application3241; the M13 browser provider is now stopped.
+Preserve all pre-existing previews. Logs and historical-image backups are under
+`TEMP/jabotios-m13-evidence-b3e3`. Historical PNGs have been restored; only new
+M13 images remain changed. Closure commits documentation/evidence only.
+
+## Previous M12 closure
 
 M12 is PASS on `codex/m12-provider-neutral`, worktree
 `C:/Users/garot/.codex/worktrees/b3e3/JabotiOS`, from the clean integrated
