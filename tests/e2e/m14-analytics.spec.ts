@@ -57,8 +57,12 @@ test("M14 pilot has six cards, on-demand groups, exact labeled export and access
     "01/09/2026 até 01/10/2026",
   );
   const composition = page.locator("main .analytics-card summary").first();
-  await composition.focus();
-  await expect(composition).toBeFocused();
+  // App Router may restore route focus after the new report first renders.
+  // Resolve/focus the current summary again until that navigation work settles.
+  await expect(async () => {
+    await composition.focus();
+    await expect(composition).toBeFocused({ timeout: 500 });
+  }).toPass({ timeout: 10000 });
   await composition.press("Enter");
   await expect(
     page
