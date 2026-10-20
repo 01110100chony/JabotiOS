@@ -47,6 +47,17 @@ type PdfTransactionContext = Readonly<{
   deadlineAt?: number;
 }>;
 
+type RecurrenceTransactionContext = Readonly<{
+  mode: "SYSTEM";
+  organizationId: string;
+  systemOperation: "RECURRENCE";
+  commandName: "GenerateOccurrences";
+  claimId: string;
+  claimToken: string;
+  claimGeneration: string;
+  deadlineAt?: number;
+}>;
+
 type PublicTransactionContext = Readonly<{
   mode: "PUBLIC_CAPABILITY";
   organizationId: string;
@@ -77,6 +88,7 @@ export type TransactionContext =
   | SystemTransactionContext
   | OutboxTransactionContext
   | PdfTransactionContext
+  | RecurrenceTransactionContext
   | WebhookIngestContext
   | PaymentApplyContext
   | PublicTransactionContext;

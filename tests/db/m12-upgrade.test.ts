@@ -23,7 +23,7 @@ const cutoff = "202610190001";
 
 async function migrationFiles() {
   return (await readdir("supabase/migrations"))
-    .filter((name) => name.endsWith(".sql"))
+    .filter((name) => name.endsWith(".sql") && name < "202610190010")
     .sort();
 }
 async function apply(admin: Pool, files: string[]) {

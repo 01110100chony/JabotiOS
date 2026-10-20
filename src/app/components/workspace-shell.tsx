@@ -69,6 +69,12 @@ export function WorkspaceShell({
             group: "Relacionamento",
           },
           {
+            label: "Recorrências",
+            path: "/recurrence",
+            icon: "calendar" as const,
+            group: "Relacionamento",
+          },
+          {
             label: "Catálogo",
             path: "/catalog",
             icon: "catalog" as const,

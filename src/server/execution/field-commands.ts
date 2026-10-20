@@ -218,6 +218,7 @@ export async function insertJob(
   previousJobId: string | null = null,
   returnReason: string | null = null,
   generatedId: string = randomUUID(),
+  recurrenceOccurrenceId: string | null = null,
 ): Promise<string> {
   const title = fieldText(input.title, 200),
     description = fieldText(input.description ?? "", 10000, true);
@@ -251,7 +252,9 @@ export async function insertJob(
   }
   const id = generatedId;
   await c.query(
-    "INSERT INTO app.jobs(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,service_location_id,public_number,title,description,status,address_snapshot,evidence_required_count,source_request_id,previous_job_id,return_reason) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,'DRAFT',$10,$11,$12,$13,$14)",
+    recurrenceOccurrenceId === null
+      ? "INSERT INTO app.jobs(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,service_location_id,public_number,title,description,status,address_snapshot,evidence_required_count,source_request_id,previous_job_id,return_reason) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,'DRAFT',$10,$11,$12,$13,$14)"
+      : "INSERT INTO app.jobs(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,service_location_id,public_number,title,description,status,address_snapshot,evidence_required_count,source_request_id,previous_job_id,return_reason,recurrence_occurrence_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,$8,$9,'DRAFT',$10,$11,$12,$13,$14,$15)",
     [
       id,
       input.organizationId,
@@ -267,6 +270,7 @@ export async function insertJob(
       sourceRequestId,
       previousJobId,
       returnReason,
+      ...(recurrenceOccurrenceId === null ? [] : [recurrenceOccurrenceId]),
     ],
   );
   return id;

@@ -37,6 +37,15 @@ export async function runOutboxBatch(
         const message = await readClaimedOutbox(pool, claim, sendDeadline);
         exhausted = message.attempts >= message.retry_limit;
         if (
+          message.message_type === "RECURRENCE_GENERATE" &&
+          message.payload_version === 1
+        ) {
+          const { processRecurrenceGeneration } =
+            await import("../customers-sales/recurrence-delivery");
+          await processRecurrenceGeneration(pool, claim, sendDeadline);
+          return "done" as const;
+        }
+        if (
           message.message_type === "QUOTE_PDF" &&
           message.payload_version === 1
         ) {

@@ -1,4 +1,5 @@
 import { runSql } from "./docker-postgres.mjs";
+import { catalogSql, verifyCatalog } from "./catalog-contract.mjs";
 
 const identity = runSql(`
   SELECT current_database() || '|' || current_user || '|' || current_setting('server_version');
@@ -41,6 +42,11 @@ const migrationCount = runSql(
   "SELECT count(*) FROM supabase_migrations.schema_migrations;",
 );
 
+const catalog = JSON.parse(runSql(catalogSql));
+const schema = verifyCatalog(catalog);
+if (schema.status !== "PASS")
+  throw Error(`SCHEMA_GATE=FAIL\n${schema.errors.join("\n")}`);
+
 process.stdout.write(
-  `DB_CHECK=PASS database=${database} role=${role} version=${serverVersion} public_relations=0 app_tables=${applicationTableCount} migrations=${migrationCount}\n`,
+  `DB_CHECK=PASS SCHEMA_GATE=PASS database=${database} role=${role} version=${serverVersion} public_relations=0 app_tables=${applicationTableCount}/50 migrations=${migrationCount}\n`,
 );

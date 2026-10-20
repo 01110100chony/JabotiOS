@@ -5,8 +5,11 @@ import { Pool } from "pg";
 import { runSql } from "../db/docker-postgres.mjs";
 
 const root = process.cwd();
-const evidence = "docs/implementation/evidence/M12/finance-gate.json";
-const reportDirectory = "test-results/finance-gate";
+const milestone = process.env.JABOTIOS_FINANCE_GATE_MILESTONE ?? "M12";
+if (!["M12", "M13"].includes(milestone))
+  throw Error("INVALID_FINANCE_GATE_MILESTONE");
+const evidence = `docs/implementation/evidence/${milestone}/finance-gate.json`;
+const reportDirectory = `test-results/${milestone.toLowerCase()}-finance-gate`;
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 const sha = git("rev-parse", "HEAD");
@@ -19,7 +22,7 @@ const implementationChanges = () =>
       (path) =>
         path !== "IMPLEMENTATION_STATUS.md" &&
         path !== "docs/implementation/CONTINUATION.md" &&
-        !path.startsWith("docs/implementation/evidence/M12/"),
+        !path.startsWith(`docs/implementation/evidence/${milestone}/`),
     );
 const forbidden = implementationChanges();
 if (forbidden.length)

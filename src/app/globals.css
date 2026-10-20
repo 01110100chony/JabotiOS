@@ -1148,6 +1148,24 @@ a.badge {
   padding: 8px 12px;
   font-size: 10px;
 }
+.recurrence-page .recurrence-item {
+  border-top: 1px solid var(--line, #dde2d5);
+  padding: 22px 0;
+  overflow-wrap: anywhere;
+}
+.recurrence-page .recurrence-fields,
+.recurrence-page .recurrence-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.recurrence-page .recurrence-filter {
+  margin-bottom: 24px;
+}
+.recurrence-page .workspace-card {
+  margin-top: 24px;
+}
 .action-row {
   display: flex;
   align-items: center;

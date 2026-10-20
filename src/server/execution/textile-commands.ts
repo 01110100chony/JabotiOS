@@ -318,6 +318,7 @@ export async function insertProductionOrder(
   input: CreateProductionOrderInput,
   sourceRequestId: string | null = null,
   id: string = randomUUID(),
+  recurrenceOccurrenceId: string | null = null,
 ): Promise<string> {
   if (input.items.length < 1 || input.operations.length < 1)
     throw new DomainCommandError("ITEMS_OPERATIONS_REQUIRED");
@@ -337,7 +338,9 @@ export async function insertProductionOrder(
   )
     throw new DomainCommandError("CUSTOMER_NOT_FOUND");
   await c.query(
-    "INSERT INTO app.production_orders(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,public_number,title,status,due_date,template_version,source_request_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,'DRAFT',$8,$9,$10)",
+    recurrenceOccurrenceId === null
+      ? "INSERT INTO app.production_orders(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,public_number,title,status,due_date,template_version,source_request_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,'DRAFT',$8,$9,$10)"
+      : "INSERT INTO app.production_orders(id,organization_id,provenance_source,correlation_id,client_operation_id,customer_id,public_number,title,status,due_date,template_version,source_request_id,recurrence_occurrence_id) VALUES($1,$2,'USER_ENTRY',$3,$4,$5,$6,$7,'DRAFT',$8,$9,$10,$11)",
     [
       id,
       input.organizationId,
@@ -349,6 +352,7 @@ export async function insertProductionOrder(
       civilDate(input.dueDate),
       fieldText(input.templateVersion, 128),
       sourceRequestId,
+      ...(recurrenceOccurrenceId === null ? [] : [recurrenceOccurrenceId]),
     ],
   );
   for (const item of input.items)

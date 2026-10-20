@@ -1,6 +1,39 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
-## Active authorization — M12 (2026-10-19)
+## Active authorization — M13 (2026-10-19)
+
+- Status: `IN_PROGRESS`; user explicitly authorized “Prossiga com M13”.
+- Starting SHA: `2eef208b6d6c35c682778766e9390def3aa5f958`;
+  branch `codex/m12-provider-neutral`, clean shared worktree `b3e3/JabotiOS`.
+- Approved plan: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
+  canonical LF SHA256 `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+  All eight normative identities and three plan copies reverified with LF
+  canonicalization; prerequisite M12.1–M12.4 and Finance Gate PASS.
+- M13.1: 02 E34/E35, 03 T34/T35/SALES and T07/T09/T13/T19/T23 recurrence
+  references, composite FKs/partial uniques, immutable lineage, invoker view.
+- M13.2: CreateRecurrenceRule, EditFutureRecurrenceRule, DisableRecurrenceRule,
+  GenerateOccurrences, SnoozeOccurrence, ConvertOccurrence, DismissOccurrence;
+  RecurrenceRules, UpcomingNominalDates, DueRecurrences, OccurrenceLineage.
+- Allowed: forward migrations, internal recurrence module, required lineage
+  propagation in existing conversion/receivable commands, authenticated scoped
+  Oficina transport/UI, final catalog checker, focused tests and evidence.
+- Tests/exit: empty and populated upgrades; exact final 50-table catalog with
+  columns/FKs/checks/indexes/grants/FORCE RLS/helpers/views; no extra domain table;
+  month-end clamp without drift, civil WEEK, prospective edits, preserved pending
+  occurrences, parallel generation, exclusive conversion/retry, tenant/context/
+  role/rollback/pool negatives; full regression including all 52 financial goldens,
+  static/build/browser and diff checks. `SCHEMA_GATE=PASS` only after evidence.
+- Non-goals: M14 metric/dashboard implementation, full RRULE/subscriptions,
+  automatic financial obligations, PSP activation, dependency changes,
+  normative edits, production operations, push/merge/deploy.
+- Coordinator is sole writer; independent read-only catalog review delegated
+  under AGENTS.md §17. Existing previews and user changes are preserved.
+- Active implementation branch: `codex/m13-recurrence`, created locally from
+  the starting M12 branch after preflight. M13.1 schema/upgrade focused gates
+  pass; M13.2 focused command/RLS tests pass, including accepted-quote lineage;
+  M13.3 integrated regressions and browser verification remain in progress.
+
+## Previous authorization — M12 (2026-10-19)
 
 - Status: `PASS`; M12.1–M12.4 complete from the frontend integrated through M11.
 - Base: `codex/oficina-m11-integration`, `c144dbb`; clean starting checkout.
