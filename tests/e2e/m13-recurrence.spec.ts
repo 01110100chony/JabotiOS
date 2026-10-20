@@ -36,7 +36,7 @@ test("M13 mobile recurrence creates nominal dates, preserves failed operation an
     name: "Nova recorrência",
     exact: true,
   });
-  const select = create.getByLabel("Cliente", { exact: true });
+  const select = create.getByRole("combobox", { name: "Cliente", exact: true });
   await select.selectOption({ label: marker });
   await create.getByLabel("Descrição", { exact: true }).fill(marker);
   await create.getByLabel("Data âncora", { exact: true }).fill("2027-01-31");
@@ -60,6 +60,7 @@ test("M13 mobile recurrence creates nominal dates, preserves failed operation an
   await generate
     .getByRole("button", { name: "Gerar ocorrências", exact: true })
     .click();
+  await expect(page.getByRole("status")).toHaveText("Operação registrada.");
   await page.goto("/o/equipe-unica/recurrence?through=2027-04-30");
   const occurrence = page
     .locator('[data-testid^="recurrence-occurrence-"]')
@@ -97,6 +98,7 @@ test("M13 mobile recurrence creates nominal dates, preserves failed operation an
   await snooze
     .getByRole("button", { name: "Adiar ocorrência", exact: true })
     .click();
+  await expect(page.getByRole("status")).toHaveText("Operação registrada.");
   await page.goto("/o/equipe-unica/recurrence?through=2027-04-30");
   await expect(occurrence).toContainText("Adiada para 2027-02-15");
   const dir = "docs/implementation/evidence/M13/screenshots";

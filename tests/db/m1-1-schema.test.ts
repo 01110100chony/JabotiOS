@@ -88,6 +88,7 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
             AND polname !~ '^m10_'
             AND polname !~ '^m11_'
             AND polname !~ '^m12_'
+            AND polname !~ '^recurrence_'
             AND polname NOT IN ('inbox_receipt_authz', 'retention_inbox_select', 'audit_registration_authz')
             AND polname !~ '(outbox|queue|quote_lock|object_lock|storage_|quote_lifecycle|_pdf_|_public_)';
         `),

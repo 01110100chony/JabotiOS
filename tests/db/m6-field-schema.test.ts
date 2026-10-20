@@ -3,7 +3,7 @@ import { runTestSql } from "../support/postgres";
 test("M6 retains exactly 27 prefix tables under FORCE RLS; only authorized later tables exist", () => {
   expect(
     runTestSql(
-      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables','payments','payment_allocations','payment_attachments','financial_corrections','allocation_reversals','receivable_adjustments','payment_reversals','payment_restorations','payment_attempts','payment_observations','reconciliation_cases','webhook_inbox','external_references','integration_accounts')",
+      "SELECT count(*) FROM pg_tables WHERE schemaname='app' AND tablename NOT IN ('production_orders','production_items','production_operations','production_quantity_events','production_order_attachments','production_operation_attachments','receivables','payments','payment_allocations','payment_attachments','financial_corrections','allocation_reversals','receivable_adjustments','payment_reversals','payment_restorations','payment_attempts','payment_observations','reconciliation_cases','webhook_inbox','external_references','integration_accounts','recurrence_rules','recurrence_occurrences')",
     ),
   ).toBe("27");
   expect(

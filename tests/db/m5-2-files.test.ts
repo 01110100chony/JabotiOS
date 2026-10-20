@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { runTestSql } from "../support/postgres";
-test("integrated M12 prefix has48 tables, file tables FORCE RLS, tenant-safe FKs and only active attachments", () => {
+test("integrated M13 catalog has50 tables, file tables FORCE RLS, tenant-safe FKs and only active attachments", () => {
   expect(
     runTestSql("SELECT count(*) FROM pg_tables WHERE schemaname='app'"),
-  ).toBe("48");
+  ).toBe("50");
   expect(
     runTestSql(
       "SELECT count(*) FROM pg_class WHERE relnamespace='app'::regnamespace AND relname IN ('stored_objects','quote_attachments') AND relrowsecurity AND relforcerowsecurity AND relowner='app_migrator'::regrole",
