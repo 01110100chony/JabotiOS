@@ -77,6 +77,8 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     if (!customerId)
       throw new Error("Customer ID could not be parsed from URL");
 
+    await page.locator("#customer-registration > summary").click();
+
     // 4. Add contact and service location to customer
     const contactsSection = page.locator("section", { hasText: "Contatos" });
     await contactsSection.getByLabel(/Nome do contato/u).fill("Carlos Gerente");
@@ -247,7 +249,7 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     await expect(page.getByText("Acesso negado")).toBeVisible();
     await expect(
       page.getByText(
-        "Apenas OWNER e MANAGER possuem acesso ao módulo de demandas",
+        "A gestão da organização pode consultar e encaminhar as demandas.",
       ),
     ).toBeVisible();
 

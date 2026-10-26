@@ -18,6 +18,7 @@ const queryKeys = new Set([
   "request",
   "occurrence",
   "historyAfter",
+  "historyType",
   "originKind",
   "originId",
   "originKey",
