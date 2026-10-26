@@ -1,3 +1,13 @@
+# Current continuation — approved pilot experience EXP v1.0
+
+Worktree C:/Users/garot/.codex/worktrees/b3e3/JabotiOS, branch codex/m14-pilot-analytics. User approved PILOT_EXPERIENCE_PLAN.md v1.0 (canonical LF84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e), starting M14 SHA2cf71c0. No branch switch/reset. EXP-00/01/02/03 PASS; latest application SHAc113684ba4a1c701ff7f6cc914d6a0768328e6a4. EXP-04–07 are next, not complete. Ledger and evidence/EXP contain scope, commands, identities and limitations.
+
+EXP-03 has real authorized lineage, canonical obligation lookup, exact request/occurrence history and bounded internal return navigation. RuntimeRLS4, unit61, final production-browser1 and static/build/visual pass. Eight new synthetic PNGs inspected. Earlier inherited browser passes and failed fixture/locator attempts remain disclosed; full integrated finance52/metrics44/storage/browser regression remains EXP-07. Next logged an RSC destination-stream-close diagnostic in a passing navigation run; no cause/fix is claimed.
+
+Local PostgreSQL jabotios-exp-b3e3 at54371 and Supabase TEMP/jabotios-exp-e2e-b3e3 at65421/65422 remain owned by this task. Browser test server3260 stops after each run; do not reset other providers/previews. Historical PNG backups: TEMP/jabotios-exp-historical-pngs/manifest.json. Raw reports: TEMP/jabotios-exp-*.json/log. Node24.14.1/pnpm11.19.0/Next16.3.5,62 migrations. No new schema/policy/dependency or official metric. No subagents used for execution.
+
+User authorizes necessary tests, Supabase tooling and push. No push yet. Before pushing, verify remote branch progression; never force push. No merge/tag/deploy/production mutation/PSP or M15/M16/M17 activation. Latest documentary closure follows the application commit. The sections below preserve prior M14 history, not the current EXP status.
+
 # Continuation — M14 lean pilot analytics
 
 M14 is PASS on `codex/m14-pilot-analytics`, worktree
