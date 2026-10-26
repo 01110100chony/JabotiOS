@@ -1,5 +1,29 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — EXP v1.0 (2026-10-26)
+
+- Status: `IN_PROGRESS`; explicit user approval in the current chat on 2026-10-26.
+- Approved plan: `docs/implementation/PILOT_EXPERIENCE_PLAN.md`, v1.0,
+  canonical LF SHA256 `84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e`.
+- Starting SHA: `2cf71c0743c6b1ac0828780f8381759493cb7b1a`, clean
+  `codex/m14-pilot-analytics`, worktree `b3e3/JabotiOS`; no branch switch/reset.
+- Main implementation plan v1.1-final and eight normative identities unchanged.
+- Scope: EXP-00–07; operational attention, accessible prerequisites and lineage,
+  exact Textile quantity composition, authorized customer context, Field JOB_PDF
+  v2 preserving v1/history. Textile closure uses existing records; no new PDF use.
+- Contracts: Freeze sections 5–8/11/13/14; 02 E04–E23/E34–E41;
+  03 QUOTE-01/FIELD-01/TEXTILE-01/REC-01/FIN-11/ACCESS-01/STORAGE-01;
+  MC-029/031/036–042 semantics, with all 44 MC and 52 FG preserved.
+- Execution: direct coordinator; no new subagents. Preserve user/other-session
+  work and existing previews/providers. New disposable test namespaces only.
+- Authorization includes local tests, Supabase tooling, atomic commits and push;
+  no force push, merge, tag, deploy, real PSP activation or production mutation.
+- EXP-00: PASS; approval, plan identity and normative preflight recorded before application edits.
+- EXP-01: IN_PROGRESS; FIELD-01/ACCESS-01/STORAGE-01, readiness and recoverable feedback.
+- EXP-02–07: NOT_STARTED. Evidence: `docs/implementation/evidence/EXP/`.
+- Existing M14 evidence is local only; hosted pooler/release/production remain
+  outside this task. No milestone M15/M16/M17 reclassification.
+
 ## Local test support — LAN-001 (2026-10-20)
 
 - Status: `LOCAL_PASS`; phone certificate/network acceptance pending user. See `docs/implementation/LAN-001-validation.md`. Firewall modification was blocked by automatic review; no OS trust was installed.
