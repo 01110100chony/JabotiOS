@@ -1,3 +1,5 @@
+import { RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,7 +10,7 @@ import { customerSearch } from "@/server/customers-sales/crm-queries";
 import {
   recurrenceRules,
   dueRecurrences,
-  pendingOccurrenceById,
+  occurrenceById,
 } from "@/server/customers-sales/recurrence-queries";
 import {
   addCivilDays,
@@ -127,6 +129,7 @@ export default async function RecurrencePage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
     occurrence?: string;
+    returnTo?: string;
     through?: string;
     rulesAfter?: string;
     occurrencesAfter?: string;
@@ -150,6 +153,9 @@ export default async function RecurrencePage({
     }).format(new Date());
   let through = addCivilDays(today, 90);
   if (p.through) through = recurrenceDate(p.through);
+  const validOccurrence =
+    typeof p.occurrence === "string" &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/iu.test(p.occurrence);
   const [rules, pendingOccurrences, customers, focusedOccurrence] =
     await Promise.all([
       recurrenceRules(pool, {
@@ -168,8 +174,8 @@ export default async function RecurrencePage({
         ...(p.customer ? { prefix: p.customer } : {}),
         limit: 100,
       }),
-      p.occurrence
-        ? pendingOccurrenceById(pool, {
+      p.occurrence && validOccurrence
+        ? occurrenceById(pool, {
             ...identity,
             occurrenceId: p.occurrence,
           })
@@ -180,7 +186,13 @@ export default async function RecurrencePage({
       ? [focusedOccurrence]
       : []
     : pendingOccurrences;
-  const base = `/o/${org.slug}/recurrence`;
+  const base = `/o/${org.slug}/recurrence`,
+    orgBase = `/o/${org.slug}`,
+    current = recordLink(
+      validOccurrence ? `${base}?occurrence=${p.occurrence}` : base,
+      p.returnTo,
+      orgBase,
+    );
   return (
     <main className="app-shell recurrence-page">
       <header className="shell-header">
@@ -216,6 +228,12 @@ export default async function RecurrencePage({
           </CommandForm>
         </CreatePanel>
       </header>
+      <RecordBack
+        base={orgBase}
+        returnTo={p.returnTo}
+        fallback={orgBase}
+        label="Voltar à visão geral"
+      />
       {p.result === "recorded" ? (
         <p role="status" className="success-message">
           Operação registrada.
@@ -334,7 +352,9 @@ export default async function RecurrencePage({
         {occurrences.length === 0 ? (
           <p className="supporting-copy">
             {p.occurrence
-              ? "Esta ocorrência não está pendente ou não está disponível no seu acesso."
+              ? validOccurrence
+                ? "Esta ocorrência não está disponível no seu acesso."
+                : "A referência desta ocorrência é inválida."
               : "Nenhuma ocorrência pendente neste período."}
           </p>
         ) : (
@@ -348,68 +368,127 @@ export default async function RecurrencePage({
             >
               <h3>{o.description_snapshot}</h3>
               <p>
+                Situação:{" "}
+                {
+                  {
+                    DUE: "A tratar",
+                    SNOOZED: "Adiada",
+                    CONVERTED: "Convertida em trabalho",
+                    DISMISSED: "Dispensada",
+                  }[o.status]
+                }
+              </p>
+              <nav className="action-row" aria-label="Registros da ocorrência">
+                <Link
+                  href={recordLink(
+                    `${orgBase}/customers/${o.customer_id}`,
+                    current,
+                    orgBase,
+                  )}
+                >
+                  Abrir cliente
+                </Link>
+                {o.converted_request_id ? (
+                  <Link
+                    href={recordLink(
+                      `${orgBase}/intake?request=${o.converted_request_id}#request-${o.converted_request_id}`,
+                      current,
+                      orgBase,
+                    )}
+                  >
+                    Abrir demanda criada
+                  </Link>
+                ) : null}
+                {o.converted_job_id ? (
+                  <Link
+                    href={recordLink(
+                      `${orgBase}/jobs/${o.converted_job_id}`,
+                      current,
+                      orgBase,
+                    )}
+                  >
+                    Abrir serviço criado
+                  </Link>
+                ) : null}
+                {o.converted_order_id ? (
+                  <Link
+                    href={recordLink(
+                      `${orgBase}/orders/${o.converted_order_id}`,
+                      current,
+                      orgBase,
+                    )}
+                  >
+                    Abrir ordem criada
+                  </Link>
+                ) : null}
+              </nav>
+              <p>
                 Data nominal: {o.nominal_due_date}
                 {o.snoozed_until ? ` · Adiada para ${o.snoozed_until}` : ""} ·
                 revisão {o.rule_revision_no}
               </p>
-              <CommandForm
-                action={convertOccurrenceAction}
-                messages={messages}
-                aria-label={`Converter ocorrência ${o.nominal_due_date}`}
-              >
-                <Identity
-                  slug={org.slug}
-                  id={o.id}
-                  version={o.version}
-                  kind="occurrence"
-                />
-                <SubmitButton>Criar demanda</SubmitButton>
-              </CommandForm>
-              <details>
-                <summary>Adiar ou dispensar</summary>
-                <CommandForm
-                  action={snoozeOccurrenceAction}
-                  messages={messages}
-                  className="stack-form"
-                  aria-label={`Adiar ocorrência ${o.nominal_due_date}`}
-                >
-                  <Identity
-                    slug={org.slug}
-                    id={o.id}
-                    version={o.version}
-                    kind="occurrence"
-                  />
-                  <label>
-                    Adiar até
-                    <input
-                      type="date"
-                      name="snoozedUntil"
-                      required
-                      min={o.nominal_due_date}
-                      defaultValue={o.snoozed_until ?? o.nominal_due_date}
+              {o.status === "DUE" || o.status === "SNOOZED" ? (
+                <>
+                  <CommandForm
+                    action={convertOccurrenceAction}
+                    messages={messages}
+                    aria-label={`Converter ocorrência ${o.nominal_due_date}`}
+                  >
+                    <Identity
+                      slug={org.slug}
+                      id={o.id}
+                      version={o.version}
+                      kind="occurrence"
                     />
-                  </label>
-                  <SubmitButton>Adiar ocorrência</SubmitButton>
-                </CommandForm>
-                <CommandForm
-                  action={dismissOccurrenceAction}
-                  messages={messages}
-                  className="stack-form"
-                  aria-label={`Dispensar ocorrência ${o.nominal_due_date}`}
-                >
-                  <Identity
-                    slug={org.slug}
-                    id={o.id}
-                    version={o.version}
-                    kind="occurrence"
-                  />
-                  <label>
-                    Motivo da dispensa
-                    <input name="reason" required maxLength={10000} />
-                  </label>
-                  <SubmitButton>Dispensar ocorrência</SubmitButton>
-                </CommandForm>
-              </details>
+                    <SubmitButton>Criar demanda</SubmitButton>
+                  </CommandForm>
+                  <details>
+                    <summary>Adiar ou dispensar</summary>
+                    <CommandForm
+                      action={snoozeOccurrenceAction}
+                      messages={messages}
+                      className="stack-form"
+                      aria-label={`Adiar ocorrência ${o.nominal_due_date}`}
+                    >
+                      <Identity
+                        slug={org.slug}
+                        id={o.id}
+                        version={o.version}
+                        kind="occurrence"
+                      />
+                      <label>
+                        Adiar até
+                        <input
+                          type="date"
+                          name="snoozedUntil"
+                          required
+                          min={o.nominal_due_date}
+                          defaultValue={o.snoozed_until ?? o.nominal_due_date}
+                        />
+                      </label>
+                      <SubmitButton>Adiar ocorrência</SubmitButton>
+                    </CommandForm>
+                    <CommandForm
+                      action={dismissOccurrenceAction}
+                      messages={messages}
+                      className="stack-form"
+                      aria-label={`Dispensar ocorrência ${o.nominal_due_date}`}
+                    >
+                      <Identity
+                        slug={org.slug}
+                        id={o.id}
+                        version={o.version}
+                        kind="occurrence"
+                      />
+                      <label>
+                        Motivo da dispensa
+                        <input name="reason" required maxLength={10000} />
+                      </label>
+                      <SubmitButton>Dispensar ocorrência</SubmitButton>
+                    </CommandForm>
+                  </details>
+                </>
+              ) : null}
             </article>
           ))
         )}

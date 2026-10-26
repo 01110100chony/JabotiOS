@@ -103,8 +103,8 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
       exact: true,
     })
     .click();
-  await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}$/u, { timeout: 15000 });
-  const jobId = page.url().split("/").at(-1);
+  await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\?/u, { timeout: 15000 });
+  const jobId = new URL(page.url()).pathname.split("/").at(-1);
   if (!jobId || !/^[0-9a-f-]{36}$/u.test(jobId)) throw Error("JOB_ID_MISSING");
   expect(
     runTestSql(
@@ -114,5 +114,8 @@ test("M5 manual flow: customer -> exact quote -> sealed PDF through current SYST
   await page.goto(`/o/equipe-unica/quotes/${quoteId}`);
   await expect(
     page.getByRole("link", { name: "Abrir serviço convertido" }),
-  ).toHaveAttribute("href", `/o/equipe-unica/jobs/${jobId}`);
+  ).toHaveAttribute(
+    "href",
+    `/o/equipe-unica/jobs/${jobId}?returnTo=${encodeURIComponent(`/o/equipe-unica/quotes/${quoteId}`)}`,
+  );
 });

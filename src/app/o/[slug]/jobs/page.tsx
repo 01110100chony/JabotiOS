@@ -1,3 +1,4 @@
+import { recordLink } from "@/app/navigation-context";
 import { OperationKey } from "@/app/components/operation-key";
 import { CommandForm } from "@/app/components/command-form";
 import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
@@ -44,6 +45,8 @@ export default async function JobsPage({
       ? await customerSearch(pool, identity, { status: "ACTIVE", limit: 100 })
       : { items: [], total: 0 },
     error = fieldErrorMessage(filter.error);
+  const base = `/o/${org.slug}`,
+    listContext = `${base}/jobs?page=${page}${filter.customer ? `&customer=${encodeURIComponent(filter.customer)}` : ""}`;
   return (
     <main className="app-shell">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
@@ -69,7 +72,9 @@ export default async function JobsPage({
           <ul className="entity-list">
             {jobs.map((j) => (
               <li key={j.id} className="entity-card">
-                <Link href={`/o/${org.slug}/jobs/${j.id}`}>
+                <Link
+                  href={recordLink(`${base}/jobs/${j.id}`, listContext, base)}
+                >
                   <strong>{j.title}</strong>
                 </Link>
                 <span>

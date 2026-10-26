@@ -115,7 +115,10 @@ test("EXP home identifies a due occurrence, preserves its origin, resolves it an
   await occurrence
     .getByRole("button", { name: "Dispensar ocorrência", exact: true })
     .click();
-  await expect(occurrence).toHaveCount(0);
+  await expect(occurrence).toContainText("Situação: Dispensada");
+  await expect(
+    occurrence.getByRole("button", { name: "Criar demanda", exact: true }),
+  ).toHaveCount(0);
   await page.goto("/o/equipe-unica");
   await expect(
     page.getByRole("heading", {

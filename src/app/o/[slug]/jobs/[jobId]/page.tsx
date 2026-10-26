@@ -1,3 +1,6 @@
+import { jobWorkContext } from "@/server/execution/work-context";
+import { WorkRelations, RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import { fieldReadiness } from "@/server/execution/field-readiness";
 import { FieldReadinessPanel } from "@/app/components/field-readiness";
 import { CommandForm } from "@/app/components/command-form";
@@ -60,10 +63,10 @@ export default async function JobPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; jobId: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; returnTo?: string }>;
 }) {
   const { slug, jobId } = await params,
-    { error: code } = await searchParams,
+    { error: code, returnTo } = await searchParams,
     session = await requireVerifiedSession().catch(() => null);
   if (!session)
     redirect(`/login?next=${encodeURIComponent(`/o/${slug}/jobs/${jobId}`)}`);
@@ -107,6 +110,15 @@ export default async function JobPage({
     date = (d: Date) => d.toLocaleString("pt-BR", { timeZone: org.timezone }),
     nextPosition = Math.max(0, ...checklist.map((c) => c.position)) + 1,
     jobScope = management || assignments.some((a) => !a.revoked_at);
+  const base = `/o/${org.slug}`,
+    current = recordLink(`${base}/jobs/${jobId}`, returnTo, base),
+    workContext = management
+      ? await jobWorkContext(pool, {
+          organizationId: org.id,
+          verifiedUserId: session.userId,
+          jobId,
+        })
+      : null;
   return (
     <main className="app-shell field-page">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
@@ -115,8 +127,7 @@ export default async function JobPage({
           <p className="eyebrow">{job.public_number}</p>
           <h1>{job.title}</h1>
           <p>
-            <strong>{fieldStatusLabel(job.status)}</strong> · Versão{" "}
-            {job.version}
+            <strong>{fieldStatusLabel(job.status)}</strong>
           </p>
         </div>
         <Link href={`/o/${org.slug}/jobs`}>Serviços</Link>
@@ -124,7 +135,11 @@ export default async function JobPage({
       <nav className="shell-nav" aria-label="Field">
         {management ? (
           <Link
-            href={`/o/${org.slug}/receivables?sourceKind=JOB&sourceId=${job.id}`}
+            href={recordLink(
+              `/o/${org.slug}/receivables?sourceKind=JOB&sourceId=${job.id}`,
+              current,
+              base,
+            )}
           >
             Emitir obrigação
           </Link>
@@ -141,7 +156,56 @@ export default async function JobPage({
           {error}
         </p>
       ) : null}
+      <RecordBack
+        worker={!management}
+        base={base}
+        returnTo={returnTo}
+        fallback={`${base}/jobs`}
+        label="Voltar à lista"
+      />
+      {management && job.status !== "IN_PROGRESS" ? (
+        <section
+          className="workspace-card work-next"
+          aria-labelledby="next-work-title"
+        >
+          <p className="eyebrow">Próximo passo</p>
+          <h2 id="next-work-title">
+            {
+              (
+                {
+                  DRAFT: "Preparar o atendimento",
+                  READY: "Iniciar o serviço",
+                  ON_HOLD: "Retomar o serviço",
+                  COMPLETED: "Consultar a entrega realizada",
+                  CANCELLED: "Consultar o trabalho cancelado",
+                } as Record<string, string>
+              )[job.status]
+            }
+          </h2>
+          <p>
+            {job.status === "DRAFT"
+              ? "Confira o escopo, agende as visitas e prepare os requisitos do atendimento. Se não haverá visita, registre a justificativa autorizada."
+              : job.status === "READY"
+                ? "A preparação foi registrada. Inicie o serviço para conduzir as visitas e a execução."
+                : job.status === "ON_HOLD"
+                  ? "O serviço está pausado. Confira o motivo e retome quando puder continuar."
+                  : job.status === "COMPLETED"
+                    ? "A entrega operacional está registrada. Consulte as evidências e a ordem de serviço; um retorno técnico cria outro atendimento."
+                    : "O histórico permanece disponível. O cancelamento operacional não apaga compromissos financeiros."}
+          </p>
+          <Link
+            className="button button-outline"
+            href={open ? "#job-controls" : "#completion-title"}
+          >
+            {open ? "Abrir controle do serviço" : "Consultar fechamento"}
+          </Link>
+        </section>
+      ) : null}
       {readiness ? <FieldReadinessPanel readiness={readiness} /> : null}
+      {workContext ? (
+        <WorkRelations context={workContext} base={base} current={current} />
+      ) : null}
+
       <section className="workspace-card">
         <h2>Atendimento</h2>
         <p>{customer?.display_name}</p>

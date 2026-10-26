@@ -1,3 +1,4 @@
+import { recordLink } from "@/app/navigation-context";
 import { OperationKey } from "@/app/components/operation-key";
 import { CommandForm } from "@/app/components/command-form";
 import { CreatePanel, SubmitButton } from "@/app/components/create-panel";
@@ -48,6 +49,8 @@ export default async function QuotesPage({
     customerSearch(pool, identity, { status: "ACTIVE" }),
   ]);
   const error = quoteErrorMessage(search.error);
+  const base = `/o/${org.slug}`,
+    listContext = `${base}/quotes?page=${page}`;
   return (
     <main className="app-shell">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
@@ -102,7 +105,13 @@ export default async function QuotesPage({
           <ul className="quote-items">
             {quotes.slice(0, 25).map((q) => (
               <li key={q.series_id}>
-                <Link href={`/o/${org.slug}/quotes/${q.quote_id}`}>
+                <Link
+                  href={recordLink(
+                    `${base}/quotes/${q.quote_id}`,
+                    listContext,
+                    base,
+                  )}
+                >
                   {q.public_number} · {q.customer_name_snapshot}
                 </Link>
                 <p>

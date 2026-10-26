@@ -1,3 +1,4 @@
+import { RecordBack } from "@/app/components/work-relations";
 import { OperationKey } from "@/app/components/operation-key";
 import { CommandForm } from "@/app/components/command-form";
 import Link from "next/link";
@@ -25,7 +26,7 @@ export const dynamic = "force-dynamic";
 
 type CustomerDetailPageProps = Readonly<{
   params: Promise<{ slug: string; customerId: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; returnTo?: string }>;
 }>;
 
 export default async function CustomerDetailPage({
@@ -34,7 +35,7 @@ export default async function CustomerDetailPage({
 }: CustomerDetailPageProps) {
   const session = await requireVerifiedSession().catch(() => null);
   const { slug, customerId } = await params;
-  const { error } = await searchParams;
+  const { error, returnTo } = await searchParams;
 
   if (!session) {
     redirect(
@@ -114,6 +115,12 @@ export default async function CustomerDetailPage({
         </Link>
       </header>
 
+      <RecordBack
+        base={`/o/${organization.slug}`}
+        returnTo={returnTo}
+        fallback={`/o/${organization.slug}/customers`}
+        label="Voltar aos clientes"
+      />
       {error ? (
         <div className="form-message" role="alert">
           Ocorreu um erro: {error}

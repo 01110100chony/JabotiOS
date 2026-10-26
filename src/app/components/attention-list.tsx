@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { recordLink } from "../navigation-context";
 import type {
   AttentionGroup,
   AttentionKind,
@@ -45,7 +46,7 @@ function destination(base: string, kind: AttentionKind, row: AttentionRow) {
     case "recurrence":
       return `${base}/recurrence?occurrence=${row.aggregate_id}#occurrence-${row.id}`;
     case "acceptance":
-      return `${base}/quotes/${row.aggregate_id}`;
+      return `${base}/quotes/${row.aggregate_id}#quote-conversion`;
     case "field":
       return `${base}/jobs/${row.aggregate_id}#readiness`;
     case "partial":
@@ -61,11 +62,13 @@ export function AttentionList({
   base,
   timezone,
   preview = false,
+  from,
 }: {
   group: AttentionGroup;
   base: string;
   timezone: string;
   preview?: boolean;
+  from?: string;
 }) {
   const labels = attentionLabels[group.kind];
   return (
@@ -99,7 +102,11 @@ export function AttentionList({
               </div>
               <Link
                 className="button button-outline"
-                href={destination(base, group.kind, row)}
+                href={recordLink(
+                  destination(base, group.kind, row),
+                  from ?? base,
+                  base,
+                )}
               >
                 {labels.action}
                 <span className="sr-only">

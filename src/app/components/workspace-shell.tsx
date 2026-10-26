@@ -118,7 +118,9 @@ export function WorkspaceShell({
       : []),
   ];
   const active = links.find((l) =>
-    l.path ? pathname.startsWith(base + l.path) : pathname === base,
+    l.path
+      ? pathname.startsWith(base + l.path)
+      : pathname === base || pathname === `${base}/attention`,
   );
   const navigation = (
     <>

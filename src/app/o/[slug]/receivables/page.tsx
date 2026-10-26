@@ -1,3 +1,5 @@
+import { RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import { CommandForm } from "@/app/components/command-form";
 import { OperationKey } from "@/app/components/operation-key";
 import { PinReceivableOrigin } from "@/app/components/pin-receivable-origin";
@@ -40,6 +42,9 @@ export default async function ReceivablesPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
     error?: string;
+    returnTo?: string;
+    originKind?: string;
+    originId?: string;
     issued?: string;
     offset?: string;
     overdue?: string;
@@ -104,6 +109,13 @@ export default async function ReceivablesPage({
       limit: 25,
       offset,
       overdueOnly: s.overdue === "1",
+      ...(s.customerId ? { customerId: s.customerId } : {}),
+      ...(s.originId &&
+      (s.originKind === "QUOTE" ||
+        s.originKind === "JOB" ||
+        s.originKind === "PRODUCTION_ORDER")
+        ? { origin: { kind: s.originKind, id: s.originId } }
+        : {}),
     }),
     customerSearch(pool, q, {
       status: "ACTIVE",
@@ -116,6 +128,18 @@ export default async function ReceivablesPage({
     ? await customerOutstanding(pool, { ...q, customerId: s.customerId })
     : null;
   const base = `/o/${org.slug}/receivables`;
+  const listHref = (nextOffset: number) => {
+    const params = new URLSearchParams({ offset: String(nextOffset) });
+    for (const key of [
+      "customerId",
+      "originKind",
+      "originId",
+      "overdue",
+      "returnTo",
+    ] as const)
+      if (s[key]) params.set(key, s[key]);
+    return `${base}?${params}`;
+  };
   return (
     <main className="app-shell finance-page">
       {source.kind === "MANUAL" ? (
@@ -129,6 +153,18 @@ export default async function ReceivablesPage({
         </div>
         <Link href={`/o/${org.slug}`}>Início</Link>
       </header>
+      <RecordBack
+        base={`/o/${org.slug}`}
+        returnTo={s.returnTo}
+        fallback={`/o/${org.slug}`}
+        label="Voltar à visão geral"
+      />
+      {s.originId ? (
+        <p>
+          Obrigações do compromisso selecionado.{" "}
+          <Link href={base}>Ver todas</Link>
+        </p>
+      ) : null}
       {s.error ? (
         <p role="alert">
           {errors[s.error] ?? "Não foi possível emitir. Confira os dados."}
@@ -159,7 +195,7 @@ export default async function ReceivablesPage({
                   {r.customer_name_snapshot} · Parcela {r.installment_no}
                 </p>
                 <p>
-                  Emitido: {r.principal_minor} centavos · Saldo:{" "}
+                  Emitido: {reais(r.principal_minor)} · Saldo:{" "}
                   {reais(r.outstanding_minor)} · Vencimento {r.due_date}
                   {r.overdue ? " · Vencida" : ""}
                 </p>
@@ -177,7 +213,15 @@ export default async function ReceivablesPage({
                   Saldo do cliente
                 </Link>
                 {" · "}
-                <Link href={`${base}/${r.id}`}>Ajustes e histórico</Link>
+                <Link
+                  href={recordLink(
+                    `${base}/${r.id}`,
+                    listHref(offset),
+                    `/o/${org.slug}`,
+                  )}
+                >
+                  Ajustes e histórico
+                </Link>
               </li>
             ))}
           </ol>
@@ -186,18 +230,10 @@ export default async function ReceivablesPage({
         )}
         <nav className="shell-nav">
           {offset > 0 ? (
-            <Link
-              href={`${base}?offset=${Math.max(0, offset - 25)}&overdue=${s.overdue === "1" ? 1 : 0}`}
-            >
-              Anteriores
-            </Link>
+            <Link href={listHref(Math.max(0, offset - 25))}>Anteriores</Link>
           ) : null}
           {rows.length === 25 ? (
-            <Link
-              href={`${base}?offset=${offset + 25}&overdue=${s.overdue === "1" ? 1 : 0}`}
-            >
-              Próximas
-            </Link>
+            <Link href={listHref(offset + 25)}>Próximas</Link>
           ) : null}
         </nav>
       </section>

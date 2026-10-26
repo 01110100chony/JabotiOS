@@ -1,3 +1,4 @@
+import { recordLink } from "@/app/navigation-context";
 import { CommandForm } from "@/app/components/command-form";
 import { textileErrors } from "@/app/components/textile-controls";
 import Link from "next/link";
@@ -76,6 +77,8 @@ export default async function OrdersPage({
     members = management
       ? (await teamRoster(pool, query)).filter((m) => m.status === "ACTIVE")
       : [];
+  const base = `/o/${org.slug}`,
+    listContext = `${base}/orders?${new URLSearchParams({ offset: String(offset), customerQuery, customerOffset: String(customerOffset) })}`;
   return (
     <main className="app-shell textile-page">
       <header className="shell-header">
@@ -95,7 +98,9 @@ export default async function OrdersPage({
           <ol className="quote-items">
             {board.map((o) => (
               <li key={o.id}>
-                <Link href={`/o/${org.slug}/orders/${o.id}`}>
+                <Link
+                  href={recordLink(`${base}/orders/${o.id}`, listContext, base)}
+                >
                   <strong>{o.title}</strong>
                 </Link>
                 <p>

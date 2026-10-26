@@ -14,6 +14,7 @@ import {
 } from "@/server/finance/receivables";
 import { requiredClientOperationId } from "./operation-id";
 import { field } from "./quote-input";
+import { finishFormAction } from "./form-result";
 export async function issueReceivableAction(form: FormData) {
   await assertSameOriginAction();
   const session = await requireVerifiedSession(),
@@ -70,9 +71,7 @@ export async function issueReceivableAction(form: FormData) {
     return { error: code };
   }
   revalidatePath(back);
-  return {
-    error: "",
-    nextOperationId: randomUUID(),
-    redirectTo: `${back}?issued=${id}`,
-  };
+  revalidatePath(`/o/${org.slug}`);
+  revalidatePath(`/o/${org.slug}/attention`);
+  return finishFormAction(`${back}?issued=${id}`, true);
 }

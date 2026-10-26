@@ -1,3 +1,6 @@
+import { receivableWorkContext } from "@/server/execution/work-context";
+import { WorkRelations, RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { redirect, notFound } from "next/navigation";
@@ -31,7 +34,11 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ slug: string; receivableId: string }>;
-  searchParams: Promise<{ offset?: string; allocationOffset?: string }>;
+  searchParams: Promise<{
+    offset?: string;
+    allocationOffset?: string;
+    returnTo?: string;
+  }>;
 }) {
   const session = await requireVerifiedSession(),
     { slug, receivableId } = await params,
@@ -61,6 +68,17 @@ export default async function Page({
         limit: 50,
       }),
     ]);
+  const base = `/o/${org.slug}`,
+    current = recordLink(
+      `${base}/receivables/${receivableId}`,
+      s.returnTo,
+      base,
+    ),
+    workContext = await receivableWorkContext(pool, {
+      organizationId: org.id,
+      verifiedUserId: session.userId,
+      receivableId,
+    });
   return (
     <main className="app-shell finance-page">
       <header className="shell-header">
@@ -101,6 +119,15 @@ export default async function Page({
         </div>
         <Link href={`/o/${org.slug}/receivables`}>Contas a receber</Link>
       </header>
+      <RecordBack
+        base={base}
+        returnTo={s.returnTo}
+        fallback={`${base}/receivables`}
+        label="Voltar à lista"
+      />
+      {workContext ? (
+        <WorkRelations context={workContext} base={base} current={current} />
+      ) : null}
       <section className="workspace-card">
         <h2>Ajustar obrigação</h2>
         <p>

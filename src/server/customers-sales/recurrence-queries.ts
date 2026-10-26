@@ -152,3 +152,23 @@ export function pendingOccurrenceById(
       ).rows[0] ?? null,
   );
 }
+
+export function occurrenceById(
+  pool: Pool,
+  input: Identity & { occurrenceId: string },
+): Promise<OccurrenceRow | null> {
+  return query(
+    pool,
+    input,
+    "DueRecurrences",
+    async (c) =>
+      (
+        await c.query<OccurrenceRow>(
+          "SELECT " +
+            occurrenceColumns +
+            " FROM app.recurrence_occurrences WHERE id=$1",
+          [fieldId(input.occurrenceId)],
+        )
+      ).rows[0] ?? null,
+  );
+}

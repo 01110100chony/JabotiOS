@@ -1,3 +1,5 @@
+import { RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import { OperationKey } from "@/app/components/operation-key";
 import { CommandForm } from "@/app/components/command-form";
 import { textileErrors } from "@/app/components/textile-controls";
@@ -22,14 +24,23 @@ import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
 import { resolveOrganizationBySlug } from "@/server/access/organization-context";
 import { requireVerifiedSession } from "@/server/auth/session";
 import { customerSearch } from "@/server/customers-sales/crm-queries";
-import { openIntake } from "@/server/customers-sales/intake-queries";
+import {
+  openIntake,
+  serviceRequestById,
+} from "@/server/customers-sales/intake-queries";
 import { getApplicationPool } from "@/server/db/pool";
 
 export const dynamic = "force-dynamic";
 
 type IntakePageProps = Readonly<{
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ status?: string; page?: string; error?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    page?: string;
+    error?: string;
+    request?: string;
+    returnTo?: string;
+  }>;
 }>;
 
 const PAGE_SIZE = 25;
@@ -45,7 +56,13 @@ export default async function IntakePage({
 }: IntakePageProps) {
   const session = await requireVerifiedSession().catch(() => null);
   const { slug } = await params;
-  const { status: statusFilter, page: pageParam, error } = await searchParams;
+  const {
+    status: statusFilter,
+    page: pageParam,
+    error,
+    request,
+    returnTo,
+  } = await searchParams;
   const page = pageNumber(pageParam);
 
   if (!session) {
@@ -67,7 +84,7 @@ export default async function IntakePage({
         <p className="eyebrow">Acesso restrito</p>
         <h1>Acesso negado</h1>
         <p className="supporting-copy">
-          Apenas OWNER e MANAGER possuem acesso ao módulo de demandas (intake).
+          A gestão da organização pode consultar e encaminhar as demandas.
         </p>
         <Link className="text-link" href={`/o/${organization.slug}`}>
           Voltar à visão geral
@@ -83,13 +100,28 @@ export default async function IntakePage({
         ? "QUALIFIED"
         : undefined;
 
-  const requests = await openIntake(pool, {
-    organizationId: organization.id,
-    verifiedUserId: session.userId,
-    ...(filterParam ? { status: filterParam } : {}),
-    limit: PAGE_SIZE + 1,
-    offset: (page - 1) * PAGE_SIZE,
-  });
+  const validRequest =
+    typeof request === "string" &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/iu.test(request);
+  const focused =
+    request && validRequest
+      ? await serviceRequestById(pool, {
+          organizationId: organization.id,
+          verifiedUserId: session.userId,
+          requestId: request,
+        })
+      : null;
+  const requests = request
+    ? focused
+      ? [focused]
+      : []
+    : await openIntake(pool, {
+        organizationId: organization.id,
+        verifiedUserId: session.userId,
+        ...(filterParam ? { status: filterParam } : {}),
+        limit: PAGE_SIZE + 1,
+        offset: (page - 1) * PAGE_SIZE,
+      });
   const hasNext = requests.length > PAGE_SIZE;
   const visibleRequests = requests.slice(0, PAGE_SIZE);
   const pageHref = (targetPage: number) => {
@@ -98,6 +130,12 @@ export default async function IntakePage({
     return `/o/${organization.slug}/intake?${query.toString()}`;
   };
 
+  const base = `/o/${organization.slug}`,
+    current = recordLink(
+      validRequest ? `${base}/intake?request=${request}` : pageHref(page),
+      returnTo,
+      base,
+    );
   // Load active customers for selection dropdown
   const { items: customers } = await customerSearch(
     pool,
@@ -113,8 +151,8 @@ export default async function IntakePage({
       <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
       <header className="shell-header">
         <div>
-          <p className="eyebrow">Intake · Demandas</p>
-          <h1>Demandas de Serviço</h1>
+          <p className="eyebrow">Atendimento · Demandas</p>
+          <h1>Demandas de serviço</h1>
           <p className="supporting-copy">
             {organization.name} · {visibleRequests.length} demanda(s) listada(s)
           </p>
@@ -124,6 +162,17 @@ export default async function IntakePage({
         </Link>
       </header>
 
+      <RecordBack
+        base={base}
+        returnTo={returnTo}
+        fallback={base}
+        label="Voltar à visão geral"
+      />
+      {request ? (
+        <p>
+          <Link href={`${base}/intake`}>Ver demandas em aberto</Link>
+        </p>
+      ) : null}
       {error ? (
         <div className="form-message" role="alert">
           Ocorreu um erro: {error}
@@ -191,7 +240,9 @@ export default async function IntakePage({
             gap: "1rem",
           }}
         >
-          <h2 id="list-title">Lista de demandas</h2>
+          <h2 id="list-title">
+            {request ? "Demanda selecionada" : "Lista de demandas"}
+          </h2>
           <div className="action-row">
             <Link
               className={`badge ${!statusFilter ? "badge-qualified" : ""}`}
@@ -216,10 +267,21 @@ export default async function IntakePage({
 
         <div className="entity-list">
           {visibleRequests.length === 0 ? (
-            <p className="empty-state">Nenhuma demanda encontrada.</p>
+            <p className="empty-state">
+              {request
+                ? validRequest
+                  ? "Esta demanda não está disponível no seu acesso."
+                  : "A referência desta demanda é inválida."
+                : "Nenhuma demanda encontrada."}
+            </p>
           ) : (
             visibleRequests.map((req) => (
-              <article key={req.id} className="entity-card">
+              <article
+                key={req.id}
+                className="entity-card"
+                id={`request-${req.id}`}
+                tabIndex={request === req.id ? -1 : undefined}
+              >
                 <div>
                   <span
                     className={`badge ${req.status === "OPEN" ? "badge-open" : req.status === "QUALIFIED" ? "badge-qualified" : "badge-closed"}`}
@@ -258,20 +320,80 @@ export default async function IntakePage({
                   ) : (
                     <span>Cliente ainda não identificado · </span>
                   )}
-                  <span>Versão {req.version} · </span>
                   <span>
                     Criada em{" "}
-                    {new Date(req.createdAt).toLocaleDateString("pt-BR")}
+                    {new Date(req.createdAt).toLocaleDateString("pt-BR", {
+                      timeZone: organization.timezone,
+                    })}
                   </span>
                   {req.qualifiedAt ? (
                     <span>
                       {" "}
                       · Qualificada em{" "}
-                      {new Date(req.qualifiedAt).toLocaleDateString("pt-BR")}
+                      {new Date(req.qualifiedAt).toLocaleDateString("pt-BR", {
+                        timeZone: organization.timezone,
+                      })}
                     </span>
                   ) : null}
                 </div>
 
+                <nav className="action-row" aria-label="Registros da demanda">
+                  {req.occurrenceId ? (
+                    <Link
+                      href={recordLink(
+                        `${base}/recurrence?occurrence=${req.occurrenceId}#occurrence-${req.occurrenceId}`,
+                        current,
+                        base,
+                      )}
+                    >
+                      Abrir recorrência de origem
+                    </Link>
+                  ) : null}
+                  {req.customerId ? (
+                    <Link
+                      href={recordLink(
+                        `${base}/customers/${req.customerId}`,
+                        current,
+                        base,
+                      )}
+                    >
+                      Abrir cliente
+                    </Link>
+                  ) : null}
+                  {req.convertedQuoteId ? (
+                    <Link
+                      href={recordLink(
+                        `${base}/quotes/${req.convertedQuoteId}`,
+                        current,
+                        base,
+                      )}
+                    >
+                      Abrir orçamento da demanda
+                    </Link>
+                  ) : null}
+                  {req.convertedJobId ? (
+                    <Link
+                      href={recordLink(
+                        `${base}/jobs/${req.convertedJobId}`,
+                        current,
+                        base,
+                      )}
+                    >
+                      Abrir serviço da demanda
+                    </Link>
+                  ) : null}
+                  {req.convertedOrderId ? (
+                    <Link
+                      href={recordLink(
+                        `${base}/orders/${req.convertedOrderId}`,
+                        current,
+                        base,
+                      )}
+                    >
+                      Abrir ordem da demanda
+                    </Link>
+                  ) : null}
+                </nav>
                 {/* Ações disponíveis: Qualificar (se OPEN) e Fechar */}
                 <div className="action-row">
                   {req.status === "OPEN" ? (
@@ -469,7 +591,7 @@ export default async function IntakePage({
                             id={`field-title-${req.id}`}
                             name="title"
                             required
-                            defaultValue="Serviço da demanda"
+                            defaultValue={req.description.slice(0, 200)}
                             maxLength={200}
                           />
                           <label htmlFor={`field-address-${req.id}`}>

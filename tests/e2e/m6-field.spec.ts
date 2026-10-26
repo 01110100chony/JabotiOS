@@ -129,7 +129,15 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     worker = await workerContext.newPage();
   try {
     await login(worker, "worker@example.test");
-    await worker.goto(path);
+    await worker.goto(
+      `${path}?returnTo=${encodeURIComponent("/o/equipe-unica/receivables")}`,
+    );
+    await expect(
+      worker.getByRole("link", {
+        name: "Voltar às contas a receber",
+        exact: true,
+      }),
+    ).toHaveCount(0);
     await expect(
       worker.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
@@ -317,7 +325,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     await page
       .getByRole("button", { name: "Criar retorno técnico", exact: true })
       .click();
-    await expect(page).not.toHaveURL(new RegExp(`${jobId}$`, "u"), {
+    await expect(page).toHaveURL((url) => url.pathname !== path, {
       timeout: 15000,
     });
     expect(

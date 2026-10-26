@@ -1,3 +1,6 @@
+import { orderWorkContext } from "@/server/execution/work-context";
+import { WorkRelations, RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import { CommandForm } from "@/app/components/command-form";
 import { textileErrors } from "@/app/components/textile-controls";
 import Link from "next/link";
@@ -41,6 +44,7 @@ export default async function OrderPage({
   params: Promise<{ slug: string; orderId: string }>;
   searchParams: Promise<{
     error?: string;
+    returnTo?: string;
     operationOffset?: string;
     historyOffset?: string;
   }>;
@@ -99,6 +103,15 @@ export default async function OrderPage({
     activeMembers = members.filter((m) => m.status === "ACTIVE"),
     open = !["DELIVERED", "CANCELLED"].includes(order.status),
     quantityOpen = order.status === "IN_PROGRESS";
+  const base = `/o/${org.slug}`,
+    current = recordLink(`${base}/orders/${orderId}`, search.returnTo, base),
+    workContext = management
+      ? await orderWorkContext(pool, {
+          organizationId: org.id,
+          verifiedUserId: session.userId,
+          orderId,
+        })
+      : null;
   return (
     <main className="app-shell textile-page textile-detail">
       <header className="shell-header">
@@ -114,10 +127,24 @@ export default async function OrderPage({
       </header>
       {management ? (
         <Link
-          href={`/o/${org.slug}/receivables?sourceKind=PRODUCTION_ORDER&sourceId=${order.id}`}
+          href={recordLink(
+            `/o/${org.slug}/receivables?sourceKind=PRODUCTION_ORDER&sourceId=${order.id}`,
+            current,
+            base,
+          )}
         >
           Emitir obrigação
         </Link>
+      ) : null}
+      <RecordBack
+        worker={!management}
+        base={base}
+        returnTo={search.returnTo}
+        fallback={`${base}/orders`}
+        label="Voltar à lista"
+      />
+      {workContext ? (
+        <WorkRelations context={workContext} base={base} current={current} />
       ) : null}
       <TextileError code={search.error} />
       {management ? (

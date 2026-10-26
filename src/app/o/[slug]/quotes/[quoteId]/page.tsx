@@ -1,3 +1,6 @@
+import { quoteWorkContext } from "@/server/execution/work-context";
+import { WorkRelations, RecordBack } from "@/app/components/work-relations";
+import { recordLink } from "@/app/navigation-context";
 import { OperationKey } from "@/app/components/operation-key";
 import { CommandForm } from "@/app/components/command-form";
 import { textileErrors } from "@/app/components/textile-controls";
@@ -144,10 +147,10 @@ export default async function QuotePage({
   searchParams,
 }: {
   params: Promise<{ slug: string; quoteId: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; returnTo?: string }>;
 }) {
   const { slug, quoteId } = await params,
-    { error: code } = await searchParams;
+    { error: code, returnTo } = await searchParams;
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/iu.test(quoteId))
     notFound();
   const session = await requireVerifiedSession().catch(() => null);
@@ -185,6 +188,13 @@ export default async function QuotePage({
     ready = q.pdf_status === "READY",
     error = quoteErrorMessage(code),
     path = `/o/${org.slug}/quotes/${q.id}`;
+  const base = `/o/${org.slug}`,
+    current = recordLink(`${base}/quotes/${quoteId}`, returnTo, base),
+    workContext = await quoteWorkContext(pool, {
+      organizationId: org.id,
+      verifiedUserId: session.userId,
+      quoteId,
+    });
   return (
     <main className="app-shell detail-page">
       <ClientScopeCleaner scope={`${session.userId}:${org.id}`} />
@@ -199,9 +209,22 @@ export default async function QuotePage({
         </div>
         <Link href={`/o/${org.slug}/quotes`}>Orçamentos</Link>
       </header>
+      <RecordBack
+        base={base}
+        returnTo={returnTo}
+        fallback={`${base}/quotes`}
+        label="Voltar à lista"
+      />
+      {workContext ? (
+        <WorkRelations context={workContext} base={base} current={current} />
+      ) : null}
       {q.status === "ACCEPTED" ? (
         <Link
-          href={`/o/${org.slug}/receivables?sourceKind=QUOTE&sourceId=${q.id}`}
+          href={recordLink(
+            `/o/${org.slug}/receivables?sourceKind=QUOTE&sourceId=${q.id}`,
+            current,
+            base,
+          )}
         >
           Emitir obrigação
         </Link>
@@ -224,13 +247,25 @@ export default async function QuotePage({
       </nav>
       {q.status === "ACCEPTED" && execution ? (
         <section className="workspace-card">
-          <h2>Execução do orçamento aceito</h2>
+          <h2 id="quote-conversion">Execução do orçamento aceito</h2>
           {execution.jobId ? (
-            <Link href={`/o/${org.slug}/jobs/${execution.jobId}`}>
+            <Link
+              href={recordLink(
+                `${base}/jobs/${execution.jobId}`,
+                current,
+                base,
+              )}
+            >
               Abrir serviço convertido
             </Link>
           ) : execution.orderId ? (
-            <Link href={`/o/${org.slug}/orders/${execution.orderId}`}>
+            <Link
+              href={recordLink(
+                `${base}/orders/${execution.orderId}`,
+                current,
+                base,
+              )}
+            >
               Abrir ordem de produção convertida
             </Link>
           ) : (

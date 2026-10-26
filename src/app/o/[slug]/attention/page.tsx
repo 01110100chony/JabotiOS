@@ -92,7 +92,12 @@ export default async function AttentionPage({
           </Link>
         ))}
       </nav>
-      <AttentionList group={group} base={base} timezone={org.timezone} />
+      <AttentionList
+        group={group}
+        base={base}
+        timezone={org.timezone}
+        from={`${base}/attention?type=${kind}${p.cursor ? `&cursor=${encodeURIComponent(p.cursor)}` : ""}`}
+      />
       <nav className="pagination" aria-label="Páginas de situações">
         {p.cursor ? (
           <Link href={`${base}/attention?type=${kind}`}>

@@ -20,6 +20,7 @@ import {
 } from "@/server/customers-sales/recurrence-commands";
 import { field } from "./quote-input";
 import { requiredClientOperationId } from "./operation-id";
+import { finishFormAction } from "./form-result";
 
 type Action =
   "create" | "edit" | "disable" | "generate" | "snooze" | "dismiss" | "convert";
@@ -136,15 +137,19 @@ async function run(form: FormData, action: Action): Promise<{ error: string }> {
         reason: field(form, "reason"),
       });
     else if (action === "convert") {
-      await convertOccurrence(pool, {
+      const converted = await convertOccurrence(pool, {
         ...identity,
         occurrenceId,
         expectedVersion,
         target: { kind: "REQUEST" },
       });
-      destination = `/o/${org.slug}/intake?result=recurrence`;
+      const requestId = converted.resultIds[1];
+      if (!requestId) throw Error("CONVERSION_RESULT_MISSING");
+      destination = `/o/${org.slug}/intake?request=${requestId}`;
     }
     revalidatePath(base);
+    revalidatePath(`/o/${org.slug}`);
+    revalidatePath(`/o/${org.slug}/attention`);
   } catch (error) {
     return {
       error:
@@ -153,8 +158,9 @@ async function run(form: FormData, action: Action): Promise<{ error: string }> {
           : "COMMAND_FAILED",
     };
   }
-  redirect(
+  return finishFormAction(
     `${destination}${destination.includes("?") ? "&" : "?"}result=recorded`,
+    true,
   );
 }
 export async function createRecurrenceRuleAction(form: FormData) {

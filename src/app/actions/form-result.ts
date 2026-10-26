@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { recordReturnPath, recordLink } from "../navigation-context";
 
 // UI transport adapter for existing named actions. It neither chooses a command
 // nor changes authorization, normalization, transaction or domain error handling.
@@ -14,7 +15,10 @@ class FormNavigation extends Error {
 export function formRedirect(location: string): never {
   throw new FormNavigation(location);
 }
-export async function finishFormAction(location: string) {
+export async function finishFormAction(
+  location: string,
+  forceNavigation = false,
+) {
   const referer = (await headers()).get("referer");
   let samePage = false;
   try {
@@ -24,9 +28,44 @@ export async function finishFormAction(location: string) {
         new URL(location, "http://form.invalid").pathname,
     );
   } catch {}
+  const target = new URL(location, "http://form.invalid");
+  const base = /^\/o\/[^/]+/u.exec(target.pathname)?.[0];
+  if (base && referer && recordReturnPath(location, base)) {
+    try {
+      const source = new URL(referer);
+      const clean = recordReturnPath(
+        source.pathname + source.search + source.hash,
+        base,
+      );
+      const sourceContext = clean
+        ? new URL(clean, "http://form.invalid")
+        : null;
+      if (samePage && sourceContext) {
+        for (const [key, value] of sourceContext.searchParams) {
+          if (
+            !["returnTo", "retryOperation", "originKey"].includes(key) &&
+            !target.searchParams.has(key)
+          )
+            target.searchParams.set(key, value);
+        }
+        location = target.pathname + target.search + target.hash;
+      }
+      const previous = samePage
+        ? (sourceContext?.searchParams.get("returnTo") ?? undefined)
+        : (clean ?? undefined);
+      const ordinaryCreation =
+        !samePage &&
+        !source.search &&
+        source.pathname ===
+          target.pathname.slice(0, target.pathname.lastIndexOf("/"));
+      if (!ordinaryCreation) location = recordLink(location, previous, base);
+    } catch {
+      /* Invalid navigation metadata cannot change the domain result. */
+    }
+  }
   // Navigation across pages must finish on the server: revalidation can remove
   // the source form before a client effect receives its successful result.
-  if (!samePage) redirect(location);
+  if (!samePage || forceNavigation) redirect(location);
   return { error: "", nextOperationId: randomUUID(), redirectTo: location };
 }
 export async function recoverFormAction(work: () => Promise<never>) {
