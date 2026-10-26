@@ -19,9 +19,10 @@
 - Authorization includes local tests, Supabase tooling, atomic commits and push;
   no force push, merge, tag, deploy, real PSP activation or production mutation.
 - EXP-00: PASS; approval, plan identity and normative preflight recorded before application edits.
-- EXP-01: PASS; implementation `c775df269c6e8f86f723c53ca204b49b4b163ce6`. FIELD-01/ACCESS-01/STORAGE-01. Evidence `docs/implementation/evidence/EXP/EXP-01-validation.md` and gates manifest; unit60, newRLS4, FieldRLS6, concurrency1, production browser1 and static/build PASS.
-- EXP-02: IN_PROGRESS; deterministic, role-scoped operational attention and home. Starting application SHA `c775df269c6e8f86f723c53ca204b49b4b163ce6`.
-- EXP-03–07: NOT_STARTED. Evidence: `docs/implementation/evidence/EXP/`.
+- EXP-01: PASS; implementation `c775df269c6e8f86f723c53ca204b49b4b163ce6`. FIELD-01/ACCESS-01/STORAGE-01. Evidence `docs/implementation/evidence/EXP/EXP-01-validation.md` and gates manifest; unit60, newRLS4, FieldRLS7, concurrency1, production browser1 and static/build PASS.
+- EXP-02: PASS; implementation `2eb1e295bd6a98f039e5ec857c83ac99d714f6fc`. RuntimeRLS10 and production browser2 PASS; static/build/visual/plans PASS. Evidence `docs/implementation/evidence/EXP/EXP-02-validation.md`.
+- EXP-03: IN_PROGRESS; contextual record relationships and next permitted step. Starting application SHA `2eb1e295bd6a98f039e5ec857c83ac99d714f6fc`.
+- EXP-04–07: NOT_STARTED. Evidence: `docs/implementation/evidence/EXP/`.
 - Existing M14 evidence is local only; hosted pooler/release/production remain
   outside this task. No milestone M15/M16/M17 reclassification.
 

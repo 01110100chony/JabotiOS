@@ -1,0 +1,731 @@
+{
+  "status": "PASS",
+  "role": {
+    "role": "app_user_runtime",
+    "rolsuper": false,
+    "rolbypassrls": false,
+    "valid": true
+  },
+  "source": "src/server/execution/attention-queries.ts",
+  "fixture": {
+    "jobs": 29,
+    "kind": "synthetic; same fixture used for 25+3 pagination"
+  },
+  "pageLimit": 3,
+  "fetchLimit": 4,
+  "queries": [
+    {
+      "kind": "recurrence",
+      "planningMs": 13.992,
+      "executionMs": 0.237,
+      "plan": {
+        "node": "Limit",
+        "index": null,
+        "rows": 0,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Sort",
+            "index": null,
+            "rows": 0,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Nested Loop",
+                "index": null,
+                "rows": 0,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Index Scan",
+                    "index": "recurrence_occurrences_customer_idx",
+                    "rows": 0,
+                    "loops": 1,
+                    "children": []
+                  },
+                  {
+                    "node": "Index Scan",
+                    "index": "customers_tenant_identity_uk",
+                    "rows": 0,
+                    "loops": 0,
+                    "children": [
+                      {
+                        "node": "Index Scan",
+                        "index": "m13_production_orders_organization_id_status_created_at_id",
+                        "rows": 0,
+                        "loops": 0,
+                        "children": []
+                      },
+                      {
+                        "node": "Index Only Scan",
+                        "index": "jobs_organization_id_customer_id_id_key",
+                        "rows": 0,
+                        "loops": 0,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "acceptance",
+      "planningMs": 8.218,
+      "executionMs": 0.226,
+      "plan": {
+        "node": "Limit",
+        "index": null,
+        "rows": 0,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Sort",
+            "index": null,
+            "rows": 0,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Nested Loop",
+                "index": null,
+                "rows": 0,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Nested Loop",
+                    "index": null,
+                    "rows": 0,
+                    "loops": 1,
+                    "children": [
+                      {
+                        "node": "Nested Loop",
+                        "index": null,
+                        "rows": 0,
+                        "loops": 1,
+                        "children": [
+                          {
+                            "node": "Index Scan",
+                            "index": "quote_acceptances_organization_id_series_id_key",
+                            "rows": 0,
+                            "loops": 1,
+                            "children": []
+                          },
+                          {
+                            "node": "Index Scan",
+                            "index": "quotes_organization_id_id_key",
+                            "rows": 0,
+                            "loops": 0,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "node": "Index Scan",
+                        "index": "customers_tenant_identity_uk",
+                        "rows": 0,
+                        "loops": 0,
+                        "children": [
+                          {
+                            "node": "Index Scan",
+                            "index": "m13_production_orders_organization_id_status_created_at_id",
+                            "rows": 0,
+                            "loops": 0,
+                            "children": []
+                          },
+                          {
+                            "node": "Index Only Scan",
+                            "index": "jobs_organization_id_customer_id_id_key",
+                            "rows": 0,
+                            "loops": 0,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "node": "Index Scan",
+                    "index": "quote_series_pkey",
+                    "rows": 0,
+                    "loops": 0,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "field",
+      "planningMs": 13.922,
+      "executionMs": 34.174,
+      "plan": {
+        "node": "Limit",
+        "index": null,
+        "rows": 4,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Sort",
+            "index": null,
+            "rows": 4,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Subquery Scan",
+                "index": null,
+                "rows": 28,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Nested Loop",
+                    "index": null,
+                    "rows": 28,
+                    "loops": 1,
+                    "children": [
+                      {
+                        "node": "Nested Loop",
+                        "index": null,
+                        "rows": 28,
+                        "loops": 1,
+                        "children": [
+                          {
+                            "node": "Nested Loop",
+                            "index": null,
+                            "rows": 28,
+                            "loops": 1,
+                            "children": [
+                              {
+                                "node": "Nested Loop",
+                                "index": null,
+                                "rows": 28,
+                                "loops": 1,
+                                "children": [
+                                  {
+                                    "node": "Index Scan",
+                                    "index": "customers_tenant_identity_uk",
+                                    "rows": 1,
+                                    "loops": 1,
+                                    "children": [
+                                      {
+                                        "node": "Index Scan",
+                                        "index": "m13_production_orders_organization_id_status_created_at_id",
+                                        "rows": 0,
+                                        "loops": 0,
+                                        "children": []
+                                      },
+                                      {
+                                        "node": "Index Only Scan",
+                                        "index": "jobs_organization_id_customer_id_id_key",
+                                        "rows": 0,
+                                        "loops": 0,
+                                        "children": []
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "node": "Index Scan",
+                                    "index": "jobs_organization_id_customer_id_id_key",
+                                    "rows": 28,
+                                    "loops": 1,
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "node": "Materialize",
+                                "index": null,
+                                "rows": 1,
+                                "loops": 28,
+                                "children": [
+                                  {
+                                    "node": "Subquery Scan",
+                                    "index": null,
+                                    "rows": 1,
+                                    "loops": 1,
+                                    "children": [
+                                      {
+                                        "node": "Aggregate",
+                                        "index": null,
+                                        "rows": 1,
+                                        "loops": 1,
+                                        "children": [
+                                          {
+                                            "node": "Index Scan",
+                                            "index": "visits_job_completed_idx",
+                                            "rows": 1,
+                                            "loops": 1,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "node": "Materialize",
+                            "index": null,
+                            "rows": 0,
+                            "loops": 28,
+                            "children": [
+                              {
+                                "node": "Subquery Scan",
+                                "index": null,
+                                "rows": 0,
+                                "loops": 1,
+                                "children": [
+                                  {
+                                    "node": "Aggregate",
+                                    "index": null,
+                                    "rows": 0,
+                                    "loops": 1,
+                                    "children": [
+                                      {
+                                        "node": "Index Scan",
+                                        "index": "checklist_job_visit_idx",
+                                        "rows": 0,
+                                        "loops": 1,
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "node": "Materialize",
+                        "index": null,
+                        "rows": 0,
+                        "loops": 28,
+                        "children": [
+                          {
+                            "node": "Subquery Scan",
+                            "index": null,
+                            "rows": 0,
+                            "loops": 1,
+                            "children": [
+                              {
+                                "node": "Aggregate",
+                                "index": null,
+                                "rows": 0,
+                                "loops": 1,
+                                "children": [
+                                  {
+                                    "node": "Nested Loop",
+                                    "index": null,
+                                    "rows": 0,
+                                    "loops": 1,
+                                    "children": [
+                                      {
+                                        "node": "Merge Append",
+                                        "index": null,
+                                        "rows": 0,
+                                        "loops": 1,
+                                        "children": [
+                                          {
+                                            "node": "Index Scan",
+                                            "index": "job_attachments_parent_idx",
+                                            "rows": 0,
+                                            "loops": 1,
+                                            "children": []
+                                          },
+                                          {
+                                            "node": "Sort",
+                                            "index": null,
+                                            "rows": 0,
+                                            "loops": 1,
+                                            "children": [
+                                              {
+                                                "node": "Subquery Scan",
+                                                "index": null,
+                                                "rows": 0,
+                                                "loops": 1,
+                                                "children": [
+                                                  {
+                                                    "node": "Nested Loop",
+                                                    "index": null,
+                                                    "rows": 0,
+                                                    "loops": 1,
+                                                    "children": [
+                                                      {
+                                                        "node": "Index Scan",
+                                                        "index": "visits_organization_id_id_key",
+                                                        "rows": 1,
+                                                        "loops": 1,
+                                                        "children": []
+                                                      },
+                                                      {
+                                                        "node": "Index Scan",
+                                                        "index": "visit_attachments_parent_idx",
+                                                        "rows": 0,
+                                                        "loops": 1,
+                                                        "children": [
+                                                          {
+                                                            "node": "Index Scan",
+                                                            "index": "visits_status_idx",
+                                                            "rows": 0,
+                                                            "loops": 0,
+                                                            "children": []
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "node": "Materialize",
+                                        "index": null,
+                                        "rows": 0,
+                                        "loops": 0,
+                                        "children": [
+                                          {
+                                            "node": "Index Scan",
+                                            "index": "stored_objects_organization_id_id_key",
+                                            "rows": 0,
+                                            "loops": 0,
+                                            "children": [
+                                              {
+                                                "node": "Index Scan",
+                                                "index": "m13_memberships_user_id",
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": []
+                                              },
+                                              {
+                                                "node": "Index Scan",
+                                                "index": "m13_memberships_user_id",
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": []
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "partial",
+      "planningMs": 6.81,
+      "executionMs": 0.608,
+      "plan": {
+        "node": "Limit",
+        "index": null,
+        "rows": 0,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Sort",
+            "index": null,
+            "rows": 0,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Subquery Scan",
+                "index": null,
+                "rows": 0,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Aggregate",
+                    "index": null,
+                    "rows": 0,
+                    "loops": 1,
+                    "children": [
+                      {
+                        "node": "Incremental Sort",
+                        "index": null,
+                        "rows": 0,
+                        "loops": 1,
+                        "children": [
+                          {
+                            "node": "Nested Loop",
+                            "index": null,
+                            "rows": 0,
+                            "loops": 1,
+                            "children": [
+                              {
+                                "node": "Aggregate",
+                                "index": null,
+                                "rows": 0,
+                                "loops": 1,
+                                "children": [
+                                  {
+                                    "node": "Nested Loop",
+                                    "index": null,
+                                    "rows": 0,
+                                    "loops": 1,
+                                    "children": [
+                                      {
+                                        "node": "Index Scan",
+                                        "index": "production_event_original_idx",
+                                        "rows": 0,
+                                        "loops": 1,
+                                        "children": []
+                                      },
+                                      {
+                                        "node": "Aggregate",
+                                        "index": null,
+                                        "rows": 0,
+                                        "loops": 0,
+                                        "children": [
+                                          {
+                                            "node": "Sort",
+                                            "index": null,
+                                            "rows": 0,
+                                            "loops": 0,
+                                            "children": [
+                                              {
+                                                "node": "Index Scan",
+                                                "index": "production_event_original_idx",
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": []
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "node": "Nested Loop",
+                                "index": null,
+                                "rows": 0,
+                                "loops": 0,
+                                "children": [
+                                  {
+                                    "node": "Nested Loop",
+                                    "index": null,
+                                    "rows": 0,
+                                    "loops": 0,
+                                    "children": [
+                                      {
+                                        "node": "Index Scan",
+                                        "index": "customers_tenant_identity_uk",
+                                        "rows": 0,
+                                        "loops": 0,
+                                        "children": [
+                                          {
+                                            "node": "Index Scan",
+                                            "index": "m13_production_orders_organization_id_status_created_at_id",
+                                            "rows": 0,
+                                            "loops": 0,
+                                            "children": []
+                                          },
+                                          {
+                                            "node": "Index Only Scan",
+                                            "index": "jobs_organization_id_customer_id_id_key",
+                                            "rows": 0,
+                                            "loops": 0,
+                                            "children": []
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "node": "Result",
+                                        "index": null,
+                                        "rows": 0,
+                                        "loops": 0,
+                                        "children": [
+                                          {
+                                            "node": "Nested Loop",
+                                            "index": null,
+                                            "rows": 0,
+                                            "loops": 0,
+                                            "children": [
+                                              {
+                                                "node": "Index Scan",
+                                                "index": "production_quantity_events_organization_id_id_key",
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": []
+                                              },
+                                              {
+                                                "node": "Aggregate",
+                                                "index": null,
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": [
+                                                  {
+                                                    "node": "Sort",
+                                                    "index": null,
+                                                    "rows": 0,
+                                                    "loops": 0,
+                                                    "children": [
+                                                      {
+                                                        "node": "Index Scan",
+                                                        "index": "production_event_original_idx",
+                                                        "rows": 0,
+                                                        "loops": 0,
+                                                        "children": []
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "node": "Nested Loop",
+                                            "index": null,
+                                            "rows": 0,
+                                            "loops": 0,
+                                            "children": [
+                                              {
+                                                "node": "Nested Loop",
+                                                "index": null,
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": [
+                                                  {
+                                                    "node": "Nested Loop",
+                                                    "index": null,
+                                                    "rows": 0,
+                                                    "loops": 0,
+                                                    "children": [
+                                                      {
+                                                        "node": "Nested Loop",
+                                                        "index": null,
+                                                        "rows": 0,
+                                                        "loops": 0,
+                                                        "children": [
+                                                          {
+                                                            "node": "Index Only Scan",
+                                                            "index": "production_orders_organization_id_id_key",
+                                                            "rows": 0,
+                                                            "loops": 0,
+                                                            "children": []
+                                                          },
+                                                          {
+                                                            "node": "Index Scan",
+                                                            "index": "production_items_organization_id_order_id_position_key",
+                                                            "rows": 0,
+                                                            "loops": 0,
+                                                            "children": []
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "node": "Limit",
+                                                        "index": null,
+                                                        "rows": 0,
+                                                        "loops": 0,
+                                                        "children": [
+                                                          {
+                                                            "node": "Result",
+                                                            "index": null,
+                                                            "rows": 0,
+                                                            "loops": 0,
+                                                            "children": [
+                                                              {
+                                                                "node": "Index Scan",
+                                                                "index": "production_operations_organization_id_order_id_sequence_no_key",
+                                                                "rows": 0,
+                                                                "loops": 0,
+                                                                "children": []
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "node": "Aggregate",
+                                                    "index": null,
+                                                    "rows": 0,
+                                                    "loops": 0,
+                                                    "children": [
+                                                      {
+                                                        "node": "CTE Scan",
+                                                        "index": null,
+                                                        "rows": 0,
+                                                        "loops": 0,
+                                                        "children": []
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "node": "Aggregate",
+                                                "index": null,
+                                                "rows": 0,
+                                                "loops": 0,
+                                                "children": [
+                                                  {
+                                                    "node": "CTE Scan",
+                                                    "index": null,
+                                                    "rows": 0,
+                                                    "loops": 0,
+                                                    "children": []
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "node": "Index Scan",
+                                    "index": "production_orders_pkey",
+                                    "rows": 0,
+                                    "loops": 0,
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "boundary": "Local query plans at this data volume, not production latency/capacity. No index migration required for this bounded pilot fixture.",
+  "implementationSha": "2eb1e295bd6a98f039e5ec857c83ac99d714f6fc",
+  "querySourceCanonicalLfSha256": "4ad34a05b87470c0cda55f0ebbfc80d613c5d0fe63ee863120e70ac43401cf3e"
+}
