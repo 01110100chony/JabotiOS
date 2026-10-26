@@ -131,3 +131,24 @@ export function occurrenceLineage(
     return row;
   });
 }
+
+/** Exact authorized lookup, independent of the current list page. */
+export function pendingOccurrenceById(
+  pool: Pool,
+  input: Identity & { occurrenceId: string },
+): Promise<OccurrenceRow | null> {
+  return query(
+    pool,
+    input,
+    "DueRecurrences",
+    async (c) =>
+      (
+        await c.query<OccurrenceRow>(
+          "SELECT " +
+            occurrenceColumns +
+            " FROM app.recurrence_occurrences WHERE id=$1 AND status IN ('DUE','SNOOZED')",
+          [fieldId(input.occurrenceId)],
+        )
+      ).rows[0] ?? null,
+  );
+}

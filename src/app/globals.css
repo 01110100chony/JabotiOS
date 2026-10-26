@@ -3202,3 +3202,135 @@ a.badge,
     gap: 0.4rem;
   }
 }
+
+.operation-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  margin: 1.2rem 0 2rem;
+}
+.operation-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #d7dcd1;
+  border-radius: 6px;
+  background: #fffdf8;
+}
+.operation-shortcuts a[aria-current="page"] {
+  border-color: #173c31;
+  font-weight: 700;
+}
+.attention-intro p {
+  max-width: 78ch;
+}
+.attention-group {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border: 1px solid #d7dcd1;
+  background: #fffdf8;
+  border-radius: 12px;
+}
+.attention-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.attention-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.4rem 0;
+  border-top: 1px solid #e6e6dc;
+}
+.attention-context {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.attention-context .eyebrow {
+  margin: 0 0 0.4rem;
+}
+.attention-context h3 {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 1.15rem;
+}
+.attention-context p {
+  margin: 0.4rem 0;
+  max-width: 74ch;
+}
+.attention-list .button {
+  flex-shrink: 0;
+}
+.attention-date,
+.attention-limit {
+  font-size: 0.85rem;
+  color: #536358;
+}
+@media (max-width: 768px) {
+  .attention-group {
+    padding: 1rem;
+  }
+  .attention-list li {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .attention-list .button {
+    align-self: flex-start;
+    white-space: normal;
+  }
+}
+
+.attention-page .shell-header {
+  flex-wrap: wrap;
+  min-height: 0;
+}
+.attention-page .shell-header > div:first-child {
+  max-width: 100%;
+  flex: 1 1 320px;
+}
+.attention-page .shell-header .overview-actions {
+  margin-top: 0;
+}
+.attention-page .shell-header .button {
+  display: inline-flex;
+  color: #fffdf8;
+  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+}
+.attention-page .shell-header .button-outline {
+  color: #173c31;
+}
+.attention-intro {
+  margin: 1.2rem 0;
+}
+.attention-intro h2 {
+  font-size: 1.15rem;
+}
+.attention-order summary {
+  min-height: 44px;
+  padding: 0.65rem 0;
+  cursor: pointer;
+}
+.attention-order p {
+  max-width: 75ch;
+}
+.attention-page #operation-modules {
+  scroll-margin-top: 8rem;
+}
+.attention-page #operation-modules:focus-visible {
+  outline: 2px solid #173c31;
+  outline-offset: 5px;
+}
+@media (max-width: 768px) {
+  .attention-page .shell-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .attention-page .shell-header > div:first-child {
+    flex-basis: auto;
+  }
+}

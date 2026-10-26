@@ -276,6 +276,7 @@ export default async function OrderPage({
             <article
               className="workspace-card"
               key={op.id}
+              id={`operation-${op.id}`}
               aria-label={`Etapa ${op.sequence_no}: ${op.name}`}
             >
               <h3>

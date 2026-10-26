@@ -1,256 +1,163 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { chooseOrganizationAction } from "@/app/actions/organization";
-import { Brand, Icon } from "@/app/components/brand";
+import { AttentionList } from "@/app/components/attention-list";
 import {
   myOrganizationChoices,
   resolveOrganizationBySlug,
 } from "@/server/access/organization-context";
 import { requireVerifiedSession } from "@/server/auth/session";
 import { getApplicationPool } from "@/server/db/pool";
-import { assignedJobs } from "@/server/execution/field-queries";
-import { fieldStatusLabel } from "@/app/components/field-controls";
-import { customerSearch } from "@/server/customers-sales/crm-queries";
-import { openIntake } from "@/server/customers-sales/intake-queries";
+import { attentionOverview } from "@/server/execution/attention-queries";
 export const dynamic = "force-dynamic";
 export default async function OrganizationPage({
   params,
   searchParams,
-}: Readonly<{
+}: {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ error?: string }>;
-}>) {
-  const { error } = await searchParams;
-  const session = await requireVerifiedSession().catch(() => null),
-    { slug } = await params;
+}) {
+  const { slug } = await params,
+    { error } = await searchParams;
+  const session = await requireVerifiedSession().catch(() => null);
   if (!session) redirect(`/login?next=${encodeURIComponent(`/o/${slug}`)}`);
   const pool = getApplicationPool(),
-    organization = await resolveOrganizationBySlug(pool, session.userId, slug);
-  if (!organization) redirect("/organizations?error=membership_required");
-  const identity = {
-      organizationId: organization.id,
+    org = await resolveOrganizationBySlug(pool, session.userId, slug);
+  if (!org) redirect("/organizations?error=membership_required");
+  const base = `/o/${org.slug}`,
+    management = org.role !== "WORKER";
+  const [result, choices] = await Promise.all([
+    attentionOverview(pool, {
+      organizationId: org.id,
       verifiedUserId: session.userId,
-    },
-    management = organization.role !== "WORKER";
-  const [jobs, requests, customers, choices] = await Promise.all([
-    assignedJobs(pool, { ...identity, limit: 26 }),
-    management
-      ? openIntake(pool, { ...identity, limit: 26 })
-      : Promise.resolve([]),
-    management
-      ? customerSearch(pool, identity, { limit: 1 })
-      : Promise.resolve({ items: [], total: 0 }),
+    }).catch((error) => {
+      if (error instanceof Error && error.message === "FORBIDDEN") return null;
+      throw error;
+    }),
     myOrganizationChoices(pool, session.userId),
   ]);
-  const base = `/o/${organization.slug}`;
+  if (!result)
+    return (
+      <main className="app-shell">
+        <h1>A operação não está disponível no seu acesso.</h1>
+        <p>Confira sua equipe e a situação de acesso com um responsável.</p>
+        <Link href="/organizations">Escolher uma equipe disponível</Link>
+      </main>
+    );
+  const activeGroups = result.groups.filter((group) => group.items.length > 0);
   return (
-    <main className="app-shell">
-      <header className="overview-intro">
+    <main className="app-shell attention-page">
+      <header className="shell-header">
         <div>
-          <p className="eyebrow">
-            <span className="live-dot" />
-            {organization.name} · Seu espaço de trabalho
-          </p>
+          <p className="eyebrow">{org.name}</p>
           <h1>
-            Sua operação, <br />
-            <em>no ritmo certo.</em>
+            {management ? "Visão da operação" : "Meu trabalho para continuar"}
           </h1>
           <p className="supporting-copy">
-            Um olhar para o que precisa de você.
-            <br />E espaço para fazer um bom trabalho.
+            Entenda o que pede uma ação e abra o registro para continuar.
           </p>
         </div>
         <div className="overview-actions">
-          {management ? (
-            <Link className="button button-outline" href={`${base}/intake`}>
-              Ver demandas
-              <Icon name="intake" size={17} />
-            </Link>
-          ) : null}
           <Link className="button" href={`${base}/calendar`}>
             Abrir minha agenda
-            <Icon name="arrow" size={17} />
+          </Link>
+          <Link className="button button-outline" href="#operation-modules">
+            Abrir módulos
           </Link>
         </div>
       </header>
       {error === "FORBIDDEN" || error === "owner_required" ? (
         <p role="alert" className="error-message">
-          Seu acesso não permite esta ação. Continue pelas áreas disponíveis
+          Seu acesso não permite essa ação. Continue pelas áreas disponíveis
           para você.
         </p>
       ) : null}
-      <section className="overview-metrics" aria-label="Atalhos da operação">
-        {management ? (
-          <Link className="metric-card" href={`${base}/intake`}>
-            <div>
-              <span>Demandas em aberto</span>
-              <Icon name="intake" />
-            </div>
-            <strong>{requests.length > 25 ? "25+" : requests.length}</strong>
-            <small>Novas e qualificadas · até 25 nesta visão</small>
-          </Link>
-        ) : null}
-        <Link className="metric-card" href={`${base}/jobs`}>
-          <div>
-            <span>{management ? "Serviços em aberto" : "Meus serviços"}</span>
-            <Icon name="jobs" />
+
+      <section className="attention-intro" aria-labelledby="attention-heading">
+        <h2 id="attention-heading">
+          {management ? "Situações para encaminhar" : "No seu escopo"}
+        </h2>
+        <details className="attention-order">
+          <summary>Como esta fila é organizada</summary>
+          <p>
+            Agrupado por situação; em cada grupo, as datas mais antigas aparecem
+            primeiro. A data usada aparece em cada situação.
+          </p>
+          <p>
+            Aceites e entregas registram acontecimentos. Os prazos de cada
+            trabalho ficam no registro de origem.
+          </p>
+        </details>
+        {!activeGroups.length ? (
+          <div className="empty-state">
+            <h3>
+              {result.hasOperationalData
+                ? "Nenhuma situação nesta fila agora."
+                : "Ainda não há registros de trabalho no seu acesso."}
+            </h3>
+            <p>
+              {result.hasOperationalData
+                ? "Há registros na operação, mas nenhum atende aos critérios desta visão. Seus módulos continuam disponíveis nesta página e no menu."
+                : management
+                  ? "Comece pelo cliente e pela demanda, ou crie um serviço ou uma ordem quando já houver um trabalho combinado."
+                  : "Seus serviços e operações aparecem quando houver uma atribuição. Consulte a agenda ou um responsável pela equipe."}
+            </p>
+            {management && !result.hasOperationalData ? (
+              <Link
+                className="button button-outline"
+                href={`${base}/customers`}
+              >
+                Começar pelos clientes
+              </Link>
+            ) : null}
           </div>
-          <strong>{jobs.length > 25 ? "25+" : jobs.length}</strong>
-          <small>Disponíveis no seu escopo · até 25 nesta visão</small>
-        </Link>
-        {management ? (
-          <Link className="metric-card" href={`${base}/customers`}>
-            <div>
-              <span>Clientes na base</span>
-              <Icon name="customers" />
-            </div>
-            <strong>{customers.total}</strong>
-            <small>Pessoas e empresas · incluindo arquivados</small>
-          </Link>
         ) : null}
       </section>
-      <section className="workstreams" aria-label="Caminhos do trabalho">
-        <Link href={`${base}/orders`} className="workstream textile-stream">
-          <span className="workstream-number">01 / Produção</span>
-          <Icon name="orders" size={28} />
-          <h2>De etapa em etapa.</h2>
-          <p>
-            {management
-              ? "Ordens, apontamentos e entregas. Cada item com seu caminho preservado."
-              : "Suas operações atribuídas, apontamentos e evidências de trabalho."}
-          </p>
-          <strong>
-            Produção têxtil <Icon name="arrow" size={18} />
-          </strong>
+      {activeGroups.map((group) => (
+        <AttentionList
+          key={group.kind}
+          group={group}
+          base={base}
+          timezone={org.timezone}
+          preview
+        />
+      ))}
+      <h2>Áreas da operação</h2>
+      <nav
+        id="operation-modules"
+        tabIndex={-1}
+        className="operation-shortcuts"
+        aria-label="Acesso aos módulos"
+      >
+        <Link href={`${base}/jobs`}>Abrir serviços</Link>
+        <Link href={`${base}/orders`}>Abrir produção têxtil</Link>
+        {management ? (
+          <>
+            <Link href={`${base}/intake`}>Abrir demandas</Link>
+            <Link href={`${base}/quotes`}>Abrir orçamentos</Link>
+            <Link href={`${base}/customers`}>Abrir clientes</Link>
+            <Link href={`${base}/receivables`}>Abrir contas a receber</Link>
+            <Link href={`${base}/payments`}>Abrir recebimentos</Link>
+            <Link href={`${base}/recurrence`}>Abrir recorrências</Link>
+          </>
+        ) : null}
+        <Link href={`${base}/analytics`}>
+          {management ? "Abrir indicadores" : "Abrir meus indicadores"}
         </Link>
-        {management ? (
-          <Link
-            href={`${base}/receivables`}
-            className="workstream finance-stream"
-          >
-            <span className="workstream-number">02 / Compromissos</span>
-            <Icon name="receivables" size={28} />
-            <h2>O combinado tem valor.</h2>
-            <p>
-              Emita obrigações explicitamente e acompanhe saldos e vencimentos
-              por cliente.
-            </p>
-            <strong>
-              Contas a receber <Icon name="arrow" size={18} />
-            </strong>
-          </Link>
-        ) : null}
-        {management ? (
-          <Link href={`${base}/payments`} className="workstream payment-stream">
-            <span className="workstream-number">03 / Recebimentos</span>
-            <Icon name="payments" size={28} />
-            <h2>Cada valor, sua história.</h2>
-            <p>
-              Registre o que recebeu, escolha as alocações e preserve os
-              comprovantes e ajustes.
-            </p>
-            <strong>
-              Recebimentos <Icon name="arrow" size={18} />
-            </strong>
-          </Link>
-        ) : null}
-      </section>
-      <div className="overview-grid">
-        <section className="workspace-card">
-          <div className="section-heading">
-            <h2>Trabalho em movimento</h2>
-            <Link href={`${base}/jobs`}>
-              Ver serviços
-              <Icon name="arrow" size={15} />
-            </Link>
-          </div>
-          <div className="recent-list">
-            {jobs.length ? (
-              jobs.slice(0, 5).map((job) => (
-                <Link
-                  key={job.id}
-                  className="recent-job"
-                  href={`${base}/jobs/${job.id}`}
-                >
-                  <span className="job-symbol">
-                    <Icon name="jobs" size={18} />
-                  </span>
-                  <div>
-                    <strong>{job.title}</strong>
-                    <p>{job.address_snapshot || "Endereço a definir"}</p>
-                  </div>
-                  <span className="badge badge-open">
-                    {fieldStatusLabel(job.status)}
-                  </span>
-                  <Icon name="arrow" />
-                </Link>
-              ))
-            ) : (
-              <div className="empty-state">
-                <Icon name="jobs" size={30} />
-                <h3>Cada serviço começa por aqui.</h3>
-                <p>
-                  Seus próximos trabalhos aparecem neste espaço. Acesse Serviços
-                  para começar.
-                </p>
-                <Link className="text-link" href={`${base}/jobs`}>
-                  Ir para serviços →
-                </Link>
-              </div>
-            )}
-          </div>
-        </section>
-        <aside className="workspace-card care-card">
-          <p className="eyebrow">Um lugar para o seu trabalho</p>
-          <h2>
-            O cuidado está
-            <br />
-            nos detalhes.
-          </h2>
-          <p>
-            Cliente com contexto. Combinado preservado. Equipe com direção. É
-            assim que um bom trabalho acontece.
-          </p>
-          <div className="care-detail">
-            <div>
-              <span>Equipe</span>
-              <strong>{organization.name}</strong>
-            </div>
-            <div>
-              <span>Seu acesso</span>
-              <strong>
-                {organization.role === "OWNER"
-                  ? "Proprietário"
-                  : organization.role === "MANAGER"
-                    ? "Gestor"
-                    : "Equipe de campo"}
-              </strong>
-            </div>
-            <div>
-              <span>Horário local</span>
-              <strong>{organization.timezone}</strong>
-            </div>
-          </div>
-          <span className="closing-pattern" aria-hidden="true" />
-        </aside>
-      </div>
-      <div className="overview-tip">
-        <Icon name="shield" size={20} />
-        <p>
-          O que aparece aqui acompanha o seu acesso na equipe.
-          <br />
-          Você encontra os detalhes e as ações em cada área.
-        </p>
-      </div>
+      </nav>
+      <p className="supporting-copy">
+        Esta visão acompanha seu acesso atual. Abra a origem para conferir os
+        detalhes e executar a ação permitida.
+      </p>
       {choices.length > 1 ? (
-        <section className="workspace-card" aria-labelledby="switch-title">
-          <h2 id="switch-title">Trocar de equipe</h2>
+        <section className="workspace-card">
+          <h2>Trocar de equipe</h2>
           <form action={chooseOrganizationAction} className="inline-form">
-            <label htmlFor="organizationId">Organization</label>
+            <label htmlFor="organizationId">Equipe</label>
             <select
-              defaultValue={organization.id}
               id="organizationId"
               name="organizationId"
+              defaultValue={org.id}
             >
               {choices.map((choice) => (
                 <option key={choice.id} value={choice.id}>
@@ -258,13 +165,10 @@ export default async function OrganizationPage({
                 </option>
               ))}
             </select>
-            <button type="submit">Trocar</button>
+            <button>Trocar</button>
           </form>
         </section>
       ) : null}
-      <span className="sr-only">
-        <Brand />
-      </span>
     </main>
   );
 }

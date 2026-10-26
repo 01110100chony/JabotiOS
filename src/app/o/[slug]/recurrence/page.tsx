@@ -8,6 +8,7 @@ import { customerSearch } from "@/server/customers-sales/crm-queries";
 import {
   recurrenceRules,
   dueRecurrences,
+  pendingOccurrenceById,
 } from "@/server/customers-sales/recurrence-queries";
 import {
   addCivilDays,
@@ -125,6 +126,7 @@ export default async function RecurrencePage({
 }: {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
+    occurrence?: string;
     through?: string;
     rulesAfter?: string;
     occurrencesAfter?: string;
@@ -148,22 +150,36 @@ export default async function RecurrencePage({
     }).format(new Date());
   let through = addCivilDays(today, 90);
   if (p.through) through = recurrenceDate(p.through);
-  const [rules, occurrences, customers] = await Promise.all([
-    recurrenceRules(pool, {
-      ...identity,
-      ...(p.rulesAfter ? { afterId: p.rulesAfter } : {}),
-    }),
-    dueRecurrences(pool, {
-      ...identity,
-      throughDate: through,
-      ...(p.occurrencesAfter ? { afterId: p.occurrencesAfter } : {}),
-    }),
-    customerSearch(pool, identity, {
-      status: "ACTIVE",
-      ...(p.customer ? { prefix: p.customer } : {}),
-      limit: 100,
-    }),
-  ]);
+  const [rules, pendingOccurrences, customers, focusedOccurrence] =
+    await Promise.all([
+      recurrenceRules(pool, {
+        ...identity,
+        ...(p.rulesAfter ? { afterId: p.rulesAfter } : {}),
+      }),
+      p.occurrence
+        ? Promise.resolve([])
+        : dueRecurrences(pool, {
+            ...identity,
+            throughDate: through,
+            ...(p.occurrencesAfter ? { afterId: p.occurrencesAfter } : {}),
+          }),
+      customerSearch(pool, identity, {
+        status: "ACTIVE",
+        ...(p.customer ? { prefix: p.customer } : {}),
+        limit: 100,
+      }),
+      p.occurrence
+        ? pendingOccurrenceById(pool, {
+            ...identity,
+            occurrenceId: p.occurrence,
+          })
+        : Promise.resolve(null),
+    ]);
+  const occurrences = p.occurrence
+    ? focusedOccurrence
+      ? [focusedOccurrence]
+      : []
+    : pendingOccurrences;
   const base = `/o/${org.slug}/recurrence`;
   return (
     <main className="app-shell recurrence-page">
@@ -306,16 +322,28 @@ export default async function RecurrencePage({
         </Link>
       ) : null}
       <section className="workspace-card">
-        <h2>Ocorrências pendentes</h2>
+        <h2>
+          {p.occurrence ? "Ocorrência selecionada" : "Ocorrências pendentes"}
+        </h2>
+        {p.occurrence ? (
+          <p>
+            <Link href={base}>Ver todas as ocorrências</Link> ·{" "}
+            <Link href={`/o/${org.slug}`}>Voltar à visão geral</Link>
+          </p>
+        ) : null}
         {occurrences.length === 0 ? (
           <p className="supporting-copy">
-            Nenhuma ocorrência pendente neste período.
+            {p.occurrence
+              ? "Esta ocorrência não está pendente ou não está disponível no seu acesso."
+              : "Nenhuma ocorrência pendente neste período."}
           </p>
         ) : (
           occurrences.slice(0, 50).map((o) => (
             <article
               key={o.id}
               className="recurrence-item"
+              id={`occurrence-${o.id}`}
+              tabIndex={p.occurrence === o.id ? -1 : undefined}
               data-testid={`recurrence-occurrence-${o.id}`}
             >
               <h3>{o.description_snapshot}</h3>

@@ -50,6 +50,13 @@ export async function recoverFormAction(work: () => Promise<never>) {
         redirect(error.location);
       if (code) return { error: code };
       revalidatePath(target.pathname);
+      const organizationSlug = /^\/o\/([^/]+)(?:\/|$)/u.exec(
+        target.pathname,
+      )?.[1];
+      if (organizationSlug) {
+        revalidatePath(`/o/${organizationSlug}`);
+        revalidatePath(`/o/${organizationSlug}/attention`);
+      }
       return finishFormAction(error.location);
     }
     unstable_rethrow(error);
