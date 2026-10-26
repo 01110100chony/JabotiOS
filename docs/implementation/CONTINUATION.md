@@ -1,3 +1,11 @@
+# Current continuation — EXP-05 complete, EXP-06 in progress
+
+Latest committed application 707e83e6e090ac065349d1d08206a51d78c14235 on codex/m14-pilot-analytics, b3e3/JabotiOS. Approved PILOT_EXPERIENCE_PLAN.md v1.0 hash84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e. EXP-00–05 PASS. Customer real RLS6/unit61/production browser1 + inherited M3 browser1 pass;8 final images inspected, actual query plans recorded. Full financial52/analytics44/storage/integrated regression remains EXP-07.
+
+EXP-06 started independently while customer browser ran, as recorded before edits in its preflight/ledger. Its PDF files/action/Field page/unit fixtures are known uncommitted work, not part of EXP-05. V1 baseline checksum895093c214d70713bbdedc8685595779c07e43f9ec08e5f17d62a50487314312 pinned before renderer edit. PDF skill read, artifact marker successfully run exactly once for3 outputs. Bundled Poppler/Python available; V2 unit/render/security/browser work not complete. Keep historical PDFs/outbox V1, explicit model2 for new app emissions. No Textile PDF.
+
+No subagents. User authorizes necessary tests, Supabase and push; no push yet. Do not merge/tag/deploy/mutate production/activate PSP or reclassify milestones. Preserve local namespaces54371/65421/65422/3260 and all other previews. Raw reports TEMP/jabotios-exp-*. Earlier history follows.
+
 # Current continuation — EXP-04 complete
 
 Approved PILOT_EXPERIENCE_PLAN.md v1.0, hash84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e. Worktree b3e3/JabotiOS on codex/m14-pilot-analytics. Latest implementation 4955ed67db96e26fdfc1696f56d6bbd426ea2517. EXP-00–04 PASS; EXP-05 customer memory, EXP-06 Field PDF V2 and EXP-07 integrated regression remain. No new subagents. User authorizes tests/Supabase/push; no push yet, no merge/tag/deploy/production/PSP.

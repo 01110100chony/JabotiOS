@@ -1,0 +1,486 @@
+{
+  "status": "PASS",
+  "implementationSha": "707e83e6e090ac065349d1d08206a51d78c14235",
+  "plan": "PILOT_EXPERIENCE_PLAN.md v1.0",
+  "runtime": {
+    "node": "v24.14.1",
+    "pnpm": "11.19.0",
+    "next": "16.3.5",
+    "databaseRole": "app_user_runtime",
+    "migrationCount": 62,
+    "postgresNamespace": "jabotios-exp-b3e3",
+    "postgresPort": 54371,
+    "browserProvider": "jabotios-exp-e2e-b3e3",
+    "providerDatabasePort": 65422,
+    "applicationPort": 3260
+  },
+  "suites": [
+    {
+      "report": "jabotios-exp-customer-rls.json",
+      "sha256": "fb6d0a542bf3915906c8296becd4e6f6d5a17ad88afb3ff7a45ba59b93a7cde7",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "EXP customer memory distinguishes empty history and rejects worker, foreign tenant, suspension and reused context",
+          "status": "passed"
+        },
+        {
+          "name": "EXP customer history pages all28 jobs while six-row previews and actual conclusions remain independent",
+          "status": "passed"
+        },
+        {
+          "name": "EXP customer finances preserve exact minor units and allocation changes without creating a service conclusion",
+          "status": "passed"
+        },
+        {
+          "name": "EXP customer recurrence reads only persisted pending dates using occurrence timezone, snooze and UUID ties",
+          "status": "passed"
+        },
+        {
+          "name": "EXP customer last conclusion excludes partial Textile delivery until its authoritative closure",
+          "status": "passed"
+        },
+        {
+          "name": "EXP customer quote context separates latest eligible send, current draft and accepted unconverted work",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-customer-unit.json",
+      "sha256": "aeb33c58bb7dd452d3765dccec1c4b73bfd2c00fe7a17fcdb614dfe40cd3ed43",
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "M2.2 authentication transport guards allows only internal callback destinations",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards requires a valid same-host action origin",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards bounds login attempts and resets the window",
+          "status": "passed"
+        },
+        {
+          "name": "keeps the controlled CI failure observable",
+          "status": "passed"
+        },
+        {
+          "name": "invalid E2E container is rejected before provider client, reset or byte deletion",
+          "status": "passed"
+        },
+        {
+          "name": "syntactically valid but mismatched project is rejected before provider client or reset",
+          "status": "passed"
+        },
+        {
+          "name": "visit instants preserve explicit offset and reject invalid civil dates instead of silently rolling over",
+          "status": "passed"
+        },
+        {
+          "name": "invalid aggregate identifiers fail before binding and valid UUID text normalizes without creating authority",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract defines every script required by the implementation plan",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract keeps the application runtime behind a server-only boundary",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract preserves the authorized M1 migration prefix",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract does not expose environment variables to the browser",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted payload authenticates tenant/invitation/expiry and hides all plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "missing/retired key fails closed with a safe stable error and no plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP protocol waits for DATA acceptance, uses stable Message-ID and rejects header injection",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP permanent rejection and abort are bounded and sanitized",
+          "status": "passed"
+        },
+        {
+          "name": "runner rejects unauthenticated request before DB/SMTP configuration access",
+          "status": "passed"
+        },
+        {
+          "name": "in-flight SMTP timeout closes an unresponsive connection",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF retries preserve exact deterministic bytes and reject snapshot hash drift",
+          "status": "passed"
+        },
+        {
+          "name": "two independent maximum-length visit notes remain representable within bounded snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "M14 exact HALF_UP ratios/averages never convert money to binary float",
+          "status": "passed"
+        },
+        {
+          "name": "M14 transport rejects extra authority, duplicate parameters and unknown groups",
+          "status": "passed"
+        },
+        {
+          "name": "M14 CSV preserves exact parameters labels/null and prevents spreadsheet formula injection",
+          "status": "passed"
+        },
+        {
+          "name": "sealed PDF has deterministic exact bytes, embedded accented text, exact BRL and no current CRM dependency",
+          "status": "passed"
+        },
+        {
+          "name": "sealed snapshot rejects changed hash, invalid totals/scale/currency, duplicate position and unsupported glyph without silent replacement",
+          "status": "passed"
+        },
+        {
+          "name": "PDF pagination preserves complete long terms across pages",
+          "status": "passed"
+        },
+        {
+          "name": "MIME, size, truncated PDF and fake PDF header are rejected by real decoding/parser",
+          "status": "passed"
+        },
+        {
+          "name": "image normalization decodes full bytes, strips EXIF and limits output to2048 before sealing",
+          "status": "passed"
+        },
+        {
+          "name": "decode rejects pixel budget and animation; deadline terminates process and releases slot",
+          "status": "passed"
+        },
+        {
+          "name": "compressed PDF structures with double-escaped names are rejected before decompression",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces currency BRL strictly",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces minor units ceiling (9e15)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling parses minor units from string and bigint without floating point",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules parses valid decimal strings without exponential or thousands separators",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules rejects invalid decimal formats (exponents, separators, signs, NaN)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules resolves default unit scales: UN=0, M=3, KG=3, H=2",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules formats minor units exactly without Number conversion",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules validates quantity without silent rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces the contract oracle: 0.005 * 100 minor = 0.5 -> 1 minor",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces contract rule: two lines of 0.5 minor each totalize 2, not 1",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount verifies HALF_UP rounding boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount calculates line net by subtracting discount after rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) distributes exact amount without losing or creating a single cent",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) uses position and UUID tie-breaking on equal remainders",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) breaks ties by UUID if positions are identical",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) handles zero total amount gracefully",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) rejects distribution on zero total weight when amount is positive",
+          "status": "passed"
+        },
+        {
+          "name": "EXP return navigation preserves a known same-organization filter and rejects arbitrary or sensitive destinations",
+          "status": "passed"
+        },
+        {
+          "name": "authorized cron route awaits batch completion and returns aggregate counters only",
+          "status": "passed"
+        },
+        {
+          "name": "batch failure is awaited and returns sanitized 503",
+          "status": "passed"
+        },
+        {
+          "name": "one finalization failure never returns before another in-flight delivery is settled",
+          "status": "passed"
+        },
+        {
+          "name": "retry backoff stays in each exact base plus uniform 0–20% range",
+          "status": "passed"
+        },
+        {
+          "name": "quote UI transports exact BRL minor units without Number coercion or rounding",
+          "status": "passed"
+        },
+        {
+          "name": "quote civil validity uses organization timezone and rejects nonexistent/ambiguous local clocks",
+          "status": "passed"
+        },
+        {
+          "name": "MONTH clamps to each month's last day, keeps original anchor and leap years without drift",
+          "status": "passed"
+        },
+        {
+          "name": "WEEK means seven civil dates across DST changes, half-open cursor and exact cutoff",
+          "status": "passed"
+        },
+        {
+          "name": "invalid dates/intervals and unbounded work fail instead of silently rounding",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing is stable across object key order",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing changes when a semantic argument changes",
+          "status": "passed"
+        },
+        {
+          "name": "quantity transport preserves six decimals above the JavaScript integer boundary and negative invariant evidence",
+          "status": "passed"
+        },
+        {
+          "name": "independent WIP example includes pending once, passes never add output, and terminal conservation is mandatory",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "report": "jabotios-exp-customer-browser.json",
+    "sha256": "a088b53df7729eddefde96d30a9954d178c70a869cd0cd8b217ec93ad6c64000",
+    "stats": {
+      "startTime": "2026-10-26T22:03:36.621Z",
+      "duration": 82900.039,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "experience-customer.spec.ts",
+        "name": "EXP customer context precedes editing and preserves origin, financial meaning, filtering and worker denial",
+        "results": ["passed"]
+      }
+    ]
+  },
+  "inheritedBrowser": {
+    "report": "jabotios-exp-customer-browser-attempt2.json",
+    "sha256": "723ed7a6e9e12845979bba2e62010b7ce0fc8827929362d69b5db9acfdc6f98b",
+    "cases": [
+      {
+        "file": "m3-3-flow.spec.ts",
+        "name": "end-to-end flow: customer -> contact/location -> catalog -> request -> QUALIFIED with tenancy and role checks",
+        "results": ["passed"]
+      }
+    ]
+  },
+  "staticGates": {
+    "format": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "diffCheck": "PASS"
+  },
+  "queryPlans": "customer-plans.json",
+  "screenshots": [
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-320.png",
+      "width": 320,
+      "sha256": "b95ea87a670ed616db046a2626ee6e6c00108aab6272662fcb35a3375b6afc85",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-320.png",
+      "width": 320,
+      "sha256": "82994156dec8948e2dfa868c50e19fbe1dc9e30ba365d6adea7618364df7616d",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-390.png",
+      "width": 390,
+      "sha256": "80b32ccf046c330eaf2af769f9b927b62beaf63cc4d97ec0d5ba9a333171b190",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-390.png",
+      "width": 390,
+      "sha256": "df92406d57fca49d26574eb7c231b57f7d3d5a08ceb7b460895fd140b2ccf90e",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-768.png",
+      "width": 768,
+      "sha256": "56923fe661354b0a1d67b2d5856258cfc53f6d789abcabc08135db970bb16bdb",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-768.png",
+      "width": 768,
+      "sha256": "250ff23a828af4d96415eb3ecf5586c0ae994629e624c37176cf51822fc9709a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-1440.png",
+      "width": 1440,
+      "sha256": "048d60ba4db2c84aaffe0e2f950af2d413e07c6004b601f01a100e0c24ed37b6",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-1440.png",
+      "width": 1440,
+      "sha256": "7669d7c5b899492ececfede1ae60f890c9146aee392a372d34e682ef79e02197",
+      "visuallyInspected": true
+    }
+  ],
+  "earlierAttempts": [
+    {
+      "report": "jabotios-exp-customer-browser-attempt1.json",
+      "sha256": "ca97fd1d3d91660f2f789a85ec97fd1a126bdfab2cca058bffe6223ea0c9776e",
+      "stats": {
+        "startTime": "2026-10-26T21:39:37.041Z",
+        "duration": 175800.77200000003,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    {
+      "report": "jabotios-exp-customer-browser-attempt2.json",
+      "sha256": "723ed7a6e9e12845979bba2e62010b7ce0fc8827929362d69b5db9acfdc6f98b",
+      "stats": {
+        "startTime": "2026-10-26T21:44:16.756Z",
+        "duration": 120925.443,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "report": "jabotios-exp-customer-browser-attempt3.json",
+      "sha256": "38fcc12605be2be09ca22681bddd9c659f7af76cc1e0e1771cd27b6da07bef5d",
+      "stats": {
+        "startTime": "2026-10-26T21:47:15.807Z",
+        "duration": 60299.199,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "report": "jabotios-exp-customer-browser-attempt4.json",
+      "sha256": "6bd949eb39ae0bda167fddf8899123f7eac6497bf8cbe2bcf429c8550dec9f53",
+      "stats": {
+        "startTime": "2026-10-26T21:50:22.827Z",
+        "duration": 50280.799999999996,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "report": "jabotios-exp-customer-browser-attempt5.json",
+      "sha256": "fe5a47599e40db8dfc8b29545d2d3ce9ee5df54a4740de3a5a79d951896a49a2",
+      "stats": {
+        "startTime": "2026-10-26T21:52:20.610Z",
+        "duration": 102887.104,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "report": "jabotios-exp-customer-browser-attempt6.json",
+      "sha256": "f770a3378bd5070420d806a8a509e94214da1137b1e444266dc383da950b0e17",
+      "stats": {
+        "startTime": "2026-10-26T21:56:33.685Z",
+        "duration": 61403.449,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    }
+  ],
+  "resolvedIssues": [
+    "Initial dependent completion did not await start state; test expected a synchronous navigation result. Added observable state/route waits.",
+    "Inherited M3 denial text had changed in EXP-03; authorization assertions remain, expected current copy updated.",
+    "Initial current-status selector assumed main > p instead of actual header. Corrected semantic location.",
+    "Money formatter returns decimal only; presentation now explicitly prefixes R$ and preserves BRL.",
+    "Customer route was captured before initial navigation completed; explicit route wait added.",
+    "Cursor alert collided with Next route announcer; assertion now targets the actual history alert.",
+    "Final passing pre-layout run was followed by desktop layout correction: customer context is a full-width sequence, with registration below. Final browser above covers final layout.",
+    "Initial RLS suspension fixture omitted required suspended_at; recurrence generated result index0 was the rule, not occurrence. Both fixtures corrected; six final cases pass."
+  ],
+  "diagnostics": [
+    "Next stream-close logged when earlier failed tests closed pending navigation. Correlation is observed, not a framework cause/fix claim; EXP-07 still observes integrated suite."
+  ],
+  "boundaries": [
+    "Local evidence only, not production.",
+    "Independent EXP-06 PDF work was recorded while EXP-05 browser validation ran, per approved dependency graph; PDF emission is outside the customer flow. Full integrated source-SHA gates remain EXP-07.",
+    "No schema/policy/grant/dependency/official metric or financial writer change.",
+    "EXP-06 is IN_PROGRESS, EXP-07 NOT_STARTED. No push yet."
+  ]
+}
