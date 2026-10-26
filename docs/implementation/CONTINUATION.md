@@ -1,3 +1,11 @@
+# Current continuation — EXP-04 complete
+
+Approved PILOT_EXPERIENCE_PLAN.md v1.0, hash84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e. Worktree b3e3/JabotiOS on codex/m14-pilot-analytics. Latest implementation 4955ed67db96e26fdfc1696f56d6bbd426ea2517. EXP-00–04 PASS; EXP-05 customer memory, EXP-06 Field PDF V2 and EXP-07 integrated regression remain. No new subagents. User authorizes tests/Supabase/push; no push yet, no merge/tag/deploy/production/PSP.
+
+EXP-04 real runtime RLS10/concurrency19/unit61, final MANAGER production browser and inherited OWNER/WORKER production browser pass. Eight quantity/composition captures inspected, reduced motion and keyboard checked. Complete totals independent of25-row pages,101 named-command facts, original/compensation navigation, exact units, closed-order historical labeling, correction review preserves drafts. Existing domain writers unchanged. Query plans local only; no new schema/policy/grant/dependency. See evidence/EXP/EXP-04-validation.md and gates manifest. Prior failed test attempts retained and explained.
+
+Continue with EXP-05 after its ledger preflight. Preserve task namespaces PostgreSQL54371 and Supabase65421/65422, app3260; do not reset other providers. Prior details/history follow.
+
 # Current continuation — approved pilot experience EXP v1.0
 
 Worktree C:/Users/garot/.codex/worktrees/b3e3/JabotiOS, branch codex/m14-pilot-analytics. User approved PILOT_EXPERIENCE_PLAN.md v1.0 (canonical LF84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e), starting M14 SHA2cf71c0. No branch switch/reset. EXP-00/01/02/03 PASS; latest application SHAc113684ba4a1c701ff7f6cc914d6a0768328e6a4. EXP-04–07 are next, not complete. Ledger and evidence/EXP contain scope, commands, identities and limitations.

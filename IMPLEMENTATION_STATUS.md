@@ -22,7 +22,8 @@
 - EXP-01: PASS; implementation `c775df269c6e8f86f723c53ca204b49b4b163ce6`. FIELD-01/ACCESS-01/STORAGE-01. Evidence `docs/implementation/evidence/EXP/EXP-01-validation.md` and gates manifest; unit60, newRLS4, FieldRLS7, concurrency1, production browser1 and static/build PASS.
 - EXP-02: PASS; implementation `2eb1e295bd6a98f039e5ec857c83ac99d714f6fc`. RuntimeRLS10 and production browser2 PASS; static/build/visual/plans PASS. Evidence `docs/implementation/evidence/EXP/EXP-02-validation.md`.
 - EXP-03: PASS; implementation `c113684ba4a1c701ff7f6cc914d6a0768328e6a4`. RuntimeRLS4, unit61, final production-browser1 and static/build/visual PASS. Canonical obligations, focused history and contextual return; minimal list-link adjustment recorded as PLAN_DEVIATION-EXP-003-01. Evidence `docs/implementation/evidence/EXP/EXP-03-validation.md`.
-- EXP-04–07: NOT_STARTED. Evidence: `docs/implementation/evidence/EXP/`.
+- EXP-04: PASS; implementation `4955ed67db96e26fdfc1696f56d6bbd426ea2517`. RuntimeRLS10, concurrency19, unit61, MANAGER browser1 and supporting OWNER/WORKER browser1; static/build/visual/query plans PASS. Item/unit composition, corrections and closure; no Textile PDF. Evidence `docs/implementation/evidence/EXP/EXP-04-validation.md`.
+- EXP-05–07: NOT_STARTED. Evidence: `docs/implementation/evidence/EXP/`.
 - Existing M14 evidence is local only; hosted pooler/release/production remain
   outside this task. No milestone M15/M16/M17 reclassification.
 

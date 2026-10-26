@@ -1,0 +1,284 @@
+{
+  "status": "PASS",
+  "role": {
+    "role": "app_user_runtime",
+    "rolsuper": false,
+    "rolbypassrls": false,
+    "valid": true
+  },
+  "source": "src/server/execution/textile-readiness.ts",
+  "fixture": {
+    "facts": 101,
+    "kind": "101 named command GOOD facts; synthetic local fixture"
+  },
+  "pageLimit": 25,
+  "fetchLimit": 26,
+  "queries": [
+    {
+      "name": "complete-net-totals",
+      "planningMs": 2.642,
+      "executionMs": 450.47,
+      "plan": {
+        "node": "Aggregate",
+        "index": null,
+        "rows": 1,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Sort",
+            "index": null,
+            "rows": 101,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Nested Loop",
+                "index": null,
+                "rows": 101,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Bitmap Heap Scan",
+                    "index": null,
+                    "rows": 101,
+                    "loops": 1,
+                    "children": [
+                      {
+                        "node": "Bitmap Index Scan",
+                        "index": "production_event_original_idx",
+                        "rows": 101,
+                        "loops": 1,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "node": "Aggregate",
+                    "index": null,
+                    "rows": 1,
+                    "loops": 101,
+                    "children": [
+                      {
+                        "node": "Result",
+                        "index": null,
+                        "rows": 0,
+                        "loops": 101,
+                        "children": [
+                          {
+                            "node": "Index Scan",
+                            "index": "production_event_original_idx",
+                            "rows": 0,
+                            "loops": 101,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fact-page",
+      "planningMs": 0.869,
+      "executionMs": 587.99,
+      "plan": {
+        "node": "Limit",
+        "index": null,
+        "rows": 26,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Sort",
+            "index": null,
+            "rows": 26,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Nested Loop",
+                "index": null,
+                "rows": 101,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Nested Loop",
+                    "index": null,
+                    "rows": 101,
+                    "loops": 1,
+                    "children": [
+                      {
+                        "node": "Bitmap Heap Scan",
+                        "index": null,
+                        "rows": 101,
+                        "loops": 1,
+                        "children": [
+                          {
+                            "node": "Bitmap Index Scan",
+                            "index": "production_event_original_idx",
+                            "rows": 101,
+                            "loops": 1,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "node": "Index Scan",
+                        "index": "production_operations_pkey",
+                        "rows": 1,
+                        "loops": 101,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "node": "Aggregate",
+                    "index": null,
+                    "rows": 1,
+                    "loops": 101,
+                    "children": [
+                      {
+                        "node": "Result",
+                        "index": null,
+                        "rows": 0,
+                        "loops": 101,
+                        "children": [
+                          {
+                            "node": "Index Scan",
+                            "index": "production_event_original_idx",
+                            "rows": 0,
+                            "loops": 101,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "exact-original",
+      "planningMs": 0.71,
+      "executionMs": 8.408,
+      "plan": {
+        "node": "Nested Loop",
+        "index": null,
+        "rows": 1,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Nested Loop",
+            "index": null,
+            "rows": 1,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Index Scan",
+                "index": "production_quantity_events_pkey",
+                "rows": 1,
+                "loops": 1,
+                "children": []
+              },
+              {
+                "node": "Index Scan",
+                "index": "production_operations_organization_id_id_key",
+                "rows": 1,
+                "loops": 1,
+                "children": []
+              }
+            ]
+          },
+          {
+            "node": "Aggregate",
+            "index": null,
+            "rows": 1,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Result",
+                "index": null,
+                "rows": 0,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Index Scan",
+                    "index": "production_event_original_idx",
+                    "rows": 0,
+                    "loops": 1,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "correction-review",
+      "planningMs": 0.853,
+      "executionMs": 11.284,
+      "plan": {
+        "node": "Nested Loop",
+        "index": null,
+        "rows": 1,
+        "loops": 1,
+        "children": [
+          {
+            "node": "Nested Loop",
+            "index": null,
+            "rows": 1,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Index Scan",
+                "index": "production_quantity_events_pkey",
+                "rows": 1,
+                "loops": 1,
+                "children": []
+              },
+              {
+                "node": "Index Scan",
+                "index": "production_operations_organization_id_id_key",
+                "rows": 1,
+                "loops": 1,
+                "children": []
+              }
+            ]
+          },
+          {
+            "node": "Aggregate",
+            "index": null,
+            "rows": 1,
+            "loops": 1,
+            "children": [
+              {
+                "node": "Result",
+                "index": null,
+                "rows": 0,
+                "loops": 1,
+                "children": [
+                  {
+                    "node": "Index Scan",
+                    "index": "production_event_original_idx",
+                    "rows": 0,
+                    "loops": 1,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "boundary": "Actual runtime role, RLS and SQL extracted from implementation. Local plans at this volume only; no production latency or capacity claim."
+}
