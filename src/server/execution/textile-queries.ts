@@ -180,6 +180,8 @@ export type QuantityHistoryRow = {
   item_id: string;
   operation_id: string;
   operation_version: string;
+  operation_name: string;
+  unit: string;
   kind: string;
   quantity: string;
   effective_quantity: string;
@@ -203,7 +205,7 @@ export async function quantityHistory(
     async (c) =>
       (
         await c.query<QuantityHistoryRow>(
-          "SELECT e.id,e.item_id,e.operation_id,p.version::text AS operation_version,e.kind,e.quantity::text,(e.quantity-coalesce(x.q,0))::text AS effective_quantity,e.original_event_id,e.reason,e.occurred_at FROM app.production_quantity_events e JOIN app.production_operations p ON p.organization_id=e.organization_id AND p.id=e.operation_id LEFT JOIN LATERAL(SELECT sum(c.quantity) AS q FROM app.production_quantity_events c WHERE c.organization_id=e.organization_id AND c.original_event_id=e.id AND c.kind='COMPENSATION') x ON true WHERE e.order_id=$1 AND(NOT $2::boolean OR e.kind='DELIVERY') ORDER BY e.created_at DESC,e.id DESC LIMIT $3 OFFSET $4",
+          "SELECT e.id,e.item_id,e.operation_id,p.version::text AS operation_version,p.name AS operation_name,e.unit,e.kind,e.quantity::text,(e.quantity-coalesce(x.q,0))::text AS effective_quantity,e.original_event_id,e.reason,e.occurred_at FROM app.production_quantity_events e JOIN app.production_operations p ON p.organization_id=e.organization_id AND p.id=e.operation_id LEFT JOIN LATERAL(SELECT sum(c.quantity) AS q FROM app.production_quantity_events c WHERE c.organization_id=e.organization_id AND c.original_event_id=e.id AND c.kind='COMPENSATION') x ON true WHERE e.order_id=$1 AND(NOT $2::boolean OR e.kind='DELIVERY') ORDER BY e.created_at DESC,e.id DESC LIMIT $3 OFFSET $4",
           [
             input.orderId,
             input.deliveriesOnly ?? false,
@@ -247,4 +249,24 @@ export async function quantityEventsByIds(
       throw new DomainCommandError("INVALID_COMPENSATION_ORIGIN");
     return rows;
   });
+}
+
+export async function operationForOrder(
+  pool: Pool,
+  input: TextileQuery & { orderId: string; operationId: string },
+) {
+  fieldId(input.orderId);
+  fieldId(input.operationId);
+  return textileQuery(
+    pool,
+    input,
+    "AssignedOperations",
+    async (c) =>
+      (
+        await c.query<OperationRow>(
+          `SELECT ${operationColumns} FROM app.production_operations WHERE order_id=$1 AND id=$2`,
+          [input.orderId, input.operationId],
+        )
+      ).rows[0] ?? null,
+  );
 }

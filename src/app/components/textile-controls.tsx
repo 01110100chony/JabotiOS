@@ -34,6 +34,9 @@ export function formatQuantity(value: string) {
     ? `${whole}${fraction.replace(/0+$/u, "") ? "." + fraction.replace(/0+$/u, "") : ""}`
     : value;
 }
+export function displayQuantity(value: string) {
+  return formatQuantity(value).replace(".", ",");
+}
 export function textileStatus(value: string) {
   const labels: Record<string, string> = {
     DRAFT: "Em preparação",

@@ -1,3 +1,18 @@
+import {
+  textileOrderReadiness,
+  textileOperationPrerequisites,
+  textileQuantityComposition,
+  textileQuantityEvent,
+} from "@/server/execution/textile-readiness";
+import {
+  TextileItemQuantities,
+  TextileOperationQuantities,
+  TextileOperationRequirements,
+  TextileCompletionPanel,
+  TextileCompositionPanel,
+  quantityEventHref,
+  deliveryLimit,
+} from "@/app/components/textile-quantities";
 import { orderWorkContext } from "@/server/execution/work-context";
 import { WorkRelations, RecordBack } from "@/app/components/work-relations";
 import { recordLink } from "@/app/navigation-context";
@@ -14,14 +29,12 @@ import {
   productionItems,
   assignedOperations,
   operationDetail,
+  operationForOrder,
   textileCustomerContext,
   textileAttachments,
   quantityHistory,
 } from "@/server/execution/textile-queries";
-import {
-  itemBalances,
-  itemOperationBalances,
-} from "@/server/execution/textile-balances";
+import { quantityUnits } from "@/server/execution/textile-balances";
 import * as action from "@/app/actions/textile";
 import {
   TextileHidden as Hidden,
@@ -29,7 +42,7 @@ import {
   TextileError,
   textileStatus,
   quantityKindLabel,
-  formatQuantity as q,
+  displayQuantity as q,
 } from "@/app/components/textile-controls";
 import { TextileCorrections } from "@/app/components/textile-corrections";
 import { TextileUpload } from "@/app/components/textile-upload";
@@ -47,6 +60,13 @@ export default async function OrderPage({
     returnTo?: string;
     operationOffset?: string;
     historyOffset?: string;
+    quantityItem?: string;
+    quantityOperation?: string;
+    quantityFilter?: string;
+    quantityCursor?: string;
+    quantityEvent?: string;
+    eventCursor?: string;
+    focusOperation?: string;
   }>;
 }) {
   const session = await requireVerifiedSession(),
@@ -67,26 +87,40 @@ export default async function OrderPage({
   const management = org.role !== "WORKER",
     opOffset = offset(search.operationOffset),
     historyOffset = offset(search.historyOffset);
+  let focusedOperation = null;
+  let focusError = false;
+  if (search.focusOperation) {
+    try {
+      focusedOperation = await operationForOrder(pool, {
+        ...query,
+        operationId: search.focusOperation,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "INVALID_ID_FORMAT")
+        focusError = true;
+      else throw error;
+    }
+  }
   const [
       items,
       ops,
-      opBalances,
       files,
       history,
       customer,
       members,
-      balances,
+      readiness,
       firstList,
       correctionRows,
     ] = await Promise.all([
       productionItems(pool, query),
-      assignedOperations(pool, { ...query, limit: 50, offset: opOffset }),
-      itemOperationBalances(pool, query),
+      search.focusOperation
+        ? Promise.resolve(focusedOperation ? [focusedOperation] : [])
+        : assignedOperations(pool, { ...query, limit: 50, offset: opOffset }),
       textileAttachments(pool, query),
-      quantityHistory(pool, { ...query, limit: 100, offset: historyOffset }),
+      quantityHistory(pool, { ...query, limit: 26, offset: historyOffset }),
       textileCustomerContext(pool, query),
       management ? teamRoster(pool, query) : Promise.resolve([]),
-      management ? itemBalances(pool, query) : Promise.resolve([]),
+      management ? textileOrderReadiness(pool, query) : Promise.resolve(null),
       management
         ? assignedOperations(pool, { ...query, limit: 1 })
         : Promise.resolve([]),
@@ -94,6 +128,7 @@ export default async function OrderPage({
         ? quantityHistory(pool, { ...query, limit: 100 })
         : Promise.resolve([]),
     ]),
+    balances = readiness?.items ?? [],
     first = firstList[0],
     finalId = balances[0]?.final_operation_id,
     final =
@@ -103,8 +138,33 @@ export default async function OrderPage({
     activeMembers = members.filter((m) => m.status === "ACTIVE"),
     open = !["DELIVERED", "CANCELLED"].includes(order.status),
     quantityOpen = order.status === "IN_PROGRESS";
+  const operationRequirements = await textileOperationPrerequisites(pool, {
+    ...query,
+    operationIds: ops.map((op) => op.id),
+  });
+  const pageParams = new URLSearchParams({
+    operationOffset: String(opOffset),
+    historyOffset: String(historyOffset),
+  });
+  for (const key of [
+    "quantityItem",
+    "quantityOperation",
+    "quantityFilter",
+    "quantityCursor",
+    "quantityEvent",
+    "eventCursor",
+    "focusOperation",
+  ] as const) {
+    const value = search[key];
+    if (typeof value === "string" && value.length <= 400)
+      pageParams.set(key, value);
+  }
   const base = `/o/${org.slug}`,
-    current = recordLink(`${base}/orders/${orderId}`, search.returnTo, base),
+    current = recordLink(
+      `${base}/orders/${orderId}?${pageParams}`,
+      search.returnTo,
+      base,
+    ),
     workContext = management
       ? await orderWorkContext(pool, {
           organizationId: org.id,
@@ -112,6 +172,59 @@ export default async function OrderPage({
           orderId,
         })
       : null;
+  let composition: Awaited<ReturnType<typeof textileQuantityComposition>> =
+    null;
+  let selectedEvent: Awaited<ReturnType<typeof textileQuantityEvent>> = null;
+  let compositionError = "";
+  const compositionRequested = Boolean(
+    search.quantityItem ||
+    search.quantityOperation ||
+    search.quantityEvent ||
+    search.quantityCursor ||
+    search.quantityFilter ||
+    search.eventCursor,
+  );
+  try {
+    if (search.quantityEvent)
+      selectedEvent = await textileQuantityEvent(pool, {
+        ...query,
+        eventId: search.quantityEvent,
+        ...(search.eventCursor ? { cursor: search.eventCursor } : {}),
+      });
+    const selectedItem = selectedEvent?.selected.item_id ?? search.quantityItem;
+    const selectedOperation =
+      selectedEvent?.selected.operation_id ?? search.quantityOperation;
+    if (selectedItem)
+      composition = await textileQuantityComposition(pool, {
+        ...query,
+        itemId: selectedItem,
+        ...(selectedOperation ? { operationId: selectedOperation } : {}),
+        ...(search.quantityFilter ? { filter: search.quantityFilter } : {}),
+        ...(search.quantityCursor ? { cursor: search.quantityCursor } : {}),
+      });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      [
+        "INVALID_ID_FORMAT",
+        "INVALID_QUANTITY_CURSOR",
+        "INVALID_QUANTITY_FILTER",
+        "FORBIDDEN",
+      ].includes(error.message)
+    )
+      compositionError = error.message;
+    else throw error;
+  }
+  const correctionOrigin = selectedEvent?.original ?? selectedEvent?.selected;
+  const pageHref = (values: Record<string, string>, hash?: string) => {
+    const url = new URL(current, "http://navigation.invalid");
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    url.hash = hash ?? "";
+    return url.pathname + url.search + url.hash;
+  };
   return (
     <main className="app-shell textile-page textile-detail">
       <header className="shell-header">
@@ -119,7 +232,8 @@ export default async function OrderPage({
           <p className="eyebrow">{org.name} · Operação têxtil</p>
           <h1>{order.title}</h1>
           <p>
-            {textileStatus(order.status)} · Prazo {order.due_date}
+            {textileStatus(order.status)} · Prazo{" "}
+            {order.due_date.split("-").reverse().join("/")}
           </p>
           {customer ? <p>{customer.display_name}</p> : null}
         </div>
@@ -143,13 +257,54 @@ export default async function OrderPage({
         fallback={`${base}/orders`}
         label="Voltar à lista"
       />
+      {readiness ? (
+        <TextileCompletionPanel
+          readiness={readiness}
+          current={current}
+          timezone={org.timezone}
+        />
+      ) : null}
       {workContext ? (
         <WorkRelations context={workContext} base={base} current={current} />
       ) : null}
       <TextileError code={search.error} />
+      {compositionRequested ? (
+        compositionError ? (
+          <section className="workspace-card" id="quantity-composition">
+            <h2>Confira a composição selecionada</h2>
+            <p role="alert">
+              {compositionError === "FORBIDDEN"
+                ? "Esta composição não está disponível na sua atribuição."
+                : "A referência ou o filtro desta composição é inválido."}
+            </p>
+            <Link
+              href={pageHref(
+                {
+                  quantityItem: "",
+                  quantityOperation: "",
+                  quantityFilter: "",
+                  quantityCursor: "",
+                  quantityEvent: "",
+                  eventCursor: "",
+                },
+                "quantity-history-title",
+              )}
+            >
+              Voltar aos apontamentos
+            </Link>
+          </section>
+        ) : (
+          <TextileCompositionPanel
+            composition={composition}
+            event={selectedEvent}
+            current={current}
+            timezone={org.timezone}
+          />
+        )
+      ) : null}
       {management ? (
         <section className="workspace-card">
-          <h2>Conduzir a ordem</h2>
+          <h2 id="order-controls">Conduzir a ordem</h2>
           <div className="inline-form">
             {order.status === "DRAFT" ? (
               <CommandForm
@@ -293,15 +448,17 @@ export default async function OrderPage({
       <section className="workspace-card">
         <h2>{management ? "Etapas da produção" : "Minhas etapas"}</h2>
         {ops.map((op) => {
-          const ownBalances = opBalances.filter(
-              (b) => b.operation_id === op.id,
+          const requirements = operationRequirements.find(
+              (p) => p.id === op.id,
             ),
+            ownBalances = requirements?.balances ?? [],
             mayStart =
               ownBalances.length > 0 &&
-              ownBalances.every((b) => b.previous_closed);
+              ownBalances.every((b) => b.previous_closed) &&
+              requirements?.responsible_active === true;
           return (
             <article
-              className="workspace-card"
+              className="textile-operation"
               key={op.id}
               id={`operation-${op.id}`}
               aria-label={`Etapa ${op.sequence_no}: ${op.name}`}
@@ -324,15 +481,31 @@ export default async function OrderPage({
               ) : (
                 <p>Operação atribuída a você.</p>
               )}
-              {ownBalances.map((b) => (
-                <p key={b.item_id}>
-                  {items.find((i) => i.id === b.item_id)?.description}: entrada{" "}
-                  {q(b.input_quantity)} {b.unit} · boa {q(b.good_quantity)} ·
-                  perda {q(b.loss_quantity)} · retrabalho pendente{" "}
-                  {q(b.pending_quantity)} · passagens{" "}
-                  {q(b.rework_pass_quantity)}
-                </p>
-              ))}
+              {requirements ? (
+                <TextileOperationRequirements
+                  operation={requirements}
+                  orderStatus={order.status}
+                  current={current}
+                />
+              ) : null}
+              <details
+                className="operation-quantity-details"
+                open={op.status === "IN_PROGRESS"}
+              >
+                <summary>Quantidades desta etapa</summary>
+                {ownBalances.map((b) => {
+                  const item = items.find((i) => i.id === b.item_id);
+                  return item ? (
+                    <TextileOperationQuantities
+                      key={b.item_id}
+                      item={item}
+                      operationId={op.id}
+                      balance={b}
+                      current={current}
+                    />
+                  ) : null;
+                })}
+              </details>
               {management &&
               open &&
               ["PENDING", "IN_PROGRESS"].includes(op.status) ? (
@@ -482,17 +655,35 @@ export default async function OrderPage({
             </article>
           );
         })}
+        {search.focusOperation ? (
+          <p>
+            {focusError
+              ? "A referência da etapa é inválida."
+              : ops.length
+                ? "Etapa selecionada."
+                : "Esta etapa não está disponível no seu acesso."}{" "}
+            <Link href={pageHref({ focusOperation: "" }, "operations-title")}>
+              Ver sequência completa
+            </Link>
+          </p>
+        ) : null}
         <nav aria-label="Paginação de operações">
-          {opOffset > 0 ? (
+          {!search.focusOperation && opOffset > 0 ? (
             <Link
-              href={`?operationOffset=${Math.max(0, opOffset - 50)}&historyOffset=${historyOffset}`}
+              href={pageHref(
+                { operationOffset: String(Math.max(0, opOffset - 50)) },
+                "operations-title",
+              )}
             >
               Etapas anteriores
             </Link>
           ) : null}
-          {ops.length === 50 ? (
+          {!search.focusOperation && ops.length === 50 ? (
             <Link
-              href={`?operationOffset=${opOffset + 50}&historyOffset=${historyOffset}`}
+              href={pageHref(
+                { operationOffset: String(opOffset + 50) },
+                "operations-title",
+              )}
             >
               Próximas etapas
             </Link>
@@ -501,22 +692,21 @@ export default async function OrderPage({
       </section>
       {management ? (
         <section className="workspace-card">
-          <h2>Saldos e entregas</h2>
+          <h2 id="balances-title">Quantidades e entregas por item</h2>
           {balances.map((b) => (
-            <article key={b.item_id} className="workspace-card">
-              <h3>{items.find((i) => i.id === b.item_id)?.description}</h3>
-              <p>
-                Plano original {q(b.planned_quantity)} {b.unit} · Acordado{" "}
-                {q(b.agreed_quantity)}
-              </p>
-              <p>
-                Boa final {q(b.final_good_quantity)} · Pronta{" "}
-                {q(b.ready_quantity)} · Entregue {q(b.delivered_quantity)}
-              </p>
-              <p>
-                Perdas no processo {q(b.processing_loss_quantity)} · Perdas
-                finais {q(b.final_loss_quantity)}
-              </p>
+            <article
+              key={b.item_id}
+              id={`balance-${b.item_id}`}
+              aria-label={`Quantidades e entregas de ${b.description}`}
+              className="textile-item"
+            >
+              <h3>{b.description}</h3>
+              <TextileItemQuantities
+                item={{ id: b.item_id, description: b.description }}
+                balance={b}
+                active={open}
+                current={current}
+              />
               {final &&
               ["IN_PROGRESS", "READY_FOR_DELIVERY"].includes(order.status) ? (
                 <CommandForm
@@ -540,7 +730,19 @@ export default async function OrderPage({
                     required
                     inputMode="decimal"
                   />
-                  <button>Registrar entrega parcial ou total</button>
+                  <p>
+                    Limite desta entrega: {q(deliveryLimit(b))} {b.unit}. A
+                    conferência final será feita ao registrar.
+                  </p>
+                  <button disabled={quantityUnits(deliveryLimit(b)) === 0n}>
+                    Registrar entrega parcial ou total
+                  </button>
+                  {quantityUnits(deliveryLimit(b)) === 0n ? (
+                    <p>
+                      Confira a produção boa e o restante do combinado antes de
+                      registrar outra entrega.
+                    </p>
+                  ) : null}
                 </CommandForm>
               ) : null}
               {final &&
@@ -647,7 +849,7 @@ export default async function OrderPage({
         </section>
       ) : null}
       <section className="workspace-card">
-        <h2>Arquivos e evidências</h2>
+        <h2 id="textile-files-title">Arquivos e evidências</h2>
         {open ? (
           <TextileUpload
             slug={org.slug}
@@ -694,13 +896,16 @@ export default async function OrderPage({
         </ul>
       </section>
       <section className="workspace-card">
-        <h2>Histórico de quantidades</h2>
+        <h2 id="quantity-history-title">Histórico de quantidades</h2>
+        {!history.length ? (
+          <p>Nenhum apontamento disponível neste recorte.</p>
+        ) : null}
         <ol className="quote-items">
-          {history.map((e) => (
+          {history.slice(0, 25).map((e) => (
             <li key={e.id}>
-              {quantityKindLabel(e.kind)} · {q(e.quantity)}
+              {quantityKindLabel(e.kind)} · {q(e.quantity)} {e.unit}
               {e.kind !== "COMPENSATION"
-                ? ` · efetivo ${q(e.effective_quantity)}`
+                ? ` · efetivo ${q(e.effective_quantity)} ${e.unit}`
                 : ""}
               <p>
                 {items.find((i) => i.id === e.item_id)?.description} ·{" "}
@@ -708,7 +913,11 @@ export default async function OrderPage({
                   timeZone: org.timezone,
                 })}
               </p>
+              <p>Etapa: {e.operation_name}</p>
               {e.reason ? <p>{e.reason}</p> : null}
+              <Link href={quantityEventHref(current, e.id)}>
+                Abrir registro e correções
+              </Link>
             </li>
           ))}
         </ol>
@@ -725,21 +934,41 @@ export default async function OrderPage({
               version: e.operation_version,
               kind: e.kind,
               quantity: e.effective_quantity,
+              unit: e.unit,
             }))}
+            highlightedRow={
+              correctionOrigin && correctionOrigin.kind !== "COMPENSATION"
+                ? {
+                    id: correctionOrigin.id,
+                    itemId: correctionOrigin.item_id,
+                    operationId: correctionOrigin.operation_id,
+                    version: correctionOrigin.operation_version,
+                    kind: correctionOrigin.kind,
+                    quantity: correctionOrigin.effective_quantity,
+                    unit: correctionOrigin.unit,
+                  }
+                : undefined
+            }
             initialOffset={0}
           />
         ) : null}
         <nav aria-label="Paginação do histórico">
           {historyOffset > 0 ? (
             <Link
-              href={`?historyOffset=${Math.max(0, historyOffset - 100)}&operationOffset=${opOffset}`}
+              href={pageHref(
+                { historyOffset: String(Math.max(0, historyOffset - 25)) },
+                "quantity-history-title",
+              )}
             >
               Histórico anterior
             </Link>
           ) : null}
-          {history.length === 100 ? (
+          {history.length > 25 ? (
             <Link
-              href={`?historyOffset=${historyOffset + 100}&operationOffset=${opOffset}`}
+              href={pageHref(
+                { historyOffset: String(historyOffset + 25) },
+                "quantity-history-title",
+              )}
             >
               Mais histórico
             </Link>

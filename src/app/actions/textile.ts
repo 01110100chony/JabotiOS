@@ -1,5 +1,6 @@
 "use server";
 import { finishFormAction } from "./form-result";
+import { textileCorrectionReview } from "@/server/execution/textile-readiness";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -112,6 +113,8 @@ async function mutate(
   }
   revalidatePath(`/o/${c.org.slug}/orders`);
   revalidatePath(`/o/${c.org.slug}/orders/${result.orderId}`);
+  revalidatePath(`/o/${c.org.slug}`);
+  revalidatePath(`/o/${c.org.slug}/attention`);
   return finishFormAction(`/o/${c.org.slug}/orders/${result.orderId}`);
 }
 function item(form: FormData) {
@@ -327,6 +330,7 @@ export async function correctionCandidatesAction(form: FormData) {
         version: e.operation_version,
         kind: e.kind,
         quantity: e.effective_quantity,
+        unit: e.unit,
       })),
     };
   } catch (e) {
@@ -423,6 +427,8 @@ export async function compensateQuantityAction(form: FormData) {
     });
     revalidatePath(c.back);
     revalidatePath(`/o/${c.org.slug}/orders`);
+    revalidatePath(`/o/${c.org.slug}`);
+    revalidatePath(`/o/${c.org.slug}/attention`);
     return { ok: true as const };
   } catch (e) {
     return { ok: false as const, error: errorCode(e) };
@@ -592,4 +598,38 @@ export async function discardTextileReservationAction(form: FormData) {
     redirect(`${c.back}?error=${errorCode(e)}`);
   }
   redirect(c.back);
+}
+
+export async function reviewTextileCorrectionAction(form: FormData) {
+  const c = await context(form);
+  try {
+    const parsed: unknown = JSON.parse(field(form, "selectedEventIds"));
+    if (!Array.isArray(parsed)) throw Error("INVALID_COMPENSATION_ORIGIN");
+    const eventIds: string[] = [];
+    for (const entry of parsed) {
+      if (typeof entry !== "string") throw Error("INVALID_COMPENSATION_ORIGIN");
+      eventIds.push(entry);
+    }
+    const review = await textileCorrectionReview(c.pool, {
+      ...c.identity,
+      orderId: field(form, "orderId"),
+      eventIds,
+    });
+    if (!review) return { ok: false as const, error: "ORDER_NOT_FOUND" };
+    return {
+      ok: true as const,
+      firstVersion: review.firstVersion,
+      rows: review.rows.map((e) => ({
+        id: e.id,
+        itemId: e.item_id,
+        operationId: e.operation_id,
+        version: e.operation_version,
+        kind: e.kind,
+        quantity: e.effective_quantity,
+        unit: e.unit,
+      })),
+    };
+  } catch (error) {
+    return { ok: false as const, error: errorCode(error) };
+  }
 }

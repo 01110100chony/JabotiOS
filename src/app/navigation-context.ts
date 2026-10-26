@@ -27,6 +27,13 @@ const queryKeys = new Set([
   "allocationOffset",
   "operationOffset",
   "historyOffset",
+  "quantityItem",
+  "quantityOperation",
+  "quantityFilter",
+  "quantityCursor",
+  "quantityEvent",
+  "eventCursor",
+  "focusOperation",
   "returnTo",
 ]);
 const transientKeys = new Set([

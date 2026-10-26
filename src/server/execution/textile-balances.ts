@@ -40,6 +40,17 @@ export function quantityUnits(value: string): bigint {
     (BigInt(whole ?? "0") * 1000000n + BigInt(fraction.padEnd(6, "0")))
   );
 }
+/** Exact decimal transport for derived advisory quantities; no rounding. */
+export function quantityText(units: bigint): string {
+  const negative = units < 0n,
+    absolute = negative ? -units : units;
+  return (
+    (negative ? "-" : "") +
+    (absolute / 1000000n).toString() +
+    "." +
+    (absolute % 1000000n).toString().padStart(6, "0")
+  );
+}
 export async function readOperationBalances(
   c: PoolClient,
   operationId: string,

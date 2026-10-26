@@ -3387,3 +3387,127 @@ a.badge,
 .work-next p {
   font-size: 0.875rem;
 }
+
+/* Per-item quantities keep units and provenance together. */
+.textile-next p,
+.textile-next li,
+.textile-composition p,
+.textile-quantity-summary p,
+.operation-quantities p,
+.textile-requirements p {
+  font-size: 0.875rem;
+}
+.textile-item,
+.textile-operation {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.textile-operation + .textile-operation {
+  margin-top: 1rem;
+}
+.quantity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.8rem 1.25rem;
+  margin-block: 1rem;
+}
+.quantity-grid > div {
+  border-bottom: 1px solid var(--border);
+  padding-block: 0.5rem;
+  min-width: 0;
+}
+.quantity-grid dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.quantity-grid dd {
+  margin: 0.25rem 0 0;
+  font-weight: 650;
+  font-size: 1rem;
+}
+.quantity-grid a,
+.quantity-facts a,
+.quantity-filter a,
+.textile-composition > a,
+.textile-requirements a,
+.textile-closure-check a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.quantity-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+}
+.quantity-filter [aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+.quantity-facts {
+  list-style: none;
+  padding: 0;
+}
+.quantity-facts > li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.quantity-facts p {
+  margin-block: 0.35rem;
+}
+.quantity-facts a + a {
+  margin-inline-start: 1rem;
+}
+.quantity-origin,
+.quantity-equations,
+.textile-closure-check {
+  margin-block: 1.25rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.operation-quantity-details > summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 0.6rem;
+  color: var(--forest);
+  font-weight: 600;
+}
+.textile-composition {
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+}
+.textile-requirements ul {
+  padding-inline-start: 1.2rem;
+}
+@media (max-width: 390px) {
+  .quantity-facts a {
+    display: flex;
+  }
+  .quantity-facts a + a {
+    margin-inline-start: 0;
+  }
+}
+
+.textile-operation[id],
+.textile-item[id],
+#order-controls,
+#quantity-history-title,
+#balances-title,
+#quantity-corrections {
+  scroll-margin-top: 6rem;
+}
+.correction-review {
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+  margin-block: 1rem;
+}

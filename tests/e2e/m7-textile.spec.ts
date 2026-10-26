@@ -15,7 +15,9 @@ async function login(page: Page, email: string) {
   await expect(page).toHaveURL(/\/organizations/u, { timeout: 15000 });
 }
 async function point(op: Locator, kind: string, quantity: string) {
-  const before = await op.getByText(/entrada/u).textContent();
+  const before = await op
+    .getByRole("group", { name: /^Quantidades de /u })
+    .textContent();
   await op
     .getByLabel("Tipo de apontamento", { exact: true })
     .selectOption(kind);
@@ -25,7 +27,9 @@ async function point(op: Locator, kind: string, quantity: string) {
   await op
     .getByRole("button", { name: "Registrar apontamento", exact: true })
     .click();
-  await expect(op.getByText(/entrada/u)).not.toHaveText(before ?? "", {
+  await expect(
+    op.getByRole("group", { name: /^Quantidades de /u }),
+  ).not.toHaveText(before ?? "", {
     timeout: 15000,
   });
 }
@@ -107,7 +111,7 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
     await worker.goto(path);
     await expect(worker.getByRole("article")).toHaveCount(1);
     await expect(
-      worker.getByRole("heading", { name: "Saldos e entregas" }),
+      worker.getByRole("heading", { name: "Quantidades e entregas por item" }),
     ).toHaveCount(0);
     const own = worker.getByRole("article", {
       name: "Etapa 1: Corte",
@@ -182,7 +186,19 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
     if (!fileUrl) throw Error("FILE_MISSING");
     expect((await worker.request.get(fileUrl)).ok()).toBe(true);
     await page.reload();
-    await expect(first.getByText(/entrada 10 UN.*boa 9/u)).toBeVisible();
+    await first.getByText("Quantidades desta etapa", { exact: true }).click();
+    await expect(
+      first.getByRole("link", {
+        name: "Ver composição: Entrada calculada da etapa · 10 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      first.getByRole("link", {
+        name: "Ver composição: Boa nesta etapa · 9 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
     await last
       .getByRole("button", { name: "Iniciar etapa", exact: true })
       .click();
@@ -200,7 +216,15 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
       .getByRole("button", { name: "Confirmar redução de escopo" })
       .click();
     await expect(
-      page.getByText(/Plano original 10 UN.*Acordado 9/u),
+      page
+        .getByRole("article", {
+          name: "Quantidades e entregas de Camisetas",
+          exact: true,
+        })
+        .getByRole("link", {
+          name: "Ver composição: Combinado atual · 9 UN",
+          exact: true,
+        }),
     ).toBeVisible({ timeout: 15000 });
     await page
       .getByRole("button", { name: "Marcar pronta para entrega" })
@@ -212,9 +236,28 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
     await page
       .getByRole("button", { name: "Registrar entrega parcial ou total" })
       .click();
+    const quantities = page.getByRole("article", {
+      name: "Quantidades e entregas de Camisetas",
+      exact: true,
+    });
     await expect(
-      page.getByText(/Boa final 9.*Pronta 5.*Entregue 4/u),
-    ).toBeVisible({ timeout: 15000 });
+      quantities.getByRole("link", {
+        name: "Ver composição: Produção final boa · 9 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      quantities.getByRole("link", {
+        name: "Ver composição: Disponível para entregar · 5 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      quantities.getByRole("link", {
+        name: "Ver composição: Já entregue · 4 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
     await expect(page.locator("header")).toContainText("Pronta para entrega");
     await page
       .getByRole("button", { name: "Concluir entrega da ordem" })
@@ -227,8 +270,17 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
       .getByRole("button", { name: "Registrar entrega parcial ou total" })
       .click();
     await expect(
-      page.getByText(/Boa final 9.*Pronta 0.*Entregue 9/u),
-    ).toBeVisible({ timeout: 15000 });
+      quantities.getByRole("link", {
+        name: "Ver composição: Disponível para entregar · 0 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      quantities.getByRole("link", {
+        name: "Ver composição: Já entregue · 9 UN",
+        exact: true,
+      }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: "Concluir entrega da ordem" })
       .click();
@@ -304,9 +356,10 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
         .getByRole("button", { name: "Aplicar correções selecionadas" })
         .click();
       await expect(
-        page.getByText(
-          new RegExp(`Plano original 10 UN.*Acordado ${8 - i}`, "u"),
-        ),
+        quantities.getByRole("link", {
+          name: `Ver composição: Combinado atual · ${8 - i} UN`,
+          exact: true,
+        }),
       ).toBeVisible({ timeout: 15000 });
       await expect(page.locator("header")).toContainText("Entregue");
       await expect(

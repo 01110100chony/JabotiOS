@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import {
   correctionCandidatesAction,
   compensateQuantityAction,
+  reviewTextileCorrectionAction,
 } from "@/app/actions/textile";
 import {
   quantityKindLabel,
-  formatQuantity,
+  displayQuantity as formatQuantity,
   TextileError,
 } from "./textile-controls";
 type Candidate = {
@@ -17,6 +18,7 @@ type Candidate = {
   version: string;
   kind: string;
   quantity: string;
+  unit: string;
 };
 export function TextileCorrections({
   slug,
@@ -25,6 +27,7 @@ export function TextileCorrections({
   items,
   initialRows,
   initialOffset,
+  highlightedRow,
 }: {
   slug: string;
   orderId: string;
@@ -32,6 +35,7 @@ export function TextileCorrections({
   items: { id: string; description: string }[];
   initialRows: Candidate[];
   initialOffset: number;
+  highlightedRow?: Candidate | undefined;
 }) {
   const router = useRouter(),
     [rows, setRows] = useState(initialRows),
@@ -43,8 +47,19 @@ export function TextileCorrections({
     [scopeVersion, setScopeVersion] = useState(firstVersion);
   const [refreshing, startRefresh] = useTransition();
   const [uncertain, setUncertain] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const errorFeedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error || uncertain) errorFeedback.current?.focus();
+  }, [error, uncertain]);
   const pendingPayload = useRef<FormData | null>(null);
-  const blocked = busy || refreshing || uncertain;
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewed, setReviewed] = useState<Candidate[] | null>(null);
+  const [reviewedScope, setReviewedScope] = useState("");
+  const [reviewError, setReviewError] = useState("");
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
+  const correctionForm = useRef<HTMLFormElement>(null);
+  const blocked = busy || refreshing || uncertain || reviewing;
   const disclosure = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (!selected.length) {
@@ -78,6 +93,9 @@ export function TextileCorrections({
     }
   }
   function select(row: Candidate) {
+    setConfirmed(false);
+    setReviewed(null);
+    setReviewConfirmed(false);
     if (selected.length >= 100) {
       setError("CORRECTION_BATCH_LIMIT");
       return;
@@ -96,8 +114,70 @@ export function TextileCorrections({
     }
     setSelected([...selected, row]);
   }
+  async function reviewSelection() {
+    if (blocked || !selected.length) return;
+    setReviewing(true);
+    setReviewError("");
+    setReviewed(null);
+    try {
+      const form = identity(crypto.randomUUID());
+      form.set(
+        "selectedEventIds",
+        JSON.stringify(selected.map((row) => row.id)),
+      );
+      const result = await reviewTextileCorrectionAction(form);
+      if (!result.ok) {
+        setReviewError(
+          "Não foi possível consultar os registros atuais no seu acesso. Seu preenchimento foi preservado.",
+        );
+        return;
+      }
+      if (
+        selected.some((old) => !result.rows.some((row) => row.id === old.id))
+      ) {
+        setReviewError(
+          "Um registro selecionado não está disponível para revisão. Confira a origem e a sua autorização.",
+        );
+        return;
+      }
+      setReviewed(result.rows);
+      setReviewedScope(result.firstVersion);
+    } catch {
+      setReviewError(
+        "Não foi possível carregar os fatos atuais. Seu preenchimento foi preservado.",
+      );
+    } finally {
+      setReviewing(false);
+    }
+  }
+  function useReviewed() {
+    if (!reviewed || blocked) return;
+    const next: Candidate[] = [];
+    for (const old of selected) {
+      const current = reviewed.find((row) => row.id === old.id);
+      if (!current || /^0(?:\.0+)?$/u.test(current.quantity)) {
+        setReviewError(
+          "Há um registro sem saldo corrigível. Confira-o e remova-o da seleção antes de continuar.",
+        );
+        return;
+      }
+      next.push(current);
+    }
+    // A confirmed conflict wrote no receipt. Explicit review starts a new request;
+    // uncertain results keep the original frozen payload and cannot use this path.
+    pendingPayload.current = null;
+    setSelected(next);
+    setScopeVersion(reviewedScope);
+    setOperationId(crypto.randomUUID());
+    setReviewed(null);
+    setReviewError("");
+    setError(undefined);
+    setReviewConfirmed(true);
+  }
+
   async function submit(form: FormData) {
     if (busy || refreshing) return;
+    setConfirmed(false);
     setBusy(true);
     setError(undefined);
     try {
@@ -107,6 +187,10 @@ export function TextileCorrections({
       pendingPayload.current = null;
       setUncertain(false);
       if (r.ok) {
+        setConfirmed(true);
+        correctionForm.current?.reset();
+        setReviewed(null);
+        setReviewConfirmed(false);
         setSelected([]);
         setOperationId("");
         if (disclosure.current) disclosure.current.open = false;
@@ -119,67 +203,129 @@ export function TextileCorrections({
     }
   }
   return (
-    <details ref={disclosure}>
-      <summary>Corrigir erros de registro</summary>
-      <p>
-        Selecione os fatos e as dependências na mesma correção. A seleção
-        permanece ao mudar a página abaixo. Os originais ficam preservados.
-        Correção de entrega exige evidência do erro de registro e não registra
-        devolução física.
-      </p>
-      <TextileError code={error} />
-      {refreshing ? <p role="status">Atualizando fatos da ordem…</p> : null}
-      {uncertain ? (
-        <p role="alert">
-          Não foi possível confirmar o resultado. Confira o histórico e repita
-          esta mesma operação.
+    <>
+      {confirmed ? (
+        <p role="status" className="success-message">
+          Correção registrada. Os originais foram preservados.
         </p>
       ) : null}
-      <ol className="quote-items">
-        {rows
-          .filter(
-            (e) =>
-              e.kind !== "COMPENSATION" && !/^0(?:\.0+)?$/u.test(e.quantity),
+      <details ref={disclosure} id="quantity-corrections">
+        <summary>Corrigir erros de registro</summary>
+        <p>
+          Selecione os fatos e as dependências na mesma correção. A seleção
+          permanece ao mudar a página abaixo. Os originais ficam preservados.
+          Correção de entrega exige evidência do erro de registro e não registra
+          devolução física.
+        </p>
+        <div ref={errorFeedback} tabIndex={-1}>
+          <TextileError code={error} />
+          {uncertain ? (
+            <p role="alert">
+              Não foi possível confirmar o resultado. Confira o histórico e
+              repita esta mesma operação.
+            </p>
+          ) : null}
+        </div>
+        {refreshing ? <p role="status">Atualizando fatos da ordem…</p> : null}
+        <ol className="quote-items">
+          {(highlightedRow
+            ? [
+                highlightedRow,
+                ...rows.filter((row) => row.id !== highlightedRow.id),
+              ]
+            : rows
           )
-          .map((e) => (
-            <li key={e.id}>
-              {quantityKindLabel(e.kind)} · {formatQuantity(e.quantity)} ·{" "}
-              {items.find((i) => i.id === e.itemId)?.description}
-              <button
-                type="button"
-                disabled={blocked || selected.some((s) => s.id === e.id)}
-                onClick={() => select(e)}
-              >
-                Adicionar à correção
-              </button>
-            </li>
-          ))}
-      </ol>
-      <nav aria-label="Páginas de fatos para correção">
-        <button
-          type="button"
-          disabled={blocked || offset === 0}
-          onClick={() => page(Math.max(0, offset - 100))}
-        >
-          Fatos anteriores
-        </button>
-        <button
-          type="button"
-          disabled={blocked || rows.length < 100}
-          onClick={() => page(offset + 100)}
-        >
-          Mais fatos
-        </button>
-      </nav>
-      {selected.length ? (
+            .filter(
+              (e) =>
+                e.kind !== "COMPENSATION" && !/^0(?:\.0+)?$/u.test(e.quantity),
+            )
+            .map((e) => (
+              <li key={e.id}>
+                {quantityKindLabel(e.kind)} · {formatQuantity(e.quantity)}{" "}
+                {e.unit} · {items.find((i) => i.id === e.itemId)?.description}
+                <button
+                  type="button"
+                  disabled={blocked || selected.some((s) => s.id === e.id)}
+                  onClick={() => select(e)}
+                >
+                  Adicionar à correção
+                </button>
+              </li>
+            ))}
+        </ol>
+        <nav aria-label="Páginas de fatos para correção">
+          <button type="button" disabled={blocked} onClick={() => page(offset)}>
+            Atualizar lista de fatos
+          </button>
+          <button
+            type="button"
+            disabled={blocked || offset === 0}
+            onClick={() => page(Math.max(0, offset - 100))}
+          >
+            Fatos anteriores
+          </button>
+          <button
+            type="button"
+            disabled={blocked || rows.length < 100}
+            onClick={() => page(offset + 100)}
+          >
+            Mais fatos
+          </button>
+        </nav>
+        {error === "STALE_VERSION" && !uncertain ? (
+          <div className="correction-review">
+            <p>
+              Confira os saldos atuais antes de preparar uma nova tentativa. Os
+              campos preenchidos permanecem disponíveis.
+            </p>
+            <button
+              type="button"
+              disabled={blocked || !selected.length}
+              onClick={() => void reviewSelection()}
+            >
+              Revisar fatos atualizados
+            </button>
+            {reviewing ? (
+              <p role="status">Consultando os registros atuais…</p>
+            ) : null}
+            {reviewError ? <p role="alert">{reviewError}</p> : null}
+            {reviewed ? (
+              <>
+                <ul>
+                  {reviewed.map((row) => (
+                    <li key={row.id}>
+                      {quantityKindLabel(row.kind)} · saldo corrigível atual:{" "}
+                      {formatQuantity(row.quantity)} {row.unit}
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" disabled={blocked} onClick={useReviewed}>
+                  Usar dados revisados nesta correção
+                </button>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+        {reviewConfirmed ? (
+          <p role="status">
+            Dados revisados. Confira os campos e envie a nova operação quando
+            estiver pronto.
+          </p>
+        ) : null}
         <form
+          ref={correctionForm}
+          hidden={!selected.length}
+          aria-label="Correção dos registros"
           onSubmit={(event) => {
             event.preventDefault();
             void submit(new FormData(event.currentTarget));
           }}
           className="stack-form"
         >
-          <fieldset className="command-fields" disabled={blocked}>
+          <fieldset
+            className="command-fields"
+            disabled={blocked || !selected.length}
+          >
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="orderId" value={orderId} />
             <input type="hidden" name="clientOperationId" value={operationId} />
@@ -196,7 +342,7 @@ export function TextileCorrections({
                 <legend>
                   {quantityKindLabel(e.kind)} ·{" "}
                   {items.find((i) => i.id === e.itemId)?.description} · saldo{" "}
-                  {formatQuantity(e.quantity)}
+                  {formatQuantity(e.quantity)} {e.unit}
                 </legend>
                 <label htmlFor={`correction-${e.id}`}>
                   Quantidade a compensar
@@ -281,9 +427,8 @@ export function TextileCorrections({
             </button>
           ) : null}
         </form>
-      ) : (
-        <p>Nenhum fato selecionado.</p>
-      )}
-    </details>
+        {!selected.length ? <p>Nenhum fato selecionado.</p> : null}
+      </details>
+    </>
   );
 }
