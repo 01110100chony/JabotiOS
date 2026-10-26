@@ -66,6 +66,7 @@ export function CommandForm({
 }) {
   const router = useRouter();
   const formElement = useRef<HTMLFormElement>(null);
+  const errorFeedback = useRef<HTMLParagraphElement>(null);
   const uncertainPayload = useRef<FormData | null>(null);
   const [confirmedKey, setConfirmedKey] = useState<string>();
   const [state, submit] = useActionState(
@@ -92,6 +93,9 @@ export function CommandForm({
     undefined,
   );
   useEffect(() => {
+    if (state?.error) errorFeedback.current?.focus();
+  }, [state]);
+  useEffect(() => {
     if (state?.nextOperationId && state.redirectTo) {
       formElement.current?.dispatchEvent(
         new CustomEvent("jabotios:form-success", { bubbles: true }),
@@ -116,11 +120,21 @@ export function CommandForm({
       onReset={(event) => event.preventDefault()}
     >
       {state?.error ? (
-        <p role="alert">
+        <p
+          role="alert"
+          ref={errorFeedback}
+          tabIndex={-1}
+          className="error-message"
+        >
           {messages[state.error] ??
             (state.error === "UNCERTAIN_RESULT"
               ? "Não foi possível confirmar o resultado. Confira o histórico e tente novamente com esta mesma operação."
               : "Não foi possível concluir. Confira os dados e tente novamente.")}
+        </p>
+      ) : null}
+      {state?.nextOperationId && !state.error ? (
+        <p role="status" className="command-success">
+          Operação concluída. Os dados foram atualizados.
         </p>
       ) : null}
       <CommandIdentity.Provider value={confirmedKey}>

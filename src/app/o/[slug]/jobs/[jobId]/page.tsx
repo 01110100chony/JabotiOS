@@ -1,3 +1,5 @@
+import { fieldReadiness } from "@/server/execution/field-readiness";
+import { FieldReadinessPanel } from "@/app/components/field-readiness";
 import { CommandForm } from "@/app/components/command-form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -48,6 +50,7 @@ import {
   FieldHidden,
   fieldStatusLabel,
   fieldErrorMessage,
+  fieldMessages,
 } from "@/app/components/field-controls";
 import { civilInput } from "@/app/actions/quote-input";
 import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
@@ -81,6 +84,7 @@ export default async function JobPage({
     contacts,
     materials,
     attachments,
+    readiness,
   ] = await Promise.all([
     assignedVisits(pool, { ...identity, jobId }),
     jobChecklist(pool, { ...identity, jobId }),
@@ -90,6 +94,9 @@ export default async function JobPage({
     assignedOperationalContacts(pool, identity, job.customer_id),
     jobMaterials(pool, { ...identity, jobId }),
     authorizedAggregateAttachments(pool, { ...identity, jobId }),
+    management && open
+      ? fieldReadiness(pool, { ...identity, jobId })
+      : Promise.resolve(null),
   ]);
   const visitAssignments = await Promise.all(
       visits.map((v) => visitTeam(pool, { ...identity, visitId: v.id })),
@@ -123,15 +130,18 @@ export default async function JobPage({
           </Link>
         ) : null}
         <Link href={`/o/${org.slug}/calendar`}>Agenda</Link>
-        <Link href={`/o/${org.slug}/jobs?customer=${job.customer_id}`}>
-          Histórico do cliente
-        </Link>
+        {management ? (
+          <Link href={`/o/${org.slug}/customers/${job.customer_id}`}>
+            Contexto do cliente
+          </Link>
+        ) : null}
       </nav>
       {error ? (
         <p role="alert" className="error-message">
           {error}
         </p>
       ) : null}
+      {readiness ? <FieldReadinessPanel readiness={readiness} /> : null}
       <section className="workspace-card">
         <h2>Atendimento</h2>
         <p>{customer?.display_name}</p>
@@ -151,7 +161,7 @@ export default async function JobPage({
           <h2 id="job-controls">Controle do serviço</h2>
           {job.status === "DRAFT" ? (
             <CommandForm
-              messages={{}}
+              messages={fieldMessages}
               action={prepareJobAction}
               className="stack-form"
             >
@@ -172,7 +182,7 @@ export default async function JobPage({
             </CommandForm>
           ) : null}
           {job.status === "READY" || job.status === "ON_HOLD" ? (
-            <CommandForm messages={{}} action={startJobAction}>
+            <CommandForm messages={fieldMessages} action={startJobAction}>
               <FieldHidden
                 slug={org.slug}
                 jobId={job.id}
@@ -187,7 +197,7 @@ export default async function JobPage({
           ) : null}
           {job.status === "READY" || job.status === "IN_PROGRESS" ? (
             <CommandForm
-              messages={{}}
+              messages={fieldMessages}
               action={holdJobAction}
               className="inline-form"
             >
@@ -216,7 +226,10 @@ export default async function JobPage({
             <div className="action-row" key={a.id}>
               <span>{label(a.membership_id)}</span>
               {management ? (
-                <CommandForm messages={{}} action={revokeJobAssignmentAction}>
+                <CommandForm
+                  messages={fieldMessages}
+                  action={revokeJobAssignmentAction}
+                >
                   <FieldHidden
                     slug={org.slug}
                     jobId={job.id}
@@ -232,7 +245,7 @@ export default async function JobPage({
           ))}
         {management && open ? (
           <CommandForm
-            messages={{}}
+            messages={fieldMessages}
             action={assignJobAction}
             className="inline-form"
           >
@@ -264,6 +277,7 @@ export default async function JobPage({
           {visits.map((v, index) => (
             <article
               key={v.id}
+              id={`visit-${v.id}`}
               className="entity-card"
               aria-label={`Visita ${index + 1}`}
             >
@@ -285,7 +299,7 @@ export default async function JobPage({
                     <span>{label(a.membership_id)}</span>
                     {management ? (
                       <CommandForm
-                        messages={{}}
+                        messages={fieldMessages}
                         action={revokeVisitAssignmentAction}
                       >
                         <FieldHidden
@@ -306,7 +320,7 @@ export default async function JobPage({
               open &&
               (v.status === "SCHEDULED" || v.status === "IN_PROGRESS") ? (
                 <CommandForm
-                  messages={{}}
+                  messages={fieldMessages}
                   action={assignVisitAction}
                   className="inline-form"
                 >
@@ -331,7 +345,7 @@ export default async function JobPage({
               ) : null}
               {job.status === "IN_PROGRESS" && v.status === "SCHEDULED" ? (
                 <CommandForm
-                  messages={{}}
+                  messages={fieldMessages}
                   action={startVisitAction}
                   className="stack-form"
                 >
@@ -352,7 +366,7 @@ export default async function JobPage({
               ) : null}
               {job.status === "IN_PROGRESS" && v.status === "IN_PROGRESS" ? (
                 <CommandForm
-                  messages={{}}
+                  messages={fieldMessages}
                   action={completeVisitAction}
                   className="stack-form"
                 >
@@ -376,7 +390,7 @@ export default async function JobPage({
                 <details>
                   <summary>Reagendar ou encerrar agendamento</summary>
                   <CommandForm
-                    messages={{}}
+                    messages={fieldMessages}
                     action={rescheduleVisitAction}
                     className="stack-form"
                   >
@@ -422,7 +436,7 @@ export default async function JobPage({
                     <button>Reagendar visita</button>
                   </CommandForm>
                   <CommandForm
-                    messages={{}}
+                    messages={fieldMessages}
                     action={markNoShowAction}
                     className="inline-form"
                   >
@@ -442,7 +456,7 @@ export default async function JobPage({
                     <button>Registrar ausência</button>
                   </CommandForm>
                   <CommandForm
-                    messages={{}}
+                    messages={fieldMessages}
                     action={cancelVisitAction}
                     className="inline-form"
                   >
@@ -472,7 +486,7 @@ export default async function JobPage({
         </div>
         {management && open ? (
           <CommandForm
-            messages={{}}
+            messages={fieldMessages}
             action={scheduleVisitAction}
             className="stack-form"
             aria-label="Agendar visita"
@@ -510,13 +524,13 @@ export default async function JobPage({
         <h2 id="checklist-title">Checklist</h2>
         <ul className="entity-list">
           {checklist.map((c) => (
-            <li key={c.id} className="entity-card">
+            <li key={c.id} id={`checklist-${c.id}`} className="entity-card">
               {c.done ? "Feito" : "Pendente"}: {c.label}
               {c.required ? " · Obrigatório" : ""}
               {c.visit_id ? " · Da visita" : " · Do serviço"}
               {open ? (
                 <CommandForm
-                  messages={{}}
+                  messages={fieldMessages}
                   action={
                     c.done ? undoChecklistAction : completeChecklistAction
                   }
@@ -545,7 +559,7 @@ export default async function JobPage({
         </ul>
         {management && job.status === "DRAFT" ? (
           <CommandForm
-            messages={{}}
+            messages={fieldMessages}
             action={instantiateChecklistAction}
             className="stack-form"
           >
@@ -587,7 +601,7 @@ export default async function JobPage({
               {m.void_reason ? <p>{m.void_reason}</p> : null}
               {!m.voided_at ? (
                 <CommandForm
-                  messages={{}}
+                  messages={fieldMessages}
                   action={voidMaterialAction}
                   className="stack-form"
                 >
@@ -614,7 +628,7 @@ export default async function JobPage({
         </ul>
         {open ? (
           <CommandForm
-            messages={{}}
+            messages={fieldMessages}
             action={recordMaterialAction}
             className="stack-form"
           >
@@ -711,7 +725,7 @@ export default async function JobPage({
               )}
               {a.status === "PENDING" && (management || a.purpose !== "PDF") ? (
                 <CommandForm
-                  messages={{}}
+                  messages={fieldMessages}
                   action={discardFieldReservationAction}
                 >
                   <FieldHidden
@@ -745,7 +759,7 @@ export default async function JobPage({
           />
         ) : null}
         {management ? (
-          <CommandForm messages={{}} action={generateJobPdfAction}>
+          <CommandForm messages={fieldMessages} action={generateJobPdfAction}>
             <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
             <button>Gerar ordem de serviço PDF</button>
             <p>
@@ -760,7 +774,7 @@ export default async function JobPage({
           <h2 id="completion-title">Fechamento e retorno</h2>
           {job.status === "IN_PROGRESS" ? (
             <CommandForm
-              messages={{}}
+              messages={fieldMessages}
               action={completeJobAction}
               className="stack-form"
             >
@@ -785,7 +799,7 @@ export default async function JobPage({
           ) : null}
           {open ? (
             <CommandForm
-              messages={{}}
+              messages={fieldMessages}
               action={cancelJobAction}
               className="stack-form"
             >
@@ -807,7 +821,7 @@ export default async function JobPage({
           ) : null}
           {job.status === "COMPLETED" ? (
             <CommandForm
-              messages={{}}
+              messages={fieldMessages}
               action={returnJobAction}
               className="stack-form"
             >

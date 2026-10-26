@@ -95,6 +95,34 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
   await expect(
     page.getByRole("button", { name: "Iniciar visita", exact: true }),
   ).toHaveCount(2, { timeout: 15000 });
+  const prerequisites = page.getByRole("region", {
+    name: "Conferir antes de concluir",
+  });
+  await expect(prerequisites.getByText(/^Há 2 visita/u)).toBeVisible();
+  await expect(
+    prerequisites.getByText(/^Falta concluir 1 item/u),
+  ).toBeVisible();
+  await expect(
+    prerequisites.getByText(/^Evidências prontas: 0 de 1/u),
+  ).toBeVisible();
+  await page
+    .getByLabel("Registro da entrega", { exact: true })
+    .fill("Conferência preservada após a falha");
+  await page
+    .getByLabel("Confirmo que a entrega operacional foi reconhecida.")
+    .check();
+  await page
+    .getByRole("button", { name: "Concluir serviço", exact: true })
+    .click();
+  const blocked = page.getByText(
+    "Encerre as visitas pendentes antes de concluir o serviço.",
+    { exact: true },
+  );
+  await expect(blocked).toBeVisible();
+  await expect(blocked).toBeFocused();
+  await expect(
+    page.getByLabel("Registro da entrega", { exact: true }),
+  ).toHaveValue("Conferência preservada após a falha");
   const workerContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
     }),
