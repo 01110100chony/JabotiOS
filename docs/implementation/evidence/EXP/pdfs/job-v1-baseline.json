@@ -1,0 +1,13 @@
+{
+  "snapshot": {
+    "templateVersion": "job-v1",
+    "jobId": "8f420fca-8010-49db-b67a-c456202e9183",
+    "jobVersion": "4",
+    "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "issuedAt": "2026-10-17T12:00:00Z",
+    "organizationName": "Serviços Apucarana",
+    "publicNumber": "OS-2026-TEST",
+    "lines": ["Instalação e revisão", "Entrega reconhecida."]
+  },
+  "checksumSha256": "895093c214d70713bbdedc8685595779c07e43f9ec08e5f17d62a50487314312"
+}
