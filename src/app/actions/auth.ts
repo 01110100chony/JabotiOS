@@ -4,16 +4,16 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { ACTIVE_ORGANIZATION_COOKIE } from "@/app/auth-constants";
-import {
-  assertSameOriginAction,
-  verifiedSessionOrNull,
-} from "@/server/auth/session";
+import { assertSameOriginAction } from "@/server/auth/session";
 import { safeInternalPath } from "@/server/auth/redirect";
 import {
   clearLoginAttempts,
   consumeLoginAttempt,
 } from "@/server/auth/rate-limit";
-import { createSupabaseServerClient } from "@/server/auth/supabase";
+import {
+  clearSupabaseSessionCookies,
+  createSupabaseServerClient,
+} from "@/server/auth/supabase";
 
 function normalizedEmail(formData: FormData): string | null {
   const value = formData.get("email");
@@ -60,10 +60,16 @@ export async function loginAction(formData: FormData): Promise<never> {
 export async function logoutAction(): Promise<never> {
   await assertSameOriginAction();
   const supabase = await createSupabaseServerClient();
-  const session = await verifiedSessionOrNull();
-  if (session) await supabase.auth.signOut({ scope: "local" });
-
   const cookieStore = await cookies();
-  cookieStore.delete(ACTIVE_ORGANIZATION_COOKIE);
+  try {
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) console.warn("auth.logout.provider_unavailable");
+  } catch {
+    console.warn("auth.logout.provider_unavailable");
+  } finally {
+    // An expired-session refresh can fail before the SDK removes local storage.
+    await clearSupabaseSessionCookies();
+    cookieStore.delete(ACTIVE_ORGANIZATION_COOKIE);
+  }
   redirect("/login?logged_out=1");
 }
