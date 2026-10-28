@@ -1,5 +1,30 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## Active authorization — SEC hardening (2026-10-28)
+
+- Status: `IN_PROGRESS`; user requested immediate execution of the complete
+  supplied adversarial security/integrity audit and safe corrective prompt.
+- Bounded plan: `docs/audits/HARDENING_EXECUTION_PLAN.md` v1.0; underlying approved
+  implementation plan v1.1-final canonical LF SHA256
+  `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- Starting SHA: `ae9e0a740ed616cbde8772007ddbc6fd0dced4ce`; clean local M14/EXP-07
+  base. Exclusive managed worktree `jabotios-security-hardening/JabotiOS`, branch
+  `codex/jabotios-security-hardening`. All normative identities and plan copies
+  verified with LF canonicalization; 50 tables/63 migrations, 52 FG/44 MC baseline.
+- SEC-00 preflight complete; SEC-A/B/C read-only specialist reviews under §17;
+  coordinator alone writes and runs mutating tests. Prior EXP execution rules
+  describe that completed task and confer no push authorization here.
+- Allowed: confirmed safe P0/P1 and narrowly related small P2 corrections within
+  existing contracts, regression tests, synthetic isolated validation, audit and
+  remediation documents, local atomic commits. No new product milestone.
+- Reserved disposable PostgreSQL namespace `jabotios-security-20261028` port54481;
+  independent E2E64721/64722/app3271 and Storage64821/64822. Inherited resources
+  preserved; verify each destination before any reset or migration.
+- Scheduled duplicate `jabotios-security-integrity-hardening` is PAUSED because
+  the user moved this execution to now. No push/merge/deploy/production/real PSP.
+- Completion requires actual gates, recorded limitations, independent review,
+  both requested deliverables and clean diff. No current PASS claimed.
+
 ## Active authorization — EXP v1.0 (2026-10-26)
 
 - Status: `IN_PROGRESS`; explicit user approval in the current chat on 2026-10-26.
