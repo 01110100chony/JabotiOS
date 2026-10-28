@@ -1,0 +1,605 @@
+{
+  "status": "PASS",
+  "applicationSha": "cefc141455666a04d87ea43958ac44b35a2b05f5",
+  "uniqueMetricContracts": 44,
+  "coverage": [
+    {
+      "id": "MC-001",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-001 principal10000 CREDIT2000 WRITE_OFF1000 gives billed8000, components remain separate",
+          "status": "passed",
+          "durationMs": 2492.1458999999995
+        }
+      ]
+    },
+    {
+      "id": "MC-002",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-analytics.test.ts",
+          "name": "MC-002 MC-004 MC-006 MC-027 MC-028 canonical money survives N:N allocations",
+          "status": "passed",
+          "durationMs": 1489.9265
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-002 historical K and restated duplicate correction differ from T snapshot with explicit bridge",
+          "status": "passed",
+          "durationMs": 2653.6839999999975
+        }
+      ]
+    },
+    {
+      "id": "MC-003",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-003 MC-004 MC-005 refund3000 restoration1000 fee300 are separate facts and fee head supersedes",
+          "status": "passed",
+          "durationMs": 4197.5885
+        }
+      ]
+    },
+    {
+      "id": "MC-004",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-analytics.test.ts",
+          "name": "MC-002 MC-004 MC-006 MC-027 MC-028 canonical money survives N:N allocations",
+          "status": "passed",
+          "durationMs": 1489.9265
+        },
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-004 refund of August payment gives September -3000, October restoration +1000 with no new gross",
+          "status": "passed",
+          "durationMs": 2254.5233
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-003 MC-004 MC-005 refund3000 restoration1000 fee300 are separate facts and fee head supersedes",
+          "status": "passed",
+          "durationMs": 4197.5885
+        }
+      ]
+    },
+    {
+      "id": "MC-005",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-003 MC-004 MC-005 refund3000 restoration1000 fee300 are separate facts and fee head supersedes",
+          "status": "passed",
+          "durationMs": 4197.5885
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-005 missing fee is not zero: known2000 explicit fee0 plus unknown10000 gives coverage1/2",
+          "status": "passed",
+          "durationMs": 2358.8103
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-005 historical fee head uses only observations created AND observed by K",
+          "status": "passed",
+          "durationMs": 4058.962800000001
+        }
+      ]
+    },
+    {
+      "id": "MC-006",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-analytics.test.ts",
+          "name": "MC-002 MC-004 MC-006 MC-027 MC-028 canonical money survives N:N allocations",
+          "status": "passed",
+          "durationMs": 1489.9265
+        },
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-006 negative raw residual is reported instead of clamped to zero",
+          "status": "passed",
+          "durationMs": 1924.955
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-006 payment7000 writeoff1000 leaves2000; refund3000 reopens5000; restoration does not reallocate",
+          "status": "passed",
+          "durationMs": 2972.9117000000006
+        }
+      ]
+    },
+    {
+      "id": "MC-007",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-007 São Paulo midnight inclusive T distinguishes due today from overdue",
+          "status": "passed",
+          "durationMs": 2833.6481000000003
+        }
+      ]
+    },
+    {
+      "id": "MC-008",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-008 writeoff2500 reversal500 gives2000 and never adds received",
+          "status": "passed",
+          "durationMs": 2025.5242000000017
+        }
+      ]
+    },
+    {
+      "id": "MC-009",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-009 independent literal golden = 2",
+          "status": "passed",
+          "durationMs": 2.1098000000001775
+        }
+      ]
+    },
+    {
+      "id": "MC-010",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-010 independent literal golden = 2",
+          "status": "passed",
+          "durationMs": 0.2219000000000051
+        }
+      ]
+    },
+    {
+      "id": "MC-011",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-011 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.13389999999981228
+        }
+      ]
+    },
+    {
+      "id": "MC-012",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-012 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.28230000000030486
+        }
+      ]
+    },
+    {
+      "id": "MC-013",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-013 ten first-sent opportunities mature from40% to60%, revisions never grow denominator",
+          "status": "passed",
+          "durationMs": 1548.3773
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-013 independent literal golden = 50.00",
+          "status": "passed",
+          "durationMs": 0.16039999999975407
+        }
+      ]
+    },
+    {
+      "id": "MC-014",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-014 independent literal golden = 15000",
+          "status": "passed",
+          "durationMs": 0.17330000000038126
+        }
+      ]
+    },
+    {
+      "id": "MC-015",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-015 independent literal golden = 14400.000000",
+          "status": "passed",
+          "durationMs": 0.13610000000016953
+        }
+      ]
+    },
+    {
+      "id": "MC-016",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-016 independent literal golden = 2",
+          "status": "passed",
+          "durationMs": 0.13869999999997162
+        }
+      ]
+    },
+    {
+      "id": "MC-017",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-017 independent literal golden = 3",
+          "status": "passed",
+          "durationMs": 0.31080000000019936
+        }
+      ]
+    },
+    {
+      "id": "MC-018",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-018 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.24809999999979482
+        }
+      ]
+    },
+    {
+      "id": "MC-019",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-019 independent literal golden = 2",
+          "status": "passed",
+          "durationMs": 0.21289999999999054
+        }
+      ]
+    },
+    {
+      "id": "MC-020",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-020 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.10120000000006257
+        }
+      ]
+    },
+    {
+      "id": "MC-021",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-021 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.07420000000001892
+        }
+      ]
+    },
+    {
+      "id": "MC-022",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-022 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.07639999999992142
+        }
+      ]
+    },
+    {
+      "id": "MC-023",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-023 independent literal golden = 172800.000000",
+          "status": "passed",
+          "durationMs": 0.2096999999998843
+        }
+      ]
+    },
+    {
+      "id": "MC-024",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-024 independent literal golden = 14400.000000",
+          "status": "passed",
+          "durationMs": 0.14980000000014115
+        }
+      ]
+    },
+    {
+      "id": "MC-025",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-025 independent literal golden = 3",
+          "status": "passed",
+          "durationMs": 0.08109999999987849
+        }
+      ]
+    },
+    {
+      "id": "MC-026",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-026 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.07310000000006767
+        }
+      ]
+    },
+    {
+      "id": "MC-027",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-analytics.test.ts",
+          "name": "MC-002 MC-004 MC-006 MC-027 MC-028 canonical money survives N:N allocations",
+          "status": "passed",
+          "durationMs": 1489.9265
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-027 MC-028 debtor and third-party payer retain separate identities",
+          "status": "passed",
+          "durationMs": 3141.4530000000013
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-027 independent literal golden = 10000",
+          "status": "passed",
+          "durationMs": 0.12860000000000582
+        }
+      ]
+    },
+    {
+      "id": "MC-028",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-analytics.test.ts",
+          "name": "MC-002 MC-004 MC-006 MC-027 MC-028 canonical money survives N:N allocations",
+          "status": "passed",
+          "durationMs": 1489.9265
+        },
+        {
+          "file": "tests/golden/m14-financial.test.ts",
+          "name": "MC-027 MC-028 debtor and third-party payer retain separate identities",
+          "status": "passed",
+          "durationMs": 3141.4530000000013
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-028 independent literal golden = 0",
+          "status": "passed",
+          "durationMs": 0.09389999999984866
+        }
+      ]
+    },
+    {
+      "id": "MC-029",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-029 last service ignores a later no-show and includes only complete commitments",
+          "status": "passed",
+          "durationMs": 2.5363000000002103
+        }
+      ]
+    },
+    {
+      "id": "MC-030",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-030 independent literal golden = 100.00",
+          "status": "passed",
+          "durationMs": 0.17029999999977008
+        }
+      ]
+    },
+    {
+      "id": "MC-031",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-031 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.2666999999996733
+        }
+      ]
+    },
+    {
+      "id": "MC-032",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-032 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.16190000000005966
+        }
+      ]
+    },
+    {
+      "id": "MC-033",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-033 independent literal golden = 1",
+          "status": "passed",
+          "durationMs": 0.15610000000015134
+        }
+      ]
+    },
+    {
+      "id": "MC-034",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-034 independent literal golden = 10000",
+          "status": "passed",
+          "durationMs": 0.2940000000003238
+        }
+      ]
+    },
+    {
+      "id": "MC-035",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-035 recurring6000/4000 U2000 then refund3000 and restoration3000 preserve exact buckets",
+          "status": "passed",
+          "durationMs": 2732.8673
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-035 independent literal golden = 10000",
+          "status": "passed",
+          "durationMs": 0.15779999999995198
+        }
+      ]
+    },
+    {
+      "id": "MC-036",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-036 input100 good60 loss5 pending4 yields unclassified31 WIP35",
+          "status": "passed",
+          "durationMs": 1.7386999999998807
+        }
+      ]
+    },
+    {
+      "id": "MC-037",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-037 plan is preserved per item without multiplication by two operations",
+          "status": "passed",
+          "durationMs": 0.46869999999989886
+        },
+        {
+          "file": "tests/golden/m14-textile.test.ts",
+          "name": "MC-037 original100 reduction10 agreed90, separate units; MC-042 deliveries60+40=100",
+          "status": "passed",
+          "durationMs": 2051.5375999999997
+        }
+      ]
+    },
+    {
+      "id": "MC-038",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-038 final good95 minus final loss2 is93, never195",
+          "status": "passed",
+          "durationMs": 0.39059999999972206
+        }
+      ]
+    },
+    {
+      "id": "MC-039",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-039 MC-040 MC-042 compensation flows use correction date and never restate prior period",
+          "status": "passed",
+          "durationMs": 1821.8907999999992
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-039 losses preserve item+operation grain and distinguish final losses",
+          "status": "passed",
+          "durationMs": 0.3932999999997264
+        }
+      ]
+    },
+    {
+      "id": "MC-040",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-039 MC-040 MC-042 compensation flows use correction date and never restate prior period",
+          "status": "passed",
+          "durationMs": 1821.8907999999992
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-040 OPEN10 PASS20 RESOLVE6 gives pending4, effort20, no extra production26",
+          "status": "passed",
+          "durationMs": 0.5213000000003376
+        }
+      ]
+    },
+    {
+      "id": "MC-041",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-041 final95 loss2 delivered60 gives ready33",
+          "status": "passed",
+          "durationMs": 0.6344000000003689
+        }
+      ]
+    },
+    {
+      "id": "MC-042",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-boundaries.test.ts",
+          "name": "MC-039 MC-040 MC-042 compensation flows use correction date and never restate prior period",
+          "status": "passed",
+          "durationMs": 1821.8907999999992
+        },
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-042 partial delivery60 counts once despite two operations",
+          "status": "passed",
+          "durationMs": 1.332999999999629
+        },
+        {
+          "file": "tests/golden/m14-textile.test.ts",
+          "name": "MC-037 original100 reduction10 agreed90, separate units; MC-042 deliveries60+40=100",
+          "status": "passed",
+          "durationMs": 2051.5375999999997
+        }
+      ]
+    },
+    {
+      "id": "MC-043",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-043 independent literal golden = 66.67",
+          "status": "passed",
+          "durationMs": 0.16059999999970387
+        },
+        {
+          "file": "tests/golden/m14-textile.test.ts",
+          "name": "MC-043 scope-reduced metadata respects historical K after a later quantity correction",
+          "status": "passed",
+          "durationMs": 1714.3964
+        }
+      ]
+    },
+    {
+      "id": "MC-044",
+      "assertions": [
+        {
+          "file": "tests/golden/m14-operational.test.ts",
+          "name": "MC-044 independent literal golden = 259200.000000",
+          "status": "passed",
+          "durationMs": 0.23390000000017608
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,11 @@
+# Current continuation — EXP-00–07 complete
+
+Approved pilot experience v1.0 complete on codex/m14-pilot-analytics, b3e3/JabotiOS. Application/migration cefc141455666a04d87ea43958ac44b35a2b05f5; test-selector closure 7be6769f69ca41243e2d4f6c28174402bab3bb68. Final 578 distinct selected cases PASS: unit65,DB67,RLS128,concurrency167,golden106,actual Storage11,production-browser34. Full52 FG/44 MC literal coverage,63 migrations/50 tables, format/lint/typecheck/build/diff PASS. Five scopes integrated; new explicit Field PDF2 with V1 preserved, Textile closure in application. No new feature work remains under this plan.
+
+Current report evidence/EXP/EXP-07-validation.md, gates/case map/security review/image-preservation and PDF layout proof. Local/synthetic only; inherited M14-PERF-001/M5-SEC-001 and hosted-pooler/release evidence remain outside EXP. Next stream-close navigation diagnostic remains disclosed, no cause/fix invented. Browser first attempt had three stale selectors; subsequent workshop navigation timeout retained, isolated same-source/timeouts pass; final distinct31+2+1 selection explicit. Storage startup first failed before tests; same namespace restarted healthy without bypass then actual suite passed. No subagents. User authorized push/tests; recheck remote before non-force push; no merge/deploy/tag/production/PSP. No M15/M16/M17 reclassification.
+
+Own PostgreSQL54371 and Supabase65421/65422 preserved; test server3260 stops after runs, separate Storage65521 provider stopped by runner. Historical captures verified/restored; final8 images retained separately. Older continuation notes below are historical and do not reopen completed EXP steps.
+
 # Current continuation — EXP-05 complete, EXP-06 in progress
 
 Latest committed application 707e83e6e090ac065349d1d08206a51d78c14235 on codex/m14-pilot-analytics, b3e3/JabotiOS. Approved PILOT_EXPERIENCE_PLAN.md v1.0 hash84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e. EXP-00–05 PASS. Customer real RLS6/unit61/production browser1 + inherited M3 browser1 pass;8 final images inspected, actual query plans recorded. Full financial52/analytics44/storage/integrated regression remains EXP-07.

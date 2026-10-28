@@ -1,0 +1,585 @@
+{
+  "status": "PASS",
+  "applicationSha": "cefc141455666a04d87ea43958ac44b35a2b05f5",
+  "uniqueFinancialGoldens": 52,
+  "coverage": [
+    {
+      "id": "FG-001",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-001 full payment/allocation is one atomic command with stable result IDs",
+          "status": "passed",
+          "durationMs": 2210.4261
+        }
+      ]
+    },
+    {
+      "id": "FG-002",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-002 partial payment preserves principal and leaves7000 due",
+          "status": "passed",
+          "durationMs": 1504.3022000000005
+        }
+      ]
+    },
+    {
+      "id": "FG-003",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-003 one canonical payment funds6000/4000 without N:N multiplication",
+          "status": "passed",
+          "durationMs": 2098.0989
+        }
+      ]
+    },
+    {
+      "id": "FG-004",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-004 two payments preserve earlier facts and jointly settle one debt",
+          "status": "passed",
+          "durationMs": 1383.4745999999996
+        }
+      ]
+    },
+    {
+      "id": "FG-005",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-005 overpayment preserves12000 gross and2000 unallocated",
+          "status": "passed",
+          "durationMs": 1882.0135999999993
+        }
+      ]
+    },
+    {
+      "id": "FG-006",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-006 two real connections cannot allocate16000 from10000",
+          "status": "passed",
+          "durationMs": 1991.9709000000003
+        }
+      ]
+    },
+    {
+      "id": "FG-007",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-007 two payments racing for one obligation produce one allocation",
+          "status": "passed",
+          "durationMs": 2561.4321
+        }
+      ]
+    },
+    {
+      "id": "FG-008",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-008 duplicate authenticated delivery persists once and applies one economic payment",
+          "status": "passed",
+          "durationMs": 15202.823699999999
+        }
+      ]
+    },
+    {
+      "id": "FG-009",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-009 different settlement event resolves the same payment without a second receipt of money",
+          "status": "passed",
+          "durationMs": 14041.601
+        }
+      ]
+    },
+    {
+      "id": "FG-010",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-010 late old confirmation cannot erase a completed refund or recreate allocations",
+          "status": "passed",
+          "durationMs": 8064.3145
+        }
+      ]
+    },
+    {
+      "id": "FG-011",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-011 manual match heuristic opens one pending case without merging or counting new money",
+          "status": "passed",
+          "durationMs": 8183.6759999999995
+        }
+      ]
+    },
+    {
+      "id": "FG-012",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-012 verified linking preserves manual source, gross and payment identity",
+          "status": "passed",
+          "durationMs": 5111.297400000003
+        }
+      ]
+    },
+    {
+      "id": "FG-013",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-013 positive distinct-transfer proof creates exactly one second payment and seals resolution",
+          "status": "passed",
+          "durationMs": 4264.680800000002
+        }
+      ]
+    },
+    {
+      "id": "FG-014",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-014 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 3418.0972
+        }
+      ]
+    },
+    {
+      "id": "FG-015",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-015 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 3258.0506
+        }
+      ]
+    },
+    {
+      "id": "FG-016",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-016 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 2654.879999999999
+        }
+      ]
+    },
+    {
+      "id": "FG-017",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-017 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 3114.6291999999994
+        }
+      ]
+    },
+    {
+      "id": "FG-018",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-018 insufficient explicit deallocation rejects before any success fact/audit/receipt",
+          "status": "passed",
+          "durationMs": 2342.8749000000025
+        }
+      ]
+    },
+    {
+      "id": "FG-019",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-019 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 3848.8322000000007
+        }
+      ]
+    },
+    {
+      "id": "FG-020",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-020 pending dispute is observation evidence and never an effective principal reversal",
+          "status": "passed",
+          "durationMs": 4914.7253000000055
+        }
+      ]
+    },
+    {
+      "id": "FG-021",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-021 restoration restores principal only and leaves the obligation open",
+          "status": "passed",
+          "durationMs": 2057.1620999999977
+        }
+      ]
+    },
+    {
+      "id": "FG-022",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-022 explicit new allocation after restoration leaves original allocation and withdrawal intact",
+          "status": "passed",
+          "durationMs": 2868.8126999999986
+        }
+      ]
+    },
+    {
+      "id": "FG-023",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-023 partial writeoff leaves7500 without cash and replays exactly",
+          "status": "passed",
+          "durationMs": 2065.9143
+        }
+      ]
+    },
+    {
+      "id": "FG-024",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-024 payment7000 plus writeoff3000 settles as WRITTEN_OFF, received7000",
+          "status": "passed",
+          "durationMs": 5487.512500000001
+        }
+      ]
+    },
+    {
+      "id": "FG-025",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-025 full commercial cancellation leaves no money facts",
+          "status": "passed",
+          "durationMs": 2481.300299999999
+        }
+      ]
+    },
+    {
+      "id": "FG-026",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-026 paid obligation release and cancellation are one atomic command",
+          "status": "passed",
+          "durationMs": 7947.0172999999995
+        }
+      ]
+    },
+    {
+      "id": "FG-027",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-027 REALLOCATE4000 conserves payment and both origin/destination balances",
+          "status": "passed",
+          "durationMs": 24308.015099999997
+        }
+      ]
+    },
+    {
+      "id": "FG-028",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-028 full duplicate correction preserves original gross and repairs canonical allocation",
+          "status": "passed",
+          "durationMs": 3805.4257
+        }
+      ]
+    },
+    {
+      "id": "FG-029",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-029 different event for the same refund resource cannot duplicate reversal or withdrawal",
+          "status": "passed",
+          "durationMs": 4913.193400000004
+        }
+      ]
+    },
+    {
+      "id": "FG-030",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-030 rejects USD without monetary/audit/receipt effect",
+          "status": "passed",
+          "durationMs": 1987.8671999999988
+        }
+      ]
+    },
+    {
+      "id": "FG-031",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-031 tenant mismatch rejects both application path and composite FK",
+          "status": "passed",
+          "durationMs": 3831.948599999998
+        }
+      ]
+    },
+    {
+      "id": "FG-032",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-032 another authenticated account cannot target the canonical payment named in its payload",
+          "status": "passed",
+          "durationMs": 5174.536800000002
+        }
+      ]
+    },
+    {
+      "id": "FG-033",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-033 fee and later settlement preserve gross allocation and report9700 with complete coverage",
+          "status": "passed",
+          "durationMs": 5455.219800000006
+        }
+      ]
+    },
+    {
+      "id": "FG-034",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-034 authoritative late payment succeeds after attempt expiry without issuing a new charge",
+          "status": "passed",
+          "durationMs": 8681.845000000001
+        }
+      ]
+    },
+    {
+      "id": "FG-035",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-035 reversal cannot exceed net available principal",
+          "status": "passed",
+          "durationMs": 1450.6117000000013
+        }
+      ]
+    },
+    {
+      "id": "FG-036",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-036 restoration1001 cannot use another reversals remaining balance",
+          "status": "passed",
+          "durationMs": 1701.8258999999998
+        }
+      ]
+    },
+    {
+      "id": "FG-037",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-037 allocation origin limit has priority and never exceeds original6000",
+          "status": "passed",
+          "durationMs": 1835.939199999997
+        }
+      ]
+    },
+    {
+      "id": "FG-038",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-038 x2000 cannot accompany reversal1000",
+          "status": "passed",
+          "durationMs": 1241.1776000000027
+        }
+      ]
+    },
+    {
+      "id": "FG-039",
+      "assertions": [
+        {
+          "file": "tests/concurrency/m11-payment-effects.test.ts",
+          "name": "FG-039 barrier-controlled allocation versus refund has exactly one winner",
+          "status": "passed",
+          "durationMs": 2199.3562999999995
+        }
+      ]
+    },
+    {
+      "id": "FG-040",
+      "assertions": [
+        {
+          "file": "tests/concurrency/m10-corrections.test.ts",
+          "name": "FG-040 two blocked runtime connections serialize allocation versus writeoff",
+          "status": "passed",
+          "durationMs": 3183.4098000000004
+        }
+      ]
+    },
+    {
+      "id": "FG-041",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-041 smallest minor unit and independent HALF_UP boundary",
+          "status": "passed",
+          "durationMs": 1637.8306000000011
+        }
+      ]
+    },
+    {
+      "id": "FG-042",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-042 exact maximum bound rejects9000000000000001",
+          "status": "passed",
+          "durationMs": 1662.3894999999975
+        }
+      ]
+    },
+    {
+      "id": "FG-043",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-043 reversing500 of CREDIT2000 preserves WRITE_OFF1000 and leaves7500",
+          "status": "passed",
+          "durationMs": 2646.0993000000017
+        }
+      ]
+    },
+    {
+      "id": "FG-044",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-044 unknown fee differs from verified zero and incomplete aggregate net remainsNULL",
+          "status": "passed",
+          "durationMs": 4149.472599999994
+        }
+      ]
+    },
+    {
+      "id": "FG-045",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-045 September effective refund of August money retains negative September flow",
+          "status": "passed",
+          "durationMs": 1661.8238999999994
+        }
+      ]
+    },
+    {
+      "id": "FG-046",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-046 real precommit receipt failure rolls back allocation/audit then same key succeeds",
+          "status": "passed",
+          "durationMs": 4323.154700000003
+        }
+      ]
+    },
+    {
+      "id": "FG-047",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-047 same operation key/payload replays; changed3000→4000 fails",
+          "status": "passed",
+          "durationMs": 3060.1299
+        }
+      ]
+    },
+    {
+      "id": "FG-048",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-048 expired claimant cannot write facts or override the winning generation",
+          "status": "passed",
+          "durationMs": 7645.748700000011
+        }
+      ]
+    },
+    {
+      "id": "FG-049",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-049 partial restoration followed by new reversal conserves all origin facts",
+          "status": "passed",
+          "durationMs": 2556.045299999998
+        }
+      ]
+    },
+    {
+      "id": "FG-050",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-050 third-party requires explicit reason/evidence and O/M; payer/debtor remain distinct",
+          "status": "passed",
+          "durationMs": 5621.154599999998
+        }
+      ]
+    },
+    {
+      "id": "FG-051",
+      "assertions": [
+        {
+          "file": "tests/golden/m8-fg-051.test.ts",
+          "name": "FG-051: accepted Q3 alias JOB, concurrent issue, replay and mismatches",
+          "status": "passed",
+          "durationMs": 5264.3505000000005
+        },
+        {
+          "file": "tests/golden/m8-fg-051.test.ts",
+          "name": "FG-051: accepted Q3 alias PRODUCTION_ORDER, concurrent issue, replay and mismatches",
+          "status": "passed",
+          "durationMs": 5152.139700000001
+        }
+      ]
+    },
+    {
+      "id": "FG-052",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-052 financial effective and knowledge cutoffs preserve historical gross without fictitious refund",
+          "status": "passed",
+          "durationMs": 3612.632700000002
+        }
+      ]
+    }
+  ]
+}
