@@ -2,3 +2,7 @@ allowBuilds:
   supabase: true
   unrs-resolver: true
 enableGlobalVirtualStore: false
+
+# SEC-DEP-001: patched Vite peer for Vitest; no public Vite server is enabled.
+overrides:
+  vite: 8.3.3
