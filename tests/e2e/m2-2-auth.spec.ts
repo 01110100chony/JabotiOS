@@ -30,7 +30,7 @@ test("selects one organization and exposes owner settings", async ({
   });
   await expect(
     page.getByRole("heading", {
-      name: "Sua operação, no ritmo certo.",
+      name: "Visão da operação",
       exact: true,
     }),
   ).toBeVisible();
@@ -47,10 +47,12 @@ test("lists and switches between multiple organizations", async ({ page }) => {
     page.getByRole("button", { name: /Equipe Beta/u }),
   ).toBeVisible();
   await page.getByRole("button", { name: /Equipe Alfa/u }).click();
-  await page
-    .getByLabel("Organization", { exact: true })
-    .selectOption({ label: "Equipe Beta" });
-  await page.getByRole("button", { name: "Trocar" }).click();
+  await expect(page).toHaveURL(/\/o\/equipe-alfa$/u, {
+    timeout: serverActionTimeout,
+  });
+  await page.getByRole("link", { name: "EQ Equipe Alfa Proprietário" }).click();
+  await expect(page).toHaveURL(/\/organizations$/u);
+  await page.getByRole("button", { name: /Equipe Beta/u }).click();
   await expect(page).toHaveURL(/\/o\/equipe-beta$/u, {
     timeout: serverActionTimeout,
   });

@@ -284,8 +284,7 @@ test("UI-M11 workshop: actual Textile and finance at four widths, uncertain comm
   await page.goto("/o/equipe-unica");
   expect(
     await page
-      .locator(".workstream")
-      .first()
+      .getByRole("link", { name: "Abrir minha agenda", exact: true })
       .evaluate((el) => getComputedStyle(el).transitionDuration),
   ).toBe("0s");
   const workerContext = await browser.newContext({
