@@ -67,6 +67,14 @@ export const fieldMessages: Record<string, string> = {
     "Envie e confirme as evidências obrigatórias antes de concluir.",
   RUNNING_VISIT_REQUIRES_OUTCOME:
     "Registre o resultado da visita em andamento antes de cancelar o serviço.",
+  JOB_PDF_CONTENT_LIMIT:
+    "O conteúdo ultrapassa o limite do PDF. Nenhum documento foi emitido com conteúdo cortado. Consulte os registros completos na aplicação.",
+  JOB_PDF_PAGE_LIMIT:
+    "O documento excede o limite de páginas. Os registros completos continuam na aplicação.",
+  JOB_PDF_PROCESSING_TIMEOUT:
+    "A preparação do PDF excedeu o tempo disponível. Confira os registros e tente uma nova emissão.",
+  UNREPRESENTABLE_JOB_TEXT:
+    "Um dos textos contém um caractere não representável no PDF. Os registros completos continuam na aplicação.",
   JOB_DOCUMENT_CHANGED:
     "Os dados operacionais mudaram durante a geração. Confira e solicite o PDF novamente.",
 };

@@ -1,3 +1,7 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { expect, test, type Page } from "@playwright/test";
 import { runTestSql } from "../support/postgres";
 import sharp from "sharp";
@@ -318,7 +322,13 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     if (!pdfUrl) throw Error("PDF_URL_MISSING");
     const pdfResponse = await page.request.get(pdfUrl);
     expect(pdfResponse.ok()).toBe(true);
-    expect((await pdfResponse.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    const pdfBytes = await pdfResponse.body();
+    expect(pdfBytes.subarray(0, 5).toString()).toBe("%PDF-");
+    const issuedPdf = await PDFDocument.load(pdfBytes);
+    expect(issuedPdf.getCreator()).toBe("jabotiOS job-v2");
+    expect(issuedPdf.getPageCount()).toBeGreaterThan(0);
+    writeFileSync(join(tmpdir(), "jabotios-exp-live-v2.pdf"), pdfBytes);
+    expect((await worker.request.get(pdfUrl)).status()).toBe(404);
     await page
       .getByLabel("Motivo do retorno técnico", { exact: true })
       .fill("Verificação técnica posterior");

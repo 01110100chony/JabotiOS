@@ -480,6 +480,7 @@ export async function generateJobPdfAction(form: FormData) {
     await runFieldAction(back, () =>
       generateJobPdfRequest(pool, {
         ...identity,
+        templateVersion: "job-v2",
         jobId: field(form, "jobId"),
         expectedVersion: field(form, "expectedVersion"),
       }),

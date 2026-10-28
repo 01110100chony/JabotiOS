@@ -827,8 +827,9 @@ export default async function JobPage({
             <FieldHidden slug={org.slug} jobId={job.id} version={job.version} />
             <button>Gerar ordem de serviço PDF</button>
             <p>
-              O PDF preserva os dados operacionais apresentados no momento da
-              solicitação. Atualize esta página após o processamento.
+              Novas emissões usam o modelo OS 2, com os registros operacionais
+              desta solicitação. Documentos anteriores permanecem preservados.
+              Atualize esta página após o processamento.
             </p>
           </CommandForm>
         ) : null}

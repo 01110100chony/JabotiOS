@@ -1,11 +1,16 @@
 import "server-only";
+import {
+  generateJobPdfV2,
+  parseJobPdfV2,
+  type JobPdfV2Snapshot,
+} from "./job-pdf-v2";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import fontkit from "@cantoo/fontkit";
 import { PDFDocument, type PDFPage } from "@cantoo/pdf-lib";
 import { hashCommandRequest } from "../access/request-hash";
-export type JobPdfSnapshot = {
+export type JobPdfV1Snapshot = {
   templateVersion: "job-v1";
   jobId: string;
   jobVersion: string;
@@ -15,7 +20,15 @@ export type JobPdfSnapshot = {
   publicNumber: string;
   lines: string[];
 };
+export type JobPdfSnapshot = JobPdfV1Snapshot | JobPdfV2Snapshot;
 export function parseJobPdfSnapshot(value: unknown): JobPdfSnapshot {
+  if (
+    value &&
+    typeof value === "object" &&
+    "templateVersion" in value &&
+    value.templateVersion === "job-v2"
+  )
+    return parseJobPdfV2(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw Error("INVALID_JOB_PDF_SNAPSHOT");
   const v = value as Record<string, unknown>;
@@ -53,6 +66,8 @@ export async function generateJobPdf(
   hash: Buffer,
 ): Promise<{ bytes: Buffer; checksumSha256: Buffer }> {
   const snapshot = parseJobPdfSnapshot(value);
+  if (snapshot.templateVersion === "job-v2")
+    return generateJobPdfV2(value, hash);
   if (!hashCommandRequest(value).equals(hash))
     throw Error("JOB_SNAPSHOT_HASH_MISMATCH");
   const start = performance.now(),
