@@ -112,10 +112,10 @@ jobs:
     steps:
       - name: Require all validation gates
         env:
-          QUALITY_DATABASE: ${{ needs.quality_database.result }}
-          STORAGE: ${{ needs.storage.result }}
-          BROWSER: ${{ needs.browser.result }}
+          JABOTIOS_QUALITY_DATABASE_RESULT: ${{ needs.quality_database.result }}
+          JABOTIOS_STORAGE_RESULT: ${{ needs.storage.result }}
+          JABOTIOS_BROWSER_RESULT: ${{ needs.browser.result }}
         run: |
-          test "$QUALITY_DATABASE" = success
-          test "$STORAGE" = success
-          test "$BROWSER" = success
+          test "$JABOTIOS_QUALITY_DATABASE_RESULT" = success
+          test "$JABOTIOS_STORAGE_RESULT" = success
+          test "$JABOTIOS_BROWSER_RESULT" = success
