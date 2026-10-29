@@ -3,6 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
+import { authCookieOptions, isOwnSessionCookie } from "./cookie-policy";
 
 function authConfiguration(): { url: string; publishableKey: string } {
   const url = process.env.SUPABASE_URL;
@@ -26,10 +27,7 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient(configuration.url, configuration.publishableKey, {
-    cookieOptions: {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    },
+    cookieOptions: authCookieOptions(configuration.url),
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -45,15 +43,10 @@ export async function createSupabaseServerClient() {
 
 export async function clearSupabaseSessionCookies(): Promise<void> {
   const configuration = authConfiguration();
-  // Match the unchanged Supabase client's default storage key, including SSR chunks.
-  const storageKey = `sb-${new URL(configuration.url).hostname.split(".")[0]}-auth-token`;
+  const storageKey = authCookieOptions(configuration.url).name;
   const cookieStore = await cookies();
   for (const { name } of cookieStore.getAll()) {
-    if (
-      name === storageKey ||
-      (name.startsWith(`${storageKey}.`) &&
-        /^\d+$/u.test(name.slice(storageKey.length + 1)))
-    ) {
+    if (isOwnSessionCookie(name, storageKey)) {
       cookieStore.delete(name);
     }
   }
@@ -65,10 +58,7 @@ export function createSupabaseRouteClient(
 ) {
   const configuration = authConfiguration();
   return createServerClient(configuration.url, configuration.publishableKey, {
-    cookieOptions: {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    },
+    cookieOptions: authCookieOptions(configuration.url),
     cookies: {
       getAll() {
         return request.cookies.getAll();

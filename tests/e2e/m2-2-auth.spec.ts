@@ -117,6 +117,43 @@ test("cleans namespaced browser data on logout", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/u);
 });
 
+test("malformed own session recovers through login without clearing another project's cookie", async ({
+  page,
+}) => {
+  await login(page, "one@example.test");
+  const context = page.context();
+  const own = (await context.cookies()).filter((cookie) =>
+    /^sb-.+-auth-token(?:\.\d+)?$/u.test(cookie.name),
+  );
+  const first = own[0];
+  if (!first) throw Error("AUTH_COOKIE_FIXTURE_MISSING");
+  const key = first.name.replace(/\.\d+$/u, "");
+  for (const cookie of own) await context.clearCookies({ name: cookie.name });
+  await context.addCookies([
+    {
+      ...first,
+      name: key,
+      value: `base64-${Buffer.from(JSON.stringify({ access_token: 123, refresh_token: "synthetic-invalid-refresh", expires_at: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}`,
+    },
+    {
+      ...first,
+      name: "sb-unrelated-project-auth-token",
+      value: "synthetic-other-project",
+    },
+  ]);
+  await page.goto("/organizations");
+  await expect(page).toHaveURL(/\/login/u);
+  expect((await context.cookies()).some((cookie) => cookie.name === key)).toBe(
+    false,
+  );
+  await login(page, "one@example.test");
+  expect(
+    (await context.cookies()).find(
+      (cookie) => cookie.name === "sb-unrelated-project-auth-token",
+    )?.value,
+  ).toBe("synthetic-other-project");
+});
+
 test("never redirects an auth callback to an external origin", async ({
   request,
   baseURL,
