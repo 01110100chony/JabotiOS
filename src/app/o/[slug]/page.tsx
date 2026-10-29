@@ -9,6 +9,7 @@ import {
 import { requireVerifiedSession } from "@/server/auth/session";
 import { getApplicationPool } from "@/server/db/pool";
 import { attentionOverview } from "@/server/execution/attention-queries";
+import { pilotEnabled } from "@/server/ai/config";
 export const dynamic = "force-dynamic";
 export default async function OrganizationPage({
   params,
@@ -58,6 +59,11 @@ export default async function OrganizationPage({
           </p>
         </div>
         <div className="overview-actions">
+          {management && pilotEnabled() ? (
+            <Link className="button button-outline" href={`${base}/copilot`}>
+              Consultar copiloto
+            </Link>
+          ) : null}
           <Link className="button" href={`${base}/calendar`}>
             Abrir minha agenda
           </Link>

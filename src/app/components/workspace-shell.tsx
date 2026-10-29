@@ -17,10 +17,12 @@ export function WorkspaceShell({
   organization,
   dateLabel,
   children,
+  copilotEnabled = false,
 }: {
   organization: Workspace;
   dateLabel: string;
   children: ReactNode;
+  copilotEnabled?: boolean;
 }) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -35,6 +37,16 @@ export function WorkspaceShell({
     group: string;
   }[] = [
     { label: "Visão geral", path: "", icon: "overview", group: "Seu espaço" },
+    ...(management && copilotEnabled
+      ? [
+          {
+            label: "Copiloto",
+            path: "/copilot",
+            icon: "overview" as const,
+            group: "Seu espaço",
+          },
+        ]
+      : []),
     {
       label: management ? "Indicadores" : "Meus indicadores",
       path: "/analytics",

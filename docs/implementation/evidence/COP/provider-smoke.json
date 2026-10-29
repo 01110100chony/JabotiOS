@@ -1,0 +1,95 @@
+[
+  {
+    "case": "inference",
+    "provider": "foundry",
+    "model": "gpt-6-luna",
+    "text": "conexão confirmada",
+    "elapsedMs": 1799,
+    "inputTokens": 26,
+    "outputTokens": 21
+  },
+  {
+    "case": "deterministic_fixture",
+    "text": "Status: **IN_PROGRESS**.  \nPendência exata: **Checklist final**.",
+    "provider": "foundry",
+    "model": "gpt-6-luna",
+    "fallback": false,
+    "elapsedMs": 3738,
+    "inputTokens": 758,
+    "outputTokens": 45,
+    "traces": [
+      {
+        "callId": "call_jKrjUfqAB1PDNNNREfcyAcqw",
+        "name": "get_demo_service_order",
+        "arguments": "{\"order_reference\":\"TEST-001\"}",
+        "output": "{\"fixture\":true,\"order_reference\":\"TEST-001\",\"status\":\"IN_PROGRESS\",\"customer\":\"Cliente Teste\",\"description\":\"Instalação de ar-condicionado\",\"pending_steps\":[\"Checklist final\"]}",
+        "elapsedMs": 0
+      }
+    ]
+  },
+  {
+    "case": "deterministic_fixture",
+    "text": "Conforme a ferramenta `get_demo_service_order`:\n\n**Status exato:** IN_PROGRESS\n\n**Pendência exata:** Checklist final\n\nA ordem TEST-001 está em andamento, com a etapa de \"Checklist final\" pendente.",
+    "provider": "anthropic",
+    "model": "claude-haiku-4-5-20251001",
+    "fallback": false,
+    "elapsedMs": 1985,
+    "inputTokens": 1936,
+    "outputTokens": 129,
+    "traces": [
+      {
+        "callId": "toolu_01F3ZdoS6xBV1siXNuxejqz2",
+        "name": "get_demo_service_order",
+        "arguments": "{\"order_reference\":\"TEST-001\"}",
+        "output": "{\"fixture\":true,\"order_reference\":\"TEST-001\",\"status\":\"IN_PROGRESS\",\"customer\":\"Cliente Teste\",\"description\":\"Instalação de ar-condicionado\",\"pending_steps\":[\"Checklist final\"]}",
+        "elapsedMs": 0
+      }
+    ]
+  },
+  {
+    "case": "real_jabotiOS_synthetic_database",
+    "text": "Silva Sintético A",
+    "provider": "foundry",
+    "model": "gpt-6-luna",
+    "fallback": false,
+    "elapsedMs": 2392,
+    "inputTokens": 827,
+    "outputTokens": 29,
+    "traces": [
+      {
+        "callId": "call_CLyMFfRkeN0c2MBfEVS05GO5",
+        "name": "search_customers",
+        "arguments": "{\"prefix\":\"Silva\"}",
+        "output": "{\"searchMode\":\"NAME_PREFIX\",\"total\":1,\"items\":[{\"id\":\"8582a230-b02f-4035-9606-f6153212bb7c\",\"name\":\"Silva Sintético A\",\"kind\":\"PERSON\",\"status\":\"ACTIVE\",\"href\":\"/o/copilot-fbd7dad5-a2d3-4080-a752-9d5ad3864c64/customers/8582a230-b02f-4035-9606-f6153212bb7c\"}]}",
+        "elapsedMs": 127
+      }
+    ]
+  },
+  {
+    "case": "real_microsoft_decisions_and_jabotiOS",
+    "text": "Microsoft Decisions selecionou get_open_requests. O backend executou a consulta autorizada; confira os registros e o resultado abaixo. Esta resposta é montada pela aplicação, sem texto gerado pelo Decisions.",
+    "provider": "microsoft-decision",
+    "model": "Decision-1",
+    "fallback": false,
+    "elapsedMs": 3652,
+    "inputTokens": 166,
+    "outputTokens": 1,
+    "traces": [
+      {
+        "callId": "60d78abb-ecca-4dd5-8267-63c8875d29e5",
+        "name": "microsoft_decision_route",
+        "arguments": "{\"request\":\"Quais demandas de atendimento estão abertas?\"}",
+        "output": "{\"choice\":\"get_open_requests\",\"confidence\":0.9982134876557619}",
+        "elapsedMs": 3414
+      },
+      {
+        "callId": "4cd1e617-745b-4373-89a1-c9c7fd579c46",
+        "name": "get_open_requests",
+        "arguments": "{}",
+        "output": "{\"items\":[]}",
+        "elapsedMs": 238
+      }
+    ],
+    "references": []
+  }
+]

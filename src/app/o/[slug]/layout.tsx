@@ -4,6 +4,7 @@ import { ClientScopeCleaner } from "@/app/components/client-scope-cleaner";
 import { resolveOrganizationBySlug } from "@/server/access/organization-context";
 import { requireVerifiedSession } from "@/server/auth/session";
 import { getApplicationPool } from "@/server/db/pool";
+import { pilotEnabled } from "@/server/ai/config";
 
 export default async function OrganizationLayout({
   children,
@@ -24,7 +25,11 @@ export default async function OrganizationLayout({
     timeZone: organization.timezone,
   }).format(new Date());
   return (
-    <WorkspaceShell organization={organization} dateLabel={dateLabel}>
+    <WorkspaceShell
+      organization={organization}
+      dateLabel={dateLabel}
+      copilotEnabled={pilotEnabled()}
+    >
       <ClientScopeCleaner scope={`${session.userId}:${organization.id}`} />
       {children}
     </WorkspaceShell>

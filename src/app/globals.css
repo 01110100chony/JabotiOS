@@ -3579,3 +3579,90 @@ a.badge,
   max-width: 100%;
   min-height: 44px;
 }
+
+.copilot-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+.copilot-guide,
+.copilot-conversation {
+  min-width: 0;
+}
+.copilot-guide {
+  display: grid;
+  gap: 12px;
+}
+.copilot-guide .button {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+}
+.copilot-compose,
+.copilot-reply,
+.copilot-proposal {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface, white);
+}
+.copilot-replies {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.copilot-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.copilot-reply h2 {
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.copilot-reply pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  max-height: 260px;
+  overflow: auto;
+}
+.copilot-reply summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.copilot-proposal {
+  border-color: var(--accent, #466b4b);
+}
+.copilot-proposal dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+}
+.copilot-proposal dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.copilot-compose textarea,
+.copilot-compose select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.copilot-compose textarea {
+  resize: vertical;
+}
+@media (max-width: 800px) {
+  .copilot-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .copilot-compose,
+  .copilot-reply,
+  .copilot-proposal {
+    padding: 16px;
+  }
+}
