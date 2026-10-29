@@ -2,6 +2,11 @@
 
 ## COP — PART 1 DELIVERED / PART 2 OPEN (2026-10-29)
 
+- Part1 code/test/evidence SHA:248a96d3edc642b42cb7afcfcbd22461e104b11e.
+  COP-0 amendment/assessment/plan commit:f9df19b. Following closure is documentation
+  only.43 changed/new files scanned against configured secrets:0 matches; ignored
+  .env.local confirmed. Final working tree clean before this closure.
+
 - COP-0 PASS; COP-1 core PASS. COP-2/COP-3 implementation + backend verification
   delivered; authenticated UI acceptance remains open. COP-4 PARTIAL, not a release.
 - User explicitly authorized segmentation. Exact continuation, failures and commands:

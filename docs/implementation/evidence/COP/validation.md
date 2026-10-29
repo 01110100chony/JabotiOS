@@ -1,5 +1,10 @@
 # COP — fechamento da parte 1 (2026-10-29)
 
+Código/testes/evidências:248a96d3edc642b42cb7afcfcbd22461e104b11e.
+Plano/amendment:f9df19b. Branch:codex/operational-copilot. Este fechamento registra
+o SHA sem alterar a aplicação. Scan de43 arquivos alterados/novos: nenhuma chave
+configurada encontrada; .env.local ignorado. Captura api-evidence.png inspecionada.
+
 Parte 1: implementação do núcleo/BFF/UI, comandos existentes para confirmação,
 validação de controle e integração real das APIs. Parte 2: navegador autenticado,
 preview utilizável e fechamento da regressão ampla. Não se declara piloto comercial
