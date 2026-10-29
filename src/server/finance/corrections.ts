@@ -200,11 +200,14 @@ export async function withdrawAllocations(
       effectiveAt,
     ),
     events: FinanceAudit[] = [],
-    ids: string[] = [];
+    ids: string[] = [],
+    balances = new Map<string, Awaited<ReturnType<typeof readDebtBalance>>>();
   for (const w of withdrawals) {
     const a = origins.find((a) => a.id === w.allocationId);
     if (!a) throw new DomainCommandError("ALLOCATION_ORIGIN_LIMIT");
-    const before = await readDebtBalance(c, a.receivable_id),
+    const before =
+        balances.get(a.receivable_id) ??
+        (await readDebtBalance(c, a.receivable_id)),
       id = randomUUID();
     await c.query(
       "INSERT INTO app.allocation_reversals(id,organization_id,provenance_source,correlation_id,client_operation_id,payment_id,allocation_id,currency,amount_minor,effective_at,correction_id,payment_reversal_id) VALUES($1,$2,CASE WHEN app_private.context_mode()='SYSTEM' THEN 'PROVIDER' ELSE 'USER_ENTRY' END,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
@@ -222,6 +225,20 @@ export async function withdrawAllocations(
         "reversalId" in cause ? cause.reversalId : null,
       ],
     );
+    // L-FIN holds the organization and debts throughout. Each withdrawal adds
+    // exactly its amount to O; retain per-origin audit order with exact integers.
+    const amount = BigInt(w.amountMinor),
+      raw = BigInt(before.raw_outstanding_minor) + amount,
+      allocated = BigInt(before.allocated_minor) - amount;
+    if (raw < 0n || allocated < 0n)
+      throw new DomainCommandError("FINANCIAL_CONSERVATION");
+    const after = {
+      ...before,
+      raw_outstanding_minor: raw.toString(),
+      outstanding_minor: raw.toString(),
+      allocated_minor: allocated.toString(),
+    };
+    balances.set(a.receivable_id, after);
     ids.push(id);
     events.push({
       entityId: id,
@@ -235,10 +252,20 @@ export async function withdrawAllocations(
         receivableId: a.receivable_id,
         amountMinor: w.amountMinor,
         ...cause,
-        outstandingMinor: (await readDebtBalance(c, a.receivable_id))
-          .outstanding_minor,
+        outstandingMinor: after.outstanding_minor,
       },
     });
+  }
+  // Database truth remains authoritative, including RLS, overflow and negative
+  // balance guards. Any mismatch rolls back facts, audit and command receipt.
+  for (const [receivableId, expected] of balances) {
+    const actual = await readDebtBalance(c, receivableId);
+    if (
+      actual.raw_outstanding_minor !== expected.raw_outstanding_minor ||
+      actual.allocated_minor !== expected.allocated_minor ||
+      actual.outstanding_minor !== expected.outstanding_minor
+    )
+      throw new DomainCommandError("FINANCIAL_CONSERVATION");
   }
   return { ids, events };
 }
