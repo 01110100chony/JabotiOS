@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { authenticatedGet } from "./authenticated-get";
 async function login(page: import("@playwright/test").Page, email: string) {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -82,7 +83,8 @@ test("M14 pilot has six cards, on-demand groups, exact labeled export and access
   expect(csv).toContain("MC-008");
   expect(csv).not.toContain("MC-009");
   expect(csv).toContain("knowledgeAt");
-  const invalid = await page.request.get(
+  const invalid = await authenticatedGet(
+    page,
     "/o/equipe-unica/analytics/export?start=2026-09-01&start=2026-09-02",
   );
   expect(invalid.status()).toBe(400);
@@ -108,12 +110,15 @@ test("M14 worker direct/export denial, manager access and anonymous export denia
   );
   expect(
     (
-      await page.request.get("/o/equipe-unica/analytics/export?group=finance")
+      await authenticatedGet(
+        page,
+        "/o/equipe-unica/analytics/export?group=finance",
+      )
     ).status(),
   ).toBe(403);
   expect(
     (
-      await page.request.get("/o/equipe-unica/analytics/export?group=all")
+      await authenticatedGet(page, "/o/equipe-unica/analytics/export?group=all")
     ).status(),
   ).toBe(403);
   await page.goto("/o/equipe-unica/analytics?group=finance");
@@ -130,7 +135,7 @@ test("M14 worker direct/export denial, manager access and anonymous export denia
     mp.getByText("Produção em andamento", { exact: true }),
   ).toBeVisible();
   expect(
-    (await mp.request.get("/o/equipe-unica/analytics/export")).status(),
+    (await authenticatedGet(mp, "/o/equipe-unica/analytics/export")).status(),
   ).toBe(403);
   await manager.close();
 });

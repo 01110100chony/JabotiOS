@@ -6,6 +6,7 @@ import {
 } from "@playwright/test";
 import { runTestSql } from "../support/postgres";
 import sharp from "sharp";
+import { authenticatedGet } from "./authenticated-get";
 const expect = baseExpect.configure({ timeout: 15000 });
 async function login(page: Page, email: string) {
   await page.goto("/login");
@@ -184,7 +185,11 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
       .getByRole("link", { name: "Abrir arquivo", exact: true })
       .getAttribute("href");
     if (!fileUrl) throw Error("FILE_MISSING");
-    expect((await worker.request.get(fileUrl)).ok()).toBe(true);
+    const downloaded = await authenticatedGet(worker, fileUrl);
+    expect(downloaded.ok()).toBe(true);
+    expect((await downloaded.body()).subarray(0, 8)).toEqual(
+      png.subarray(0, 8),
+    );
     await page.reload();
     await first.getByText("Quantidades desta etapa", { exact: true }).click();
     await expect(
@@ -397,7 +402,8 @@ test("M7 mobile: assigned worker, rework, private evidence, partial delivery and
       ).toHaveCount(0);
       expect(
         (
-          await outsider.request.get(
+          await authenticatedGet(
+            outsider,
             fileUrl.replace("equipe-unica", "equipe-beta"),
           )
         ).status(),
