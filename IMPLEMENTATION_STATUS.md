@@ -1,5 +1,40 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## COP — PART 1 DELIVERED / PART 2 OPEN (2026-10-29)
+
+- COP-0 PASS; COP-1 core PASS. COP-2/COP-3 implementation + backend verification
+  delivered; authenticated UI acceptance remains open. COP-4 PARTIAL, not a release.
+- User explicitly authorized segmentation. Exact continuation, failures and commands:
+  docs/implementation/evidence/COP/validation.md. No milestone marked fully complete
+  without browser/relevant remaining evidence.
+- New server AI module, authenticated actions, dedicated copilot page, home/sidebar
+  entry, read-only tools and signed expiring customer proposal. Existing CreateCustomer
+  remains the sole writer. Decisions is a separate typed read selector, not a chat LLM.
+- 35 focused mock/action tests PASS;7 real runtime/RLS tests PASS;10 selected inherited
+  CRM/attention tests PASS. Typecheck/lint/format/build/diff checks PASS. Broad unit
+  run99/100 with inherited file-parser timeout; full goldens not approved (see evidence).
+- Real API evidence: Luna inference/fixture/CRM; Claude fixture; Decision-1 selecting
+  an actual JabotiOS read. Gemini stopped per user; Jev/direct OpenAI not tested.
+- Dedicated UI provider failed Storage health before browser tests. No authenticated
+  screenshot or usable preview claimed. Visual API report explicitly identified as
+  a report, with raw trace JSON retained; no simulated UI success.
+- No new migrations/tables/entities/dependencies;63 existing migrations reproduced
+  in exclusive test PostgreSQL. Independent read-only review findings fixed.
+- Local .env.local contains server-only AI credentials, ignored by Git. DB/Auth for
+  usable preview remain part2. No other sessions' previews reset or changed.
+
+- Pedido direto autoriza análise, implementação experimental, env local e smoke pago
+  pequeno. Sem merge/push/deploy. Plano AI_COPILOT_PLAN.md v1.0.
+- Base ae9e0a740ed616cbde8772007ddbc6fd0dced4ce, limpa; codex/operational-copilot.
+- Plano principal v1.1-final SHA LF
+  6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d;
+  oito identidades conferidas; três cópias do plano idênticas.
+- COP-0 auditoria concluída; AMENDMENT-AI-001 ativa piloto sem novas entidades.
+  Contratos/arquivos/testes/aceite/não objetivos extraídos no plano experimental.
+- Coordenador único escritor, scout read-only. Chaves não entram em evidências.
+- Remoto inicial indisponível pelo proxy; SHA local coincide com referência recebida.
+  Setup da skill Foundry não instalou extensão azd; HTTP direto não depende dela.
+
 ## Active authorization — EXP v1.0 (2026-10-26)
 
 - Status: `IN_PROGRESS`; explicit user approval in the current chat on 2026-10-26.
