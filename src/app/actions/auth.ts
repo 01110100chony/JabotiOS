@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 
 import { ACTIVE_ORGANIZATION_COOKIE } from "@/app/auth-constants";
 import { assertSameOriginAction } from "@/server/auth/session";
@@ -52,7 +53,12 @@ export async function loginAction(formData: FormData): Promise<never> {
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?error=invalid_credentials");
+  if (error)
+    redirect(
+      isAuthRetryableFetchError(error)
+        ? "/login?error=auth_unavailable"
+        : "/login?error=invalid_credentials",
+    );
   clearLoginAttempts(attemptKey);
   redirect(nextPath);
 }

@@ -11,6 +11,20 @@ async function login(page: import("@playwright/test").Page, email: string) {
   await expect(page).toHaveURL(/\/organizations/u, {
     timeout: serverActionTimeout,
   });
+  const authCookies = (await page.context().cookies()).filter((cookie) =>
+    /^sb-.+-auth-token(?:\.\d+)?$/u.test(cookie.name),
+  );
+  expect(authCookies.length).toBeGreaterThan(0);
+  for (const cookie of authCookies) {
+    expect(cookie.httpOnly).toBe(true);
+    expect(cookie.secure).toBe(
+      Boolean(process.env.CI) || process.env.JABOTIOS_E2E_PRODUCTION === "1",
+    );
+    expect(cookie.sameSite).toBe("Lax");
+  }
+  expect(await page.evaluate(() => document.cookie)).not.toMatch(
+    /sb-[^=;]+-auth-token/u,
+  );
 }
 
 test("shows the zero-organization state", async ({ page }) => {
@@ -94,6 +108,13 @@ test("cleans namespaced browser data on logout", async ({ page }) => {
       })),
     )
     .toEqual({ local: null, session: null });
+  expect(
+    (await page.context().cookies()).filter((cookie) =>
+      /^sb-.+-auth-token(?:\.\d+)?$/u.test(cookie.name),
+    ),
+  ).toHaveLength(0);
+  await page.goto("/organizations");
+  await expect(page).toHaveURL(/\/login/u);
 });
 
 test("never redirects an auth callback to an external origin", async ({

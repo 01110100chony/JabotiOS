@@ -14,6 +14,8 @@ type LoginPageProps = Readonly<{
 const messages: Record<string, string> = {
   callback: "Não foi possível concluir a autenticação.",
   invalid_credentials: "Email ou senha inválidos.",
+  auth_unavailable:
+    "Não foi possível entrar agora. Tente novamente em instantes.",
   rate_limited: "Muitas tentativas. Aguarde alguns minutos.",
 };
 export default async function LoginPage({ searchParams }: LoginPageProps) {

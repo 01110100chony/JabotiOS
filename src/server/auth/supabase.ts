@@ -26,6 +26,10 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient(configuration.url, configuration.publishableKey, {
+    cookieOptions: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -61,6 +65,10 @@ export function createSupabaseRouteClient(
 ) {
   const configuration = authConfiguration();
   return createServerClient(configuration.url, configuration.publishableKey, {
+    cookieOptions: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll() {
         return request.cookies.getAll();
