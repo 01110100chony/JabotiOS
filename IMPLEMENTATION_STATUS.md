@@ -2,8 +2,37 @@
 
 ## Active authorization — SEC hardening (2026-10-28)
 
-- Status: `IN_PROGRESS`; user requested immediate execution of the complete
-  supplied adversarial security/integrity audit and safe corrective prompt.
+- Status: `COMPLETE_LOCAL`; the supplied audit and safe corrective work are
+  complete. Hosted/production readiness and a new remote CI run remain unverified.
+- Final implementation SHA: `233a7c8b6dc53d2419cb01af36586baa936e9521`;
+  browser/build application checkpoint `dda14fcf41ed44926eeec5d3c302b0a2923a6fd7`,
+  Auth recovery `a41d41d`. The final YAML-only change scopes CI result variables;
+  actionlint passes. No application/DB change follows the tested checkpoint.
+- Final selected tests:627 distinct PASS; unit106,DB67,RLS128,golden106,
+  concurrency174,actual Storage11,production-browser35. Browser zero retries,
+  flaky or skips. All52FG/44MC mapped;63 migrations/50 tables and actual three
+  non-owner/non-superuser/non-BYPASSRLS runtime roles verified. Strict
+  format/lint/typecheck/build and git diff --check PASS, without relaxed limits.
+- Fourteen findings corrected locally, including local provider cookie collision,
+  malformed-session login recovery and the demonstrated EXP/CI missing-workdir
+  plus20-minute aggregate-budget failures. Mandatory foundation still requires
+  all three CI jobs; no remote PASS is claimed. Prior failed attempts retained.
+- Changed surfaces: exact Node/Next/test dependency patches; auth Actions/login,
+  shared cookie policy/SSR/proxy/limiter; pool idle errors; PDF inspection;
+  financial withdrawal/inbox guards; focused unit/concurrency/browser tests;
+  CI preparation/workflow. Full file/case/command identities are recorded in
+  `docs/audits/evidence/security-integrity-20261028.json`.
+- Deliverables: `docs/audits/SECURITY_INTEGRITY_AUDIT.md` and
+  `docs/audits/REMEDIATION_BACKLOG.md`;627-case evidence, residual priorities,
+  seven-category0–10 rubric and no commercial-pilot approval. No normative/schema
+  change or new milestone.95 historical PNG hashes verified;47 generated
+  replacements archived and originals restored. Existing3260 preview untouched.
+- Own disposable providers stopped; own PostgreSQL stopped with volume retained;
+  original resources/worktrees preserved. Raw synthetic logs remain in ignored
+  test-results and the task TEMP archive. No push/merge/deploy/production/realPSP.
+
+### SEC execution trail (historical checkpoints; final status above)
+
 - Bounded plan: `docs/audits/HARDENING_EXECUTION_PLAN.md` v1.0; underlying approved
   implementation plan v1.1-final canonical LF SHA256
   `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
@@ -24,6 +53,32 @@
   the user moved this execution to now. No push/merge/deploy/production/real PSP.
 - Completion requires actual gates, recorded limitations, independent review,
   both requested deliverables and clean diff. No current PASS claimed.
+- SEC-D core commits: `fd55b6f` patches the Node/Next/test dependency graph;
+  `bf2ce8b` corrects logout, bounded login memory, idle pool errors and nested PDF
+  inspection. Original regressions fail, corrected focused10/fullunit75 and
+  format/lint/typecheck/production build PASS; registry advisories zero.
+- SEC-B/C evidence: DB67,RLS128,golden106 PASS. Original concurrency168/170 PASS;
+  the two new scaling regressions fail at20/202 debt reads for10/101 origins.
+  The101-origin reversal took52.785s; balances were correct. Minimal2U scoped
+  transaction-local audit calculation plus actual final DB comparison is now
+  being validated; no L-FIN lock/policy/schema/invariant change.
+- SEC-B identity: real PostgreSQL/fake-provider regression proved a different
+  already-applied reversal resource could incorrectly complete a new inbox row.
+  Stable reversal/restoration resource identity is now checked before applying;
+  no production PSP adapter/endpoint is enabled. Final regression remains pending.
+- Initial final Storage9PASS/1FAIL/1SKIP and browser32PASS/2FAIL are retained.
+  Auth504 transport responses were observed; no speculative root cause or PASS
+  is claimed. Repeat separately with unchanged limits after financial validation.
+- 2026-10-29 continuation: user explicitly requested all impactful security
+  problems be treated. Financial correction `3b917e4` passed all7 focused real-PG
+  regressions; original identity negatives fail2/2. Cookie/availability correction
+  `c35db8b` passed16 focused cases (actual SDK server/route/refresh/PKCE, outage and
+  logout); original cookie6/6 and retryable-login3/6 failed. Three SSR writers now
+  use HttpOnly/production Secure; no persistent browser Auth client is introduced.
+- Integrated current-source lint/typecheck/unit88/build PASS. Full current
+  financial DB/RLS/golden/concurrency and isolated Storage/browser repeats remain
+  in progress. All normative LF hashes and three plan identities reconfirmed;
+  final registry audit has zero known advisories. No release approval is implied.
 
 ## Active authorization — EXP v1.0 (2026-10-26)
 

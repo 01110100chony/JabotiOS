@@ -68,3 +68,69 @@ from the original reachable Next Server Actions issue.
 Deliverables: SECURITY_INTEGRITY_AUDIT.md and REMEDIATION_BACKLOG.md in this
 directory, including severity/evidence/root cause/fix/compatibility/status for
 each finding, honest test matrix, pilot verdict and 0–10 rubric with limitations.
+
+SEC-C/D confirmed additions: the original financial profile counted2/20/202 debt
+reads for1/10/101 same-debt origins;101 origins took52.785s. Correct only the
+repeated balance reads inside withdrawAllocations, preserving input audit order,
+bigint arithmetic and actual final database comparisons. Test interleaved debts,
+prior partial withdrawals and real context-loss rollback. This is transaction-local
+working state, not an analytic/aggregate cache. No lock, grant or schema changes.
+
+SEC-B confirmed adapter boundary: an actual-runtime regression showed that a fake
+adapter returning a different already-applied reversal for the same payment/kind
+could mark a new inbox event PROCESSED. Bind stable reversal/restoration IDs and
+restoration origin before applying, using the existing PROVIDER_RESOURCE_MISMATCH
+error. Authoritative mutable observation values remain permitted. No live adapter
+or new PSP feature is introduced.
+
+SEC-A/D extension after the user's request to address all impactful security
+issues: prove actual SDK cookie emission for server/route/refresh, then set
+HttpOnly and production Secure consistently while preserving current Lax/path,
+names, lifetime and chunking. No browser Auth client exists; Storage receives
+authorized upload JWTs separately. Also distinguish SDK retryable Auth outages
+from invalid credentials without retries, success fallback or provider detail.
+
+PLAN_DEVIATION-SEC-E-001: production cookies exposed a test-transport mismatch.
+A standalone pinned Chromium/Playwright proof on an ephemeral127.0.0.1 server
+confirmed Secure+HttpOnly cookie retained; Chromium fetch sends it; Node
+APIRequestContext omits it over HTTP. Authenticated analytics/download probes
+therefore tested anonymous401 instead of their existing authenticated400/403/404
+or byte oracles. Use a small same-origin browser GET helper for those probes.
+Keep anonymous/cron probes, every expected status/body, cookie flags and timeout
+unchanged. Preserve the failing full run and repeat the complete browser suite.
+This changes test transport only, not application authorization or TLS policy.
+
+SEC-A user steering2026-10-29: preview127.0.0.1:3260 showed intermittent invalid
+credentials/page errors until browser cookies were deleted. Synthetic SDK review
+demonstrates shared local provider cookie names across ports and malformed JWT
+envelopes throwing in getClaims before/login. These mechanisms do not establish
+the exact cause of the user's historical failure. Add failing regressions, scope
+nonstandard/local provider names by full origin while preserving normal remote
+names, ignore ambiguous local legacy cookies, and structurally discard only
+inequivocally malformed owned sessions before proxy refresh. Do not use decoded
+claims as identity, swallow operational errors, remove other project sessions,
+edit the existing3260 checkout or lower test gates. Revalidate auth/SDK recovery,
+production build and browser flows; database/financial source remains unchanged.
+
+SEC-CI-EXP authority: GitHub run40668900672 onae9e0a7 confirms
+DISPOSABLE_PROVIDER_REQUIRED in the new EXP timeout test; check annotation confirms
+maximum20-minute job cancellation during progress28. Run40291702727 on2cf71c0
+passed in14m36s. Prepare an exclusive temporary provider config for the browser
+job and split quality/database, Storage and browser into independent20-minute
+jobs. Preserve the required foundation check as an always-running strict3/3
+aggregator. Keep all guards, assertions, test limits and controlled_failure.
+No push, remote rerun or claim of a new hosted CI PASS is authorized by this fix.
+
+IMPLEMENTATION_DECISION-SEC-COOKIE-001: local/IP/nonstandard-port provider cookie
+names use128 bits of SHA256 over canonical provider origin; standard hosted names
+remain compatible. This is session-storage namespacing, not tenant authority or a
+security boundary between ports. Ambiguous local legacy names are ignored; no
+session is imported and other-project cookies are preserved. Shape checks remove
+only clearly malformed owned families; a claims-verifier exception preserves
+cookies and emits a stable diagnostic. BFF getUser/membership/RLS remain required.
+
+IMPLEMENTATION_DECISION-SEC-CI-001: split independent validation resources while
+preserving each20-minute job limit and the existing foundation check name.
+foundation always executes and requires explicit success from all three gates.
+Preparation creates only a unique config under runner temp; runner/global setup
+retain their exact project/container/loopback checks before any reset.
