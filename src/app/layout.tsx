@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./forest.css";
+import "./operational-views.css";
 import { themeBootstrap } from "./components/theme-bootstrap";
 const workFont = localFont({
   src: "./fonts/manrope.ttf",

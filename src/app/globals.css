@@ -1717,7 +1717,7 @@ a.badge {
   line-height: 1.08;
 }
 .auth-story h2 em {
-  color: var(--lime);
+  color: #d7e6b2;
 }
 .auth-story > p {
   font-size: 12px;

@@ -14,6 +14,7 @@ import {
   groupLabels,
 } from "@/server/analytics/presentation";
 import type { Detail, Metric } from "@/server/analytics/model";
+import { AnalyticsCharts } from "@/app/components/analytics-charts";
 export const dynamic = "force-dynamic";
 const numericDetails = new Set([
   "input",
@@ -287,6 +288,7 @@ export default async function AnalyticsPage({
               <Card key={m.id} m={m} />
             ))}
           </section>
+          <AnalyticsCharts metrics={report.metrics} />
           <footer className="analytics-footer">
             <a
               className="button button-outline"
