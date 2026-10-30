@@ -1,14 +1,15 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
-## FOREST — IN_PROGRESS (2026-10-30)
+## FOREST — VISUAL_SCOPE_PASS (2026-10-30)
 
 - Autorização visual direta do usuário; plano v1.0 em
   `docs/implementation/FOREST_INTELLIGENCE_PLAN.md`; base limpa
   `40b085079acf379ffcd9d9f01e2653d69bcad6c3`, branch `codex/forest-intelligence`.
 - Plano principal v1.1-final, SHA LF
   `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
-- FOREST-0–4 implementados e validados: temas, shell/ícones, ASCII, home,
-  copiloto e módulos. FOREST-5 em fechamento de evidência/commit.
+- FOREST-0–5 concluídos no escopo visual: temas, shell/ícones, ASCII, home,
+  copiloto, módulos, revisão e evidências. Código/testes/script/plano:17 arquivos,
+  commit `64bc01a75c346d0b6e52fcd0abd75791e5fe4847`; fechamento seguinte é documental.
 - Unit100/100 (um worker); browser6/6 em leitura de domínio; format/lint/typecheck
   PASS. Build final PASS. Contraste26/26;32 screenshots.
 - Revisão independente PASS após contraste de controles e seletor da home
