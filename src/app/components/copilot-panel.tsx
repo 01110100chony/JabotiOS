@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { Icon } from "./brand";
+import { JabotiAsciiScene } from "./jaboti-ascii-scene";
 import {
   copilotAction,
   approveCopilotCustomerAction,
@@ -144,6 +146,7 @@ export function CopilotPanel({
   initialProvider: string;
   decisionsEnabled: boolean;
 }) {
+  const message = useRef<HTMLTextAreaElement>(null);
   const [provider, setProvider] = useState(
     providers.includes(initialProvider)
       ? "auto"
@@ -154,7 +157,9 @@ export function CopilotPanel({
     [error, setError] = useState(""),
     [pending, start] = useTransition();
   return (
-    <div className="copilot-layout">
+    <div
+      className={`copilot-layout ${replies.length ? "has-replies" : "is-empty"}`}
+    >
       <aside className="copilot-guide">
         <h2>Como posso ajudar</h2>
         <p>
@@ -166,16 +171,18 @@ export function CopilotPanel({
           "Encontre os clientes com nome começando por Silva.",
           "Quais demandas estão abertas?",
           "Quais serviços estão em andamento?",
-          "Prepare o cadastro da pessoa física Cliente Piloto.",
-          "Consulte a fixture TEST-001 do laboratório.",
         ].map((example) => (
           <button
             key={example}
             type="button"
             className="button button-outline"
             disabled={pending}
-            onClick={() => setPrompt(example)}
+            onClick={() => {
+              setPrompt(example);
+              message.current?.focus();
+            }}
           >
+            <Icon name="arrow" size={16} />
             {example}
           </button>
         ))}
@@ -188,7 +195,22 @@ export function CopilotPanel({
       <section
         className="copilot-conversation"
         aria-label="Consultas ao copiloto"
+        aria-busy={pending}
       >
+        {!replies.length ? (
+          <div className="copilot-welcome">
+            <JabotiAsciiScene />
+            <p className="eyebrow">
+              <span className="live-dot" /> Seu espaço para clarear ideias
+            </p>
+            <h2>
+              Um olhar atento.
+              <br />
+              <span>O próximo passo mais claro.</span>
+            </h2>
+            <p>O que vamos cuidar na sua operação?</p>
+          </div>
+        ) : null}
         {!providers.length ? (
           <p role="status">
             Configure uma chave e o identificador de modelo no servidor para
@@ -245,6 +267,12 @@ export function CopilotPanel({
             </article>
           ))}
         </div>
+        {pending ? (
+          <p className="copilot-pending" role="status">
+            <Icon name="copilot" size={16} /> Consultando sua pergunta. Aguarde
+            o resultado.
+          </p>
+        ) : null}
         <form
           className="copilot-compose"
           onSubmit={(event) => {
@@ -273,8 +301,58 @@ export function CopilotPanel({
             });
           }}
         >
+          <label htmlFor="copilot-message">
+            Sua pergunta ou cadastro para preparar
+          </label>
+          <textarea
+            ref={message}
+            id="copilot-message"
+            required
+            maxLength={4000}
+            rows={3}
+            value={prompt}
+            disabled={pending}
+            onChange={(event) => setPrompt(event.target.value)}
+            placeholder="O que precisa de atenção na operação?"
+          />
+          {error ? (
+            <p role="alert" className="error-message">
+              {error}
+            </p>
+          ) : null}
+          <div className="copilot-compose-footer">
+            <div className="copilot-provider-control">
+              <label htmlFor="copilot-provider">Provedor</label>
+              <select
+                id="copilot-provider"
+                value={provider}
+                disabled={pending}
+                onChange={(event) => setProvider(event.target.value)}
+              >
+                {providers.includes(initialProvider) ? (
+                  <option value="auto">
+                    Padrão: {labels[initialProvider]} (permite alternativo
+                    configurado)
+                  </option>
+                ) : null}
+                {providers.map((id) => (
+                  <option key={id} value={id}>
+                    {labels[id]} (sem troca automática)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              className="button"
+              disabled={pending || !providers.length || !prompt.trim()}
+            >
+              {pending ? "Consultando…" : "Enviar pergunta"}
+              <Icon name="arrow" size={17} />
+            </button>
+          </div>
           {decisionsEnabled ? (
-            <div>
+            <details className="copilot-experiment">
+              <summary>Laboratório · Microsoft Decisions</summary>
               <button
                 type="button"
                 className="button button-outline"
@@ -307,51 +385,8 @@ export function CopilotPanel({
                 Experimento de seleção tipada: atenção, demandas ou serviços.
                 Sem texto generativo ou cadastro.
               </p>
-            </div>
+            </details>
           ) : null}
-          <label htmlFor="copilot-provider">Provedor</label>
-          <select
-            id="copilot-provider"
-            value={provider}
-            disabled={pending}
-            onChange={(event) => setProvider(event.target.value)}
-          >
-            {providers.includes(initialProvider) ? (
-              <option value="auto">
-                Padrão: {labels[initialProvider]} (permite alternativo
-                configurado)
-              </option>
-            ) : null}
-            {providers.map((id) => (
-              <option key={id} value={id}>
-                {labels[id]} (sem troca automática)
-              </option>
-            ))}
-          </select>
-          <label htmlFor="copilot-message">
-            Sua pergunta ou cadastro para preparar
-          </label>
-          <textarea
-            id="copilot-message"
-            required
-            maxLength={4000}
-            rows={4}
-            value={prompt}
-            disabled={pending}
-            onChange={(event) => setPrompt(event.target.value)}
-            placeholder="O que precisa de atenção na operação?"
-          />
-          {error ? (
-            <p role="alert" className="error-message">
-              {error}
-            </p>
-          ) : null}
-          <button
-            className="button"
-            disabled={pending || !providers.length || !prompt.trim()}
-          >
-            {pending ? "Consultando…" : "Enviar pergunta"}
-          </button>
         </form>
       </section>
     </div>

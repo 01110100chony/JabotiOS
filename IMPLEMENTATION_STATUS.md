@@ -1,5 +1,24 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## FOREST — IN_PROGRESS (2026-10-30)
+
+- Autorização visual direta do usuário; plano v1.0 em
+  `docs/implementation/FOREST_INTELLIGENCE_PLAN.md`; base limpa
+  `40b085079acf379ffcd9d9f01e2653d69bcad6c3`, branch `codex/forest-intelligence`.
+- Plano principal v1.1-final, SHA LF
+  `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`.
+- FOREST-0–4 implementados e validados: temas, shell/ícones, ASCII, home,
+  copiloto e módulos. FOREST-5 em fechamento de evidência/commit.
+- Unit100/100 (um worker); browser6/6 em leitura de domínio; format/lint/typecheck
+  PASS. Build final PASS. Contraste26/26;32 screenshots.
+- Revisão independente PASS após contraste de controles e seletor da home
+  corrigidos. Evidência: `docs/implementation/evidence/FOREST/validation.md`.
+- Somente apresentação, testes/harness e evidências; nenhum src/server,
+  migration, dependência, fórmula ou tool alterado. Provider exclusivo falhou
+  por Storage unhealthy; mutações/Storage e inferência paga não revalidados.
+- Preview3300 persistente, provider sintético EXP preservado. COP e milestones
+  anteriores mantêm suas classificações; nenhum push/merge/deploy.
+
 ## COP — PART 1 DELIVERED / PART 2 OPEN (2026-10-29)
 
 - Part1 code/test/evidence SHA:248a96d3edc642b42cb7afcfcbd22461e104b11e.

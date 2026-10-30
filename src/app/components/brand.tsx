@@ -2,6 +2,11 @@ import type { ReactNode } from "react";
 
 export type IconName =
   | "overview"
+  | "analytics"
+  | "copilot"
+  | "recurrence"
+  | "reconciliation"
+  | "appearance"
   | "customers"
   | "intake"
   | "catalog"
@@ -21,6 +26,29 @@ export type IconName =
   | "logout"
   | "shield";
 const paths: Record<IconName, ReactNode> = {
+  analytics: <path d="M4 3v17h17M8 15l4-5 4 2 5-7M17 5h4v4" />,
+  copilot: (
+    <>
+      <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" />
+      <path d="M20 2v4m-2-2h4" />
+    </>
+  ),
+  recurrence: (
+    <path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5M12 8v4l3 2" />
+  ),
+  reconciliation: (
+    <>
+      <path d="M4 5h12m-4-3 4 3-4 3M20 19H8m4-3-4 3 4 3M4 12h3m10 0h3" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="m10.8 12 1 1 1.6-2" />
+    </>
+  ),
+  appearance: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+    </>
+  ),
   orders: <path d="M4 4h16v16H4zM8 4v16m8-16v16M4 9h16M4 15h16" />,
   receivables: (
     <>

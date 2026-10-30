@@ -10,6 +10,8 @@ import { requireVerifiedSession } from "@/server/auth/session";
 import { getApplicationPool } from "@/server/db/pool";
 import { attentionOverview } from "@/server/execution/attention-queries";
 import { pilotEnabled } from "@/server/ai/config";
+import { Icon } from "@/app/components/brand";
+import { JabotiAsciiScene } from "@/app/components/jaboti-ascii-scene";
 export const dynamic = "force-dynamic";
 export default async function OrganizationPage({
   params,
@@ -48,9 +50,11 @@ export default async function OrganizationPage({
   const activeGroups = result.groups.filter((group) => group.items.length > 0);
   return (
     <main className="app-shell attention-page">
-      <header className="shell-header">
+      <header className="shell-header forest-home-intro">
+        <JabotiAsciiScene className="home-jaboti" />
         <div>
           <p className="eyebrow">{org.name}</p>
+          <p className="home-greeting">Olá. Vamos cuidar do próximo passo?</p>
           <h1>
             {management ? "Visão da operação" : "Meu trabalho para continuar"}
           </h1>
@@ -61,10 +65,12 @@ export default async function OrganizationPage({
         <div className="overview-actions">
           {management && pilotEnabled() ? (
             <Link className="button button-outline" href={`${base}/copilot`}>
+              <Icon name="copilot" size={17} />
               Consultar copiloto
             </Link>
           ) : null}
           <Link className="button" href={`${base}/calendar`}>
+            <Icon name="calendar" size={17} />
             Abrir minha agenda
           </Link>
           <Link className="button button-outline" href="#operation-modules">
@@ -135,20 +141,54 @@ export default async function OrganizationPage({
         className="operation-shortcuts"
         aria-label="Acesso aos módulos"
       >
-        <Link href={`${base}/jobs`}>Abrir serviços</Link>
-        <Link href={`${base}/orders`}>Abrir produção têxtil</Link>
+        <Link href={`${base}/jobs`}>
+          <Icon name="jobs" />
+          Abrir serviços
+          <Icon name="arrow" size={16} />
+        </Link>
+        <Link href={`${base}/orders`}>
+          <Icon name="orders" />
+          Abrir produção têxtil
+          <Icon name="arrow" size={16} />
+        </Link>
         {management ? (
           <>
-            <Link href={`${base}/intake`}>Abrir demandas</Link>
-            <Link href={`${base}/quotes`}>Abrir orçamentos</Link>
-            <Link href={`${base}/customers`}>Abrir clientes</Link>
-            <Link href={`${base}/receivables`}>Abrir contas a receber</Link>
-            <Link href={`${base}/payments`}>Abrir recebimentos</Link>
-            <Link href={`${base}/recurrence`}>Abrir recorrências</Link>
+            <Link href={`${base}/intake`}>
+              <Icon name="intake" />
+              Abrir demandas
+              <Icon name="arrow" size={16} />
+            </Link>
+            <Link href={`${base}/quotes`}>
+              <Icon name="quotes" />
+              Abrir orçamentos
+              <Icon name="arrow" size={16} />
+            </Link>
+            <Link href={`${base}/customers`}>
+              <Icon name="customers" />
+              Abrir clientes
+              <Icon name="arrow" size={16} />
+            </Link>
+            <Link href={`${base}/receivables`}>
+              <Icon name="receivables" />
+              Abrir contas a receber
+              <Icon name="arrow" size={16} />
+            </Link>
+            <Link href={`${base}/payments`}>
+              <Icon name="payments" />
+              Abrir recebimentos
+              <Icon name="arrow" size={16} />
+            </Link>
+            <Link href={`${base}/recurrence`}>
+              <Icon name="recurrence" />
+              Abrir recorrências
+              <Icon name="arrow" size={16} />
+            </Link>
           </>
         ) : null}
         <Link href={`${base}/analytics`}>
+          <Icon name="analytics" />
           {management ? "Abrir indicadores" : "Abrir meus indicadores"}
+          <Icon name="arrow" size={16} />
         </Link>
       </nav>
       <p className="supporting-copy">

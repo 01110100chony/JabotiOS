@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { logoutAction } from "@/app/actions/auth";
 import { Brand, Icon, type IconName } from "./brand";
+import { ThemeControl } from "./theme";
 
 type Workspace = Readonly<{
   name: string;
@@ -42,7 +43,7 @@ export function WorkspaceShell({
           {
             label: "Copiloto",
             path: "/copilot",
-            icon: "overview" as const,
+            icon: "copilot" as const,
             group: "Seu espaço",
           },
         ]
@@ -50,7 +51,7 @@ export function WorkspaceShell({
     {
       label: management ? "Indicadores" : "Meus indicadores",
       path: "/analytics",
-      icon: "overview",
+      icon: "analytics",
       group: "Seu espaço",
     },
     { label: "Serviços", path: "/jobs", icon: "jobs", group: "Seu espaço" },
@@ -89,7 +90,7 @@ export function WorkspaceShell({
           {
             label: "Recorrências",
             path: "/recurrence",
-            icon: "calendar" as const,
+            icon: "recurrence" as const,
             group: "Relacionamento",
           },
           {
@@ -113,7 +114,7 @@ export function WorkspaceShell({
           {
             label: "Conciliação",
             path: "/reconciliation",
-            icon: "payments" as const,
+            icon: "reconciliation" as const,
             group: "Financeiro",
           },
         ]
@@ -177,6 +178,7 @@ export function WorkspaceShell({
             <Link
               className={`nav-link ${active?.path === link.path ? "nav-active" : ""}`}
               aria-current={active?.path === link.path ? "page" : undefined}
+              data-nav-icon={link.icon}
               href={base + link.path}
               onClick={() => {
                 if (menu.current) menu.current.open = false;
@@ -232,11 +234,14 @@ export function WorkspaceShell({
             <span aria-hidden="true"> / </span>
             {active?.label ?? "Detalhes"}
           </span>
-          <span className="topbar-date">
-            {dateLabel}
-            <span className="live-dot" />
-            Seu horário local
-          </span>
+          <div className="topbar-tools">
+            <span className="topbar-date">
+              {dateLabel}
+              <span className="live-dot" />
+              Seu horário local
+            </span>
+            <ThemeControl />
+          </div>
         </div>
         <div id="workspace-content" className="workspace-content">
           {children}

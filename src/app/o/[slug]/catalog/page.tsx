@@ -364,7 +364,7 @@ export default async function CatalogPage({
                         fontSize: "0.85rem",
                         minHeight: "2.2rem",
                         padding: "0.3rem 0.8rem",
-                        color: "#c5221f",
+                        color: "var(--negative)",
                       }}
                     >
                       Arquivar item

@@ -328,7 +328,7 @@ export default async function CustomerDetailPage({
               <button
                 className="secondary-button"
                 type="submit"
-                style={{ color: "#c5221f" }}
+                style={{ color: "var(--negative)" }}
               >
                 Arquivar cliente
               </button>
