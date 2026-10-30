@@ -1,19 +1,21 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
-## FOREST-6–9 — IN_PROGRESS (2026-10-30)
+## FOREST-6–9 — PASS (2026-10-30)
 
 - Pedido direto: contraste localizado, calendário por datas, gráficos e posterior
   enquadramento do estado vazio. Plano v1.0 em
   `docs/implementation/FOREST_CALENDAR_CHARTS_PLAN.md`.
 - Base limpa `3c98431869a97d1729d8b5b4303d8c610ab4d625`; mesma branch. Plano
-  principal v1.1-final/hash LF preservado. FOREST-6–8 implementados e validados;
-  FOREST-9 em fechamento de evidência/commit. Enquadramento também corrigido.
+  principal v1.1-final/hash LF preservado. FOREST-6–9 implementados e validados;
+  enquadramento também corrigido. Código/planos/testes em14 arquivos:
+  `a3d55badf1ab65a33ced798b63efa05cd7c4774a`. Fechamento seguinte documental.
 - Query nova limitada à leitura de tabelas existentes sob USER/RLS; nenhuma
   mutation/migration/policy/métrica ou dependência autorizada.
 - Unit104/104 + repetição final4/4; SQL/RLS5/5 em banco exclusivo54425/schema63;
   browser8/8; format/lint/typecheck/build/diff PASS. Revisão independente PASS.
 - 12 capturas e limites em `docs/implementation/evidence/FOREST-6-9/validation.md`.
   Preview3300 preservado; sem IA paga, mutações no preview ou deploy.
+- Banco descartável exclusivo encerrado e volumes removidos após as provas.
 
 ## FOREST — VISUAL_SCOPE_PASS (2026-10-30)
 
