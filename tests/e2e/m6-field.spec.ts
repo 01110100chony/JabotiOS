@@ -5,6 +5,7 @@ import { PDFDocument } from "@cantoo/pdf-lib";
 import { expect, test, type Page } from "@playwright/test";
 import { runTestSql } from "../support/postgres";
 import sharp from "sharp";
+import { authenticatedGet } from "./authenticated-get";
 async function login(page: Page, email: string) {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -220,7 +221,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     await expect(evidenceLink).toBeVisible({ timeout: 15000 });
     const evidenceUrl = await evidenceLink.getAttribute("href");
     if (!evidenceUrl) throw Error("EVIDENCE_URL_MISSING");
-    const downloaded = await worker.request.get(evidenceUrl);
+    const downloaded = await authenticatedGet(worker, evidenceUrl);
     expect(downloaded.ok()).toBe(true);
     const uploadedBytes = await downloaded.body();
     expect(uploadedBytes.subarray(0, 8)).toEqual(png.subarray(0, 8));
@@ -320,7 +321,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     await expect(pdf).toBeVisible({ timeout: 15000 });
     const pdfUrl = await pdf.getAttribute("href");
     if (!pdfUrl) throw Error("PDF_URL_MISSING");
-    const pdfResponse = await page.request.get(pdfUrl);
+    const pdfResponse = await authenticatedGet(page, pdfUrl);
     expect(pdfResponse.ok()).toBe(true);
     const pdfBytes = await pdfResponse.body();
     expect(pdfBytes.subarray(0, 5).toString()).toBe("%PDF-");
@@ -328,7 +329,7 @@ test("M6 Field mobile: prepare -> owner start -> assigned worker visit -> calend
     expect(issuedPdf.getCreator()).toBe("jabotiOS job-v2");
     expect(issuedPdf.getPageCount()).toBeGreaterThan(0);
     writeFileSync(join(tmpdir(), "jabotios-exp-live-v2.pdf"), pdfBytes);
-    expect((await worker.request.get(pdfUrl)).status()).toBe(404);
+    expect((await authenticatedGet(worker, pdfUrl)).status()).toBe(404);
     await page
       .getByLabel("Motivo do retorno técnico", { exact: true })
       .fill("Verificação técnica posterior");

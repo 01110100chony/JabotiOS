@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
 import { runTestSql } from "../support/postgres";
+import { authenticatedGet } from "./authenticated-get";
 test("M9 mobile: unallocated→partial→paid, preserved error retry and private financial receipt", async ({
   page,
   browser,
@@ -126,7 +127,7 @@ test("M9 mobile: unallocated→partial→paid, preserved error retry and private
     .getByRole("link", { name: "Baixar comprovante", exact: true })
     .getAttribute("href");
   if (!downloadPath) throw Error("DOWNLOAD_PATH_MISSING");
-  const downloaded = await page.request.get(downloadPath);
+  const downloaded = await authenticatedGet(page, downloadPath);
   expect(downloaded.ok()).toBe(true);
   const image = await sharp(await downloaded.body()).metadata();
   expect(image.width).toBe(2048);
@@ -183,7 +184,7 @@ test("M9 mobile: unallocated→partial→paid, preserved error retry and private
     await expect(worker).toHaveURL(/\/organizations/u);
     await worker.goto(paymentPath);
     await expect(worker).toHaveURL(/\/o\/equipe-unica\?error=FORBIDDEN/u);
-    expect((await worker.request.get(downloadPath)).status()).toBe(404);
+    expect((await authenticatedGet(worker, downloadPath)).status()).toBe(404);
   } finally {
     await workerContext.close();
   }

@@ -16,6 +16,9 @@ export function getApplicationPool(): Pool {
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
   });
+  applicationPool.on("error", () => {
+    console.error("application.database.idle_connection_failed");
+  });
   return applicationPool;
 }
 

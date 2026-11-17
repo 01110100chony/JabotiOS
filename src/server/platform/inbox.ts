@@ -296,9 +296,17 @@ export async function applyWebhookFacts(
     ),
   );
 
+  const delivered = row.minimal_evidence;
   if (
-    f.paymentResourceId !== row.minimal_evidence.paymentResourceId ||
-    f.kind !== row.minimal_evidence.kind
+    f.paymentResourceId !== delivered.paymentResourceId ||
+    f.kind !== delivered.kind ||
+    (f.kind === "REVERSAL" &&
+      (delivered.kind !== "REVERSAL" ||
+        f.resourceId !== delivered.resourceId)) ||
+    (f.kind === "RESTORATION" &&
+      (delivered.kind !== "RESTORATION" ||
+        f.resourceId !== delivered.resourceId ||
+        f.reversalResourceId !== delivered.reversalResourceId))
   )
     throw new DomainCommandError("PROVIDER_RESOURCE_MISMATCH");
   const execute = () =>

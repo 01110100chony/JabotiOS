@@ -1,3 +1,42 @@
+# Current continuation — Security & Integrity Hardening complete locally
+
+User-authorized audit/fixes on codex/jabotios-security-hardening, worktree
+jabotios-security-hardening/JabotiOS. Base ae9e0a740ed616cbde8772007ddbc6fd0dced4ce;
+final code233a7c8b6dc53d2419cb01af36586baa936e9521. Application/build/browser
+checkpoint dda14fc; Auth recoverya41d41d. Final YAML-only CI variables pass
+semantic actionlint. No code changes remain under the authorized bounded plan.
+
+627 distinct selected PASS: unit106,DB67,RLS128,golden106,concurrency174,real
+Storage11,production-browser35, all52FG/44MC. No final skips/retries/flaky cases.
+Node24.22.1/pnpm11.19/Next16.4.1;63 migrations/50 tables, runtime roles not
+owner/superuser/BYPASSRLS; static/build/format/diff PASS. Component SHAs, exact
+case/command hashes and prior failures are explicit in docs/audits/evidence/
+security-integrity-20261028.json. Audit/backlog and execution plan are adjacent.
+
+Fourteen bounded findings corrected, including cookie recovery without manual
+clearing and independent local provider keys. Original3260 preview is untouched;
+changes are isolated for review. Local key migration requires a fresh login and
+restart of pending local PKCE flows; ambiguous legacy cookies are not imported.
+BFF getUser/membership/RLS stay authoritative even if proxy claims refresh fails.
+
+Actual GitHub evidence:2cf71c0 CI passed;ae9e0a7 EXP CI failed disposable-workdir
+guard in test2, then exceeded the20-minute job limit during progress28. New
+workflow uses exclusive temp preparation, three independent20-minute validation
+jobs and strict always-running foundation3/3. Exact CLI was replayed locally on
+a fresh provider and all35 browser tests passed. No new remote CI, push, merge,
+deploy, tag, production migration or real PSP was run. Do not infer remote PASS.
+
+Own PostgreSQL54481 stopped, its synthetic volume retained. Own E2E64721/64722/
+app3271 and Storage64821/64822 stopped by runners; pre-existing providers remain
+untouched.95 historical PNGs restored/verified;47 replacements retained in task
+TEMP archive. Raw synthetic logs are ignored and copied to the task archive.
+
+Commercial pilot remains unapproved: hosted pooler/roles/Storage/TLS/log/runtime,
+global abuse controls, adopted retention and joint DB/object restore evidence are
+open release gates; residual Auth availability and accumulated capacity need
+measurement. No M15/M16/M17 activation. Earlier EXP/M14 notes below are historical
+and do not authorize push for this audit.
+
 # Current continuation — EXP-00–07 complete
 
 Approved pilot experience v1.0 complete on codex/m14-pilot-analytics, b3e3/JabotiOS. Application/migration cefc141455666a04d87ea43958ac44b35a2b05f5; test-selector closure 7be6769f69ca41243e2d4f6c28174402bab3bb68. Final 578 distinct selected cases PASS: unit65,DB67,RLS128,concurrency167,golden106,actual Storage11,production-browser34. Full52 FG/44 MC literal coverage,63 migrations/50 tables, format/lint/typecheck/build/diff PASS. Five scopes integrated; new explicit Field PDF2 with V1 preserved, Textile closure in application. No new feature work remains under this plan.

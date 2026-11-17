@@ -15,9 +15,11 @@ permissions:
   contents: read
 
 jobs:
-  foundation:
+  quality_database:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      JABOTIOS_TEST_COMPOSE_PROJECT: jabotios-ci-db-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,14 +54,68 @@ jobs:
           pnpm test:rls
           pnpm test:concurrency
           pnpm test:golden
+      - name: Remove test PostgreSQL
+        if: always()
+        run: docker compose --file compose.test.yaml --project-name "$JABOTIOS_TEST_COMPOSE_PROJECT" down --volumes --remove-orphans
+
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Activate pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.19.0 --activate
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
       - name: Real Supabase Storage policies
         run: pnpm test:storage
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Activate pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.19.0 --activate
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Prepare exclusive disposable browser provider
+        run: node scripts/test/prepare-e2e-provider.mjs
       - name: Production build
         run: pnpm build
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - name: End-to-end tests
         run: pnpm test:e2e
-      - name: Remove test PostgreSQL
+      - name: Stop only this browser provider
         if: always()
-        run: docker compose --file compose.test.yaml --project-name jabotios-m1-test down --volumes --remove-orphans
+        run: |
+          if [ -n "$JABOTIOS_TEST_SUPABASE_WORKDIR" ] && [ -f "$JABOTIOS_TEST_SUPABASE_WORKDIR/supabase/config.toml" ]; then
+            node node_modules/supabase/dist/supabase.js --workdir "$JABOTIOS_TEST_SUPABASE_WORKDIR" stop --no-backup
+          fi
+
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [quality_database, storage, browser]
+    if: ${{ always() }}
+    steps:
+      - name: Require all validation gates
+        env:
+          JABOTIOS_QUALITY_DATABASE_RESULT: ${{ needs.quality_database.result }}
+          JABOTIOS_STORAGE_RESULT: ${{ needs.storage.result }}
+          JABOTIOS_BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          test "$JABOTIOS_QUALITY_DATABASE_RESULT" = success
+          test "$JABOTIOS_STORAGE_RESULT" = success
+          test "$JABOTIOS_BROWSER_RESULT" = success

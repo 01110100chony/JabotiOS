@@ -40,12 +40,28 @@ const fs=require('node:fs');
   // Cantoo2.11.1 decodes names in both parseName and PDFName.of. Match both passes.
   const names=decodeNames(decodeNames(bytes.toString('latin1')));
   if(/\/(?:ObjStm|XRef)\b/i.test(names)||!/^xref\b/.test(bytes.subarray(offset,offset+16).toString('latin1')))throw Error('UNSUPPORTED_COMPRESSED_PDF_STRUCTURE');
-  const {PDFDocument,PDFDict}=require(pdfPath);
+  const {PDFDocument,PDFDict,PDFArray,PDFStream,PDFName}=require(pdfPath);
   const pdf=await PDFDocument.load(bytes,{ignoreEncryption:false,throwOnInvalidObject:true,updateMetadata:false});
   if(pdf.isEncrypted||pdf.getPageCount()<1)throw Error('INVALID_PDF_DOCUMENT');
   const forbidden=new Set(['JavaScript','JS','OpenAction','AA','EmbeddedFiles','Launch','RichMedia','XFA']);
-  for(const [,object] of pdf.context.enumerateIndirectObjects()){
-   if(object instanceof PDFDict)for(const [key] of object.entries())if(forbidden.has(key.decodeText()))throw Error('UNSUPPORTED_PDF_CONTENT');
+  const pending=pdf.context.enumerateIndirectObjects().map(([,object])=>object),visited=new Set();
+  let inspected=0;
+  while(pending.length){
+   const object=pending.pop();
+   if(visited.has(object))continue;
+   visited.add(object);
+   if(++inspected>100000)throw Error('PDF_OBJECT_LIMIT');
+   if(object instanceof PDFDict){
+    for(const [key,value] of object.entries()){
+     const action=key.decodeText()==='S'?pdf.context.lookup(value):undefined;
+     if(forbidden.has(key.decodeText())||(action instanceof PDFName&&forbidden.has(action.decodeText())))throw Error('UNSUPPORTED_PDF_CONTENT');
+     pending.push(value);
+    }
+   }else if(object instanceof PDFArray){
+    pending.push(...object.asArray());
+   }else if(object instanceof PDFStream){
+    pending.push(object.dict);
+   }
   }
   for(const page of pdf.getPages()){const {width,height}=page.getSize();if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('INVALID_PDF_PAGE');}
   process.stdout.write(bytes);return;
