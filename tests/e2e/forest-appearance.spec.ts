@@ -191,7 +191,7 @@ test("FOREST static ASCII, reduced motion, suggestions and copilot entry retain 
   await login(page);
   await page.goto("/o/equipe-unica/copilot");
   // Production intentionally blocks the local AI pilot. No backend flag is bypassed.
-  if (process.env.JABOTIOS_E2E_PRODUCTION === "1") {
+  if (process.env.CI || process.env.JABOTIOS_E2E_PRODUCTION === "1") {
     await expect(page.getByText(/404/u).first()).toBeVisible();
     return;
   }

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import type { Pool } from "pg";
+import { Pool } from "pg";
 import { runtimePool } from "../support/outbox";
-import { runTestSql } from "../support/postgres";
+import { runTestSql, testDatabaseUrl } from "../support/postgres";
 import { financeRace } from "../support/finance-race";
 import { FakePaymentProvider } from "../support/fake-payment-provider";
 import {
@@ -654,36 +654,46 @@ test("two independent simultaneous inbox claimers skip a locked row and claim ev
   const f = await externalFinanceFixture(user),
     inboxes: Array<Awaited<ReturnType<typeof persist>>> = [];
   for (let n = 0; n < 5; n++) inboxes.push(await persist(f, confirmation(f)));
-  const first = runtimePool("system", 1),
+  const blockerPool = new Pool({
+      connectionString: testDatabaseUrl("jabotios_test"),
+      max: 1,
+    }),
+    first = runtimePool("system", 1),
     second = runtimePool("system", 1),
-    blocker = await system.connect();
-  let blockedId: string | undefined;
-  let claims: InboxClaim[] = [];
+    blocker = await blockerPool.connect(),
+    blockedId = inboxes[0].id,
+    expectedIds = new Set(inboxes.slice(1).map((inbox) => inbox.id)),
+    claims: InboxClaim[] = [];
   try {
     await blocker.query("BEGIN");
-    blockedId = (
-      await blocker.query<{ id: string }>(
-        "SELECT * FROM app_private.claim_inbox(1)",
-      )
-    ).rows[0]?.id;
-    if (!blockedId) throw Error("FIXTURE_INBOX_CLAIM_NOT_FOUND");
-    claims = (
-      await Promise.all([claimInbox(first, 2), claimInbox(second, 2)])
-    ).flat();
-    expect(claims).toHaveLength(4);
-    expect(new Set(claims.map((claim) => claim.id)).size).toBe(4);
-    expect(claims.map((claim) => claim.id)).not.toContain(blockedId);
-    expect(new Set(claims.map((claim) => claim.id))).toEqual(
-      new Set(
-        inboxes.map((inbox) => inbox.id).filter((id) => id !== blockedId),
-      ),
+    const locked = await blocker.query<{ id: string }>(
+      "SELECT id FROM app.webhook_inbox WHERE organization_id=$1 AND id=$2 FOR UPDATE",
+      [f.organizationId, blockedId],
     );
+    expect(locked.rows.map((row) => row.id)).toEqual([blockedId]);
+    const seen = new Set<string>();
+    // The queue is global: older fixtures can become due while this file runs.
+    // Finalize those claims and continue until all four local rows are claimed.
+    for (let batch = 0; batch < 30 && claims.length < 4; batch++) {
+      const round = (
+        await Promise.all([claimInbox(first, 2), claimInbox(second, 2)])
+      ).flat();
+      if (!round.length) break;
+      for (const claim of round) {
+        expect(seen.has(claim.id)).toBe(false);
+        seen.add(claim.id);
+        expect(claim.id).not.toBe(blockedId);
+        if (expectedIds.has(claim.id)) claims.push(claim);
+        else
+          await finalizeInbox(system, claim, "PERMANENT", "TEST_QUEUE_DRAIN");
+      }
+    }
+    expect(new Set(claims.map((claim) => claim.id))).toEqual(expectedIds);
   } finally {
     await blocker.query("ROLLBACK");
     blocker.release();
-    await Promise.all([first.end(), second.end()]);
+    await Promise.all([blockerPool.end(), first.end(), second.end()]);
   }
-  if (!blockedId) throw Error("FIXTURE_INBOX_CLAIM_NOT_FOUND");
   claims.push(await claimSpecific(blockedId));
   for (const claim of claims)
     await applyWebhookFacts(system, claim, f.provider);
