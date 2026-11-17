@@ -1255,3 +1255,12 @@ only and records this code revision for reproducibility.
   commit: src/app, local harness/scripts, UI tests and implementation evidence.
   Synthetic preview3221/provider62321 remains persistent and isolated from tests.
   M12, Finance52/52, analytics44/44 and release remain outside this integration.
+
+## LAN-001 CI formatting follow-up
+
+- IN_PROGRESS; base df99f2a; plan docs/implementation/LOCAL_LAN_TEST_PLAN.md.
+- Scope: format .local/lan-live.mjs only; preserve gateway behavior and domain contracts.
+- Checks: repository formatting, lint, typecheck and diff check.
+- PASS: Prettier repository check, ESLint --max-warnings=0, tsc --noEmit and git diff --check.
+- Validation used pinned local tool entrypoints after frozen dependency restoration; initial sandbox registry access failed, restored successfully outside sandbox.
+- Outcome: formatting-only helper correction; no runtime/domain changes. Final SHA is the LAN-001 follow-up commit containing this entry.
