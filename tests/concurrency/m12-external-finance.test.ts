@@ -654,6 +654,8 @@ test("two independent simultaneous inbox claimers skip a locked row and claim ev
   const f = await externalFinanceFixture(user),
     inboxes: Array<Awaited<ReturnType<typeof persist>>> = [];
   for (let n = 0; n < 5; n++) inboxes.push(await persist(f, confirmation(f)));
+  const firstInbox = inboxes.at(0);
+  if (!firstInbox) throw Error("FIXTURE_INBOX_CLAIM_NOT_FOUND");
   const blockerPool = new Pool({
       connectionString: testDatabaseUrl("jabotios_test"),
       max: 1,
@@ -661,7 +663,7 @@ test("two independent simultaneous inbox claimers skip a locked row and claim ev
     first = runtimePool("system", 1),
     second = runtimePool("system", 1),
     blocker = await blockerPool.connect(),
-    blockedId = inboxes[0].id,
+    blockedId = firstInbox.id,
     expectedIds = new Set(inboxes.slice(1).map((inbox) => inbox.id)),
     claims: InboxClaim[] = [];
   try {
