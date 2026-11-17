@@ -1,5 +1,20 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## INT-20261117 — IN_PROGRESS
+
+- Integração autorizada no PR #1, branch `codex/worktree-d515-snapshot`, base
+  `d713c1996a173c614b8d902877d61299df370633`, contra `main` `5004b86`.
+- Autoridade: `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final,
+  SHA-256 LF `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`;
+  `docs/audits/HARDENING_EXECUTION_PLAN.md` v1.0 para SEC. Freeze e contratos
+  pós-Freeze prevalecem. Objetivo: revisar SEC e VIS, integrar somente o que
+  preserve fluxos e invariantes atuais, testar e atualizar o PR.
+- Superfícies: SEC em autenticação, financeiro, arquivos, CI, dependências e
+  testes; VIS em revisão de compatibilidade. Sem migração, novo objeto de banco,
+  mudança normativa, novo milestone ou substituição de fluxos atuais.
+- Conclusão: revisão adversarial, conflito resolvido, gates pertinentes,
+  diff limpo, SHA final e PR atualizado; exclusão VIS exige justificativa.
+
 ## FOREST-6–9 — PASS (2026-10-30)
 
 - Pedido direto: contraste localizado, calendário por datas, gráficos e posterior
