@@ -45,6 +45,9 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     ).toBeVisible();
 
     const customerName = `Confecções Estrela ${Date.now()}`;
+    await page
+      .getByRole("button", { name: "Novo cliente", exact: true })
+      .click();
     await page.getByLabel(/Nome \/ Razão Social/u).fill(customerName);
     await page.getByLabel(/Tipo/u).selectOption("BUSINESS");
     await page.getByLabel(/E-mail/u).fill("contato@estrela.test");
@@ -73,6 +76,8 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     const customerId = customerIdMatch?.[1];
     if (!customerId)
       throw new Error("Customer ID could not be parsed from URL");
+
+    await page.locator("#customer-registration > summary").click();
 
     // 4. Add contact and service location to customer
     const contactsSection = page.locator("section", { hasText: "Contatos" });
@@ -110,15 +115,23 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     });
 
     const catalogCode = `SRV-${Date.now()}`;
+    await page.getByRole("button", { name: "Novo item", exact: true }).click();
     await page.getByLabel(/Código de referência/u).fill(catalogCode);
-    await page.getByLabel(/Nome do item/u).fill("Costura Overloque Industrial");
+    await page
+      .getByLabel(/Nome do item/u)
+      .fill(`Costura Overloque Industrial ${catalogCode}`);
     await page.getByLabel(/Tipo/u).selectOption("SERVICE");
     await page.getByLabel(/Unidade de medida/u).fill("UN");
     await page.getByLabel(/Casas decimais da quantidade/u).fill("0");
-    await page.getByLabel(/Preço padrão em centavos/u).fill("2500");
+    await page
+      .getByRole("dialog", { name: "Novo item do catálogo" })
+      .getByLabel(/Preço padrão/u)
+      .fill("25,00");
     await page.getByRole("button", { name: "Cadastrar no catálogo" }).click();
 
-    await expect(page.getByText("Costura Overloque Industrial")).toBeVisible({
+    await expect(
+      page.getByText(`Costura Overloque Industrial ${catalogCode}`),
+    ).toBeVisible({
       timeout: serverActionTimeout,
     });
 
@@ -129,6 +142,9 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     });
 
     const requestDesc = `Lote de 500 bermudas brim ${Date.now()}`;
+    await page
+      .getByRole("button", { name: "Nova demanda", exact: true })
+      .click();
     await page.getByLabel(/Descrição da demanda/u).fill(requestDesc);
     await page.getByLabel(/Canal de origem/u).selectOption("WHATSAPP_LINK");
     await page.getByLabel(/Cliente associado/u).selectOption(customerId);
@@ -141,13 +157,17 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
 
     // 7. Qualify the request
     const requestArticle = page.locator("article", { hasText: requestDesc });
-    await expect(requestArticle.getByText("OPEN")).toBeVisible();
+    await expect(
+      requestArticle.getByText("Nova", { exact: true }),
+    ).toBeVisible();
     await requestArticle
       .getByRole("button", { name: "Qualificar demanda" })
       .click();
 
     // Verify status transitions to QUALIFIED in UI
-    await expect(requestArticle.getByText("QUALIFIED")).toBeVisible({
+    await expect(
+      requestArticle.getByText("Qualificada", { exact: true }),
+    ).toBeVisible({
       timeout: serverActionTimeout,
     });
 
@@ -229,7 +249,7 @@ test.describe("M3.3 E2E Flow: CRM, Intake, and Catalog", () => {
     await expect(page.getByText("Acesso negado")).toBeVisible();
     await expect(
       page.getByText(
-        "Apenas OWNER e MANAGER possuem acesso ao módulo de demandas",
+        "A gestão da organização pode consultar e encaminhar as demandas.",
       ),
     ).toBeVisible();
 

@@ -1,0 +1,25 @@
+{
+  "implementationSha": "cec43544f902313add7b8abbbed3b9200815565d",
+  "completedAt": "2026-10-20T12:14:48.966Z",
+  "suites": [
+    {
+      "suite": "unit",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "db",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "rls",
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "logs": "C:\\Users\\garot\\AppData\\Local\\Temp\\jabotios-m13-evidence-b3e3"
+}

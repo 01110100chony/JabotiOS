@@ -1,0 +1,740 @@
+{
+  "status": "PASS",
+  "implementationSha": "cefc141455666a04d87ea43958ac44b35a2b05f5",
+  "plan": "PILOT_EXPERIENCE_PLAN.md v1.0",
+  "runtime": {
+    "node": "v24.14.1",
+    "pnpm": "11.19.0",
+    "next": "16.3.5",
+    "postgres": "18.6",
+    "migrationCount": 63,
+    "appTables": "50/50",
+    "userRole": "app_user_runtime",
+    "systemRole": "app_system_runtime",
+    "postgresNamespace": "jabotios-exp-b3e3",
+    "postgresPort": 54371,
+    "browserNamespace": "jabotios-exp-e2e-b3e3",
+    "browserDatabasePort": 65422,
+    "appPort": 3260
+  },
+  "suites": [
+    {
+      "report": "jabotios-exp-pdf-all-unit.json",
+      "sha256": "14b3b9a998700839dc69dd4e106eace10f07eebb35db215b69d1d6caa19c1156",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "M2.2 authentication transport guards allows only internal callback destinations",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards requires a valid same-host action origin",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards bounds login attempts and resets the window",
+          "status": "passed"
+        },
+        {
+          "name": "keeps the controlled CI failure observable",
+          "status": "passed"
+        },
+        {
+          "name": "invalid E2E container is rejected before provider client, reset or byte deletion",
+          "status": "passed"
+        },
+        {
+          "name": "syntactically valid but mismatched project is rejected before provider client or reset",
+          "status": "passed"
+        },
+        {
+          "name": "visit instants preserve explicit offset and reject invalid civil dates instead of silently rolling over",
+          "status": "passed"
+        },
+        {
+          "name": "invalid aggregate identifiers fail before binding and valid UUID text normalizes without creating authority",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract defines every script required by the implementation plan",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract keeps the application runtime behind a server-only boundary",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract preserves the authorized M1 migration prefix",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract does not expose environment variables to the browser",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted payload authenticates tenant/invitation/expiry and hides all plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "missing/retired key fails closed with a safe stable error and no plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP protocol waits for DATA acceptance, uses stable Message-ID and rejects header injection",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP permanent rejection and abort are bounded and sanitized",
+          "status": "passed"
+        },
+        {
+          "name": "runner rejects unauthenticated request before DB/SMTP configuration access",
+          "status": "passed"
+        },
+        {
+          "name": "in-flight SMTP timeout closes an unresponsive connection",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF V2 dispatch preserves deterministic bytes, six concrete sections and immutable snapshot hash",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF V2 preserves two independent maximum notes, long scope, checklist and evidence across complete pages",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF V2 rejects unknown/duplicate sections, invalid metadata and excessive content without partial success",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF V2 refuses unrepresentable characters and never substitutes a misleading glyph",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF retries preserve exact deterministic bytes and reject snapshot hash drift",
+          "status": "passed"
+        },
+        {
+          "name": "two independent maximum-length visit notes remain representable within bounded snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "M14 exact HALF_UP ratios/averages never convert money to binary float",
+          "status": "passed"
+        },
+        {
+          "name": "M14 transport rejects extra authority, duplicate parameters and unknown groups",
+          "status": "passed"
+        },
+        {
+          "name": "M14 CSV preserves exact parameters labels/null and prevents spreadsheet formula injection",
+          "status": "passed"
+        },
+        {
+          "name": "sealed PDF has deterministic exact bytes, embedded accented text, exact BRL and no current CRM dependency",
+          "status": "passed"
+        },
+        {
+          "name": "sealed snapshot rejects changed hash, invalid totals/scale/currency, duplicate position and unsupported glyph without silent replacement",
+          "status": "passed"
+        },
+        {
+          "name": "PDF pagination preserves complete long terms across pages",
+          "status": "passed"
+        },
+        {
+          "name": "MIME, size, truncated PDF and fake PDF header are rejected by real decoding/parser",
+          "status": "passed"
+        },
+        {
+          "name": "image normalization decodes full bytes, strips EXIF and limits output to2048 before sealing",
+          "status": "passed"
+        },
+        {
+          "name": "decode rejects pixel budget and animation; deadline terminates process and releases slot",
+          "status": "passed"
+        },
+        {
+          "name": "compressed PDF structures with double-escaped names are rejected before decompression",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces currency BRL strictly",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces minor units ceiling (9e15)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling parses minor units from string and bigint without floating point",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules parses valid decimal strings without exponential or thousands separators",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules rejects invalid decimal formats (exponents, separators, signs, NaN)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules resolves default unit scales: UN=0, M=3, KG=3, H=2",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules formats minor units exactly without Number conversion",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules validates quantity without silent rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces the contract oracle: 0.005 * 100 minor = 0.5 -> 1 minor",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces contract rule: two lines of 0.5 minor each totalize 2, not 1",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount verifies HALF_UP rounding boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount calculates line net by subtracting discount after rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) distributes exact amount without losing or creating a single cent",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) uses position and UUID tie-breaking on equal remainders",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) breaks ties by UUID if positions are identical",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) handles zero total amount gracefully",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) rejects distribution on zero total weight when amount is positive",
+          "status": "passed"
+        },
+        {
+          "name": "EXP return navigation preserves a known same-organization filter and rejects arbitrary or sensitive destinations",
+          "status": "passed"
+        },
+        {
+          "name": "authorized cron route awaits batch completion and returns aggregate counters only",
+          "status": "passed"
+        },
+        {
+          "name": "batch failure is awaited and returns sanitized 503",
+          "status": "passed"
+        },
+        {
+          "name": "one finalization failure never returns before another in-flight delivery is settled",
+          "status": "passed"
+        },
+        {
+          "name": "retry backoff stays in each exact base plus uniform 0–20% range",
+          "status": "passed"
+        },
+        {
+          "name": "quote UI transports exact BRL minor units without Number coercion or rounding",
+          "status": "passed"
+        },
+        {
+          "name": "quote civil validity uses organization timezone and rejects nonexistent/ambiguous local clocks",
+          "status": "passed"
+        },
+        {
+          "name": "MONTH clamps to each month's last day, keeps original anchor and leap years without drift",
+          "status": "passed"
+        },
+        {
+          "name": "WEEK means seven civil dates across DST changes, half-open cursor and exact cutoff",
+          "status": "passed"
+        },
+        {
+          "name": "invalid dates/intervals and unbounded work fail instead of silently rounding",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing is stable across object key order",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing changes when a semantic argument changes",
+          "status": "passed"
+        },
+        {
+          "name": "quantity transport preserves six decimals above the JavaScript integer boundary and negative invariant evidence",
+          "status": "passed"
+        },
+        {
+          "name": "independent WIP example includes pending once, passes never add output, and terminal conservation is mandatory",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-final-db.json",
+      "sha256": "0ee6500b9ab4ebc2b37fb17662abdc587ccd88a058f8d9ca8176cc0890576f09",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "M1.1 schema, roles and fail-closed RLS creates exactly the authorized application tables with migrator ownership",
+          "status": "passed"
+        },
+        {
+          "name": "M1.1 schema, roles and fail-closed RLS keeps every runtime and helper role non-privileged and separate",
+          "status": "passed"
+        },
+        {
+          "name": "M1.1 schema, roles and fail-closed RLS enables and forces RLS with the integrated M1 policy prefix",
+          "status": "passed"
+        },
+        {
+          "name": "M1.1 schema, roles and fail-closed RLS denies all domain rows to runtime roles before M1.2 context exists",
+          "status": "passed"
+        },
+        {
+          "name": "M1.1 schema, roles and fail-closed RLS rejects cross-tenant references and malformed hashes",
+          "status": "passed"
+        },
+        {
+          "name": "M1.1 schema, roles and fail-closed RLS enforces optimistic versions, immutable identity and append-only facts",
+          "status": "passed"
+        },
+        {
+          "name": "financial cutoff transactions use real REPEATABLE READ READ ONLY and clear context after rollback",
+          "status": "passed"
+        },
+        {
+          "name": "M10 exact contract prefix:40 tables, new facts forced RLS, transaction registration defaults, invoker views and no write grants",
+          "status": "passed"
+        },
+        {
+          "name": "real constraints reject cross-tenant/payment/currency/origin and correction shapes; immutable facts cannot change",
+          "status": "passed"
+        },
+        {
+          "name": "M10 empty replay and populated M9 upgrade preserve every previous row and sealed obligation",
+          "status": "passed"
+        },
+        {
+          "name": "M11 final prefix has42 forced tenant tables,2 immutable facts, invoker views and no runtime update grants",
+          "status": "passed"
+        },
+        {
+          "name": "actual composite FKs/cause XOR/append-only reject wrong payment,tenant,currency,origin and pending dispute kinds",
+          "status": "passed"
+        },
+        {
+          "name": "M11 empty replay and populated M10 upgrade preserve every previous row and sealed obligation",
+          "status": "passed"
+        },
+        {
+          "name": "M12 six exact tables force RLS, keep facts append-only and protect helper grants",
+          "status": "passed"
+        },
+        {
+          "name": "account tuple is globally unique and only one account can be active per organization",
+          "status": "passed"
+        },
+        {
+          "name": "attempt money, account, receivable and idempotency FKs are enforced; manual payment has no attempt",
+          "status": "passed"
+        },
+        {
+          "name": "all four typed external references reject nonexistent/cross-tenant targets and preserve identity",
+          "status": "passed"
+        },
+        {
+          "name": "observation roots/successors, same-payment lineage, shape and immutability are physical guarantees",
+          "status": "passed"
+        },
+        {
+          "name": "inbox event identity, account FK, claim shape and reconciliation resolution shape fail closed",
+          "status": "passed"
+        },
+        {
+          "name": "M12 complete SQL migration chain replays from an empty database with 48 forced-RLS tables",
+          "status": "passed"
+        },
+        {
+          "name": "M11 populated upgrade preserves all 42 tables' old columns, facts, runtime roles and manual NULL attempts",
+          "status": "passed"
+        },
+        {
+          "name": "M13 50-table catalog, recurrence references, immutable facts and invoker views are present",
+          "status": "passed"
+        },
+        {
+          "name": "M13 qualification cannot change the customer of a recurrence-derived request",
+          "status": "passed"
+        },
+        {
+          "name": "M13 final migration chain replays from empty with exactly 50 forced-RLS tables",
+          "status": "passed"
+        },
+        {
+          "name": "M13 populated upgrade preserves all 48 M12 tables, immutable facts, runtime roles and manual NULL attempts",
+          "status": "passed"
+        },
+        {
+          "name": "M2.1 T03 schema creates exactly the M2 table with FORCE RLS and no DELETE grant",
+          "status": "passed"
+        },
+        {
+          "name": "M2.1 T03 schema enforces token hash, non-OWNER role, normalized email and state shape",
+          "status": "passed"
+        },
+        {
+          "name": "M2.1 T03 schema enforces one pending recipient and tenant-safe accepted membership",
+          "status": "passed"
+        },
+        {
+          "name": "M2.1 T03 schema seals invitation identity and terminal state",
+          "status": "passed"
+        },
+        {
+          "name": "M3.1 CRM Schema (T04–T06) creates customers, contacts, and service_locations with migrator ownership and FORCE RLS",
+          "status": "passed"
+        },
+        {
+          "name": "M3.1 CRM Schema (T04–T06) enforces tenant-safe composite foreign keys and rejects cross-tenant parents",
+          "status": "passed"
+        },
+        {
+          "name": "M3.1 CRM Schema (T04–T06) enforces check constraints on contact email/phone, kind, and anonymized_at",
+          "status": "passed"
+        },
+        {
+          "name": "M3.1 CRM Schema (T04–T06) enforces immutability triggers and rejects ordinary DELETE",
+          "status": "passed"
+        },
+        {
+          "name": "M3.1 CRM Schema (T04–T06) enforces optimistic concurrency and status transitions",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) creates service_requests and catalog_items with migrator ownership and FORCE RLS",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) enforces tenant-safe composite foreign keys on service_requests and rejects cross-tenant customer",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) proves CONVERTED is unavailable in M3.2 on service_requests",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) enforces timestamp and state constraints on service_requests",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) enforces catalog item code unique per organization and BRL/ceiling rules",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) enforces immutability triggers, optimistic concurrency and reject_delete",
+          "status": "passed"
+        },
+        {
+          "name": "M3.2 Sales Schema (T07 & T08) enforces M3 universal text limits and standard quantity scales",
+          "status": "passed"
+        },
+        {
+          "name": "T45 exact authorized columns, indexes, root FK and no extra table",
+          "status": "passed"
+        },
+        {
+          "name": "M5.1 retains its17 tables before file/Field additions and five FORCE RLS tables owned by migrator",
+          "status": "passed"
+        },
+        {
+          "name": "same-series supersedes and acceptance links reject another series even inside one tenant",
+          "status": "passed"
+        },
+        {
+          "name": "only one SENT revision, valid snapshot shape, positive quantities and exact line formula are enforced",
+          "status": "passed"
+        },
+        {
+          "name": "T43 PUBLIC_LINK provenance and exact public actor union reference capability with tenant FK",
+          "status": "passed"
+        },
+        {
+          "name": "every new tenant-owned parent link rejects a real foreign-tenant parent",
+          "status": "passed"
+        },
+        {
+          "name": "integrated M13 catalog has50 tables, file tables FORCE RLS, tenant-safe FKs and only active attachments",
+          "status": "passed"
+        },
+        {
+          "name": "lock/storage helpers fixed search_path, revoked PUBLIC execution and no assumable helper roles",
+          "status": "passed"
+        },
+        {
+          "name": "stored-object uploader, replacement and retention references reject another tenant in actual PostgreSQL",
+          "status": "passed"
+        },
+        {
+          "name": "M5.4 errata helper is no-argument definer owned by non-login locker, safe path and public-only execute",
+          "status": "passed"
+        },
+        {
+          "name": "public runtime has only column grants under FORCE RLS, no SALES/schema owner/byte writer",
+          "status": "passed"
+        },
+        {
+          "name": "public bootstrap returns only IDs/action and new helper execution is revoked from PUBLIC",
+          "status": "passed"
+        },
+        {
+          "name": "M6 retains exactly 27 prefix tables under FORCE RLS; only authorized later tables exist",
+          "status": "passed"
+        },
+        {
+          "name": "FIRST and converted acceptance destination uniqueness are partial real indexes",
+          "status": "passed"
+        },
+        {
+          "name": "append-only links have no UPDATE/DELETE grants; helpers are safe and never assumable",
+          "status": "passed"
+        },
+        {
+          "name": "empty replay and populated M5-to-M6 upgrade preserve every prior row/column including accepted quote and issued PDF",
+          "status": "passed"
+        },
+        {
+          "name": "quantity facts enforce wrong-order FK, unit, scale, shape and finite positivity",
+          "status": "passed"
+        },
+        {
+          "name": "append-only events and same-grain compensation origin are enforced in database",
+          "status": "passed"
+        },
+        {
+          "name": "FORCE RLS and helper privileges do not expose SECURITY DEFINER functions to PUBLIC",
+          "status": "passed"
+        },
+        {
+          "name": "M7 empty replay and populated M6 upgrade preserve every previous table row/column",
+          "status": "passed"
+        },
+        {
+          "name": "M8 empty replay and populated M7 upgrade preserve every previous table row/column",
+          "status": "passed"
+        },
+        {
+          "name": "M9 exact three new tenant tables, forced RLS, append-only grants and invoker views",
+          "status": "passed"
+        },
+        {
+          "name": "actual PostgreSQL rejects financial fact edits/deletes and invalid currency/amount",
+          "status": "passed"
+        },
+        {
+          "name": "M9 empty replay and populated M8 upgrade preserve every previous row and sealed obligation",
+          "status": "passed"
+        },
+        {
+          "name": "M0 PostgreSQL harness runs against the pinned PostgreSQL version",
+          "status": "passed"
+        },
+        {
+          "name": "M0 PostgreSQL harness isolates and removes each database fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-pdf-final-concurrency.json",
+      "sha256": "563605c5f78e57e5fabbe59fecf776c4ad84f342ff1f923a6b10ce8309c469ab",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "completion independently requires delivery acknowledgement, closed visits, checklist and READY evidence; no reopen and fresh return",
+          "status": "passed"
+        },
+        {
+          "name": "NO_SHOW is not delivery and zero visits requires explicit audited exception",
+          "status": "passed"
+        },
+        {
+          "name": "visit-only worker completes only own checklist and never writes or receives cost; material correction is new append-only usage",
+          "status": "passed"
+        },
+        {
+          "name": "cancel atomically closes scheduled visits, refuses fabricated running outcome and races start safely",
+          "status": "passed"
+        },
+        {
+          "name": "on-demand JOB_PDF V1 captures immutable operational snapshot and exact replay; generated bytes require claim; final queue failure rolls back READY",
+          "status": "passed"
+        },
+        {
+          "name": "on-demand JOB_PDF V2 captures immutable operational snapshot and exact replay; generated bytes require claim; final queue failure rolls back READY",
+          "status": "passed"
+        },
+        {
+          "name": "management sees terminal PDF status and can discard expired reservation before regenerating; worker/cross-tenant get no document metadata",
+          "status": "passed"
+        },
+        {
+          "name": "stale JOB_PDF V1 claimant writes no bytes/facts; current claim cannot finish before READY and rechecks lowered quota",
+          "status": "passed"
+        },
+        {
+          "name": "stale JOB_PDF V2 claimant writes no bytes/facts; current claim cannot finish before READY and rechecks lowered quota",
+          "status": "passed"
+        },
+        {
+          "name": "EXP V2 source revalidation rejects a real child command during rendering, leaves no partial document and preserves retry",
+          "status": "passed"
+        },
+        {
+          "name": "EXP PDF helper keeps unknown models and forged tenant/job/object claims outside its scope",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "report": "jabotios-exp-documents-browser.json",
+    "sha256": "68b981308222f1f19d86ea09d9b25fc8814e0ed0ddd9c4bba7f7489cd543df98",
+    "stats": {
+      "startTime": "2026-10-26T22:34:10.715Z",
+      "duration": 98786.21500000001,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "migration": {
+    "file": "supabase/migrations/202610260001_exp_job_pdf_v2.sql",
+    "canonicalLfSha256": "6585f385b12ea8165c59eeefb06ca45861d6905ae7668ffd644b8874901f8078",
+    "upgrade": "62 to63 PASS",
+    "emptyReplay": "63 PASS",
+    "authority": "pdf-helper-authority.json",
+    "deviation": "EXP-06-deviation.md"
+  },
+  "pdfChecks": "pdfs/layout-checks.json",
+  "renderedPages": [
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v1-baseline-1.png",
+      "sha256": "352b8fb1ddbd12c198519e1aea1839586edbe2207b7726f1fbaf05839eb699a2",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-01.png",
+      "sha256": "e5c2ad78b58cce406f0e27a02b1bba1e1f9933de0b4c21cf1c84f60197fb8cb6",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-02.png",
+      "sha256": "5be92f2d1afe8a2af7f7ad22d3669de660ccba8da1a7c776839a4070cab4747d",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-03.png",
+      "sha256": "8f9c78f1ab4d84b61bef6b9c6f4e6c65c78efa9f49d93089f81b2d92f7d4c443",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-04.png",
+      "sha256": "58a499eb1ece83c7125923cb00f238fea67129ea1a50f1f5c9a0292cc34ce5e6",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-05.png",
+      "sha256": "d96dfe0c144dcc64e1dd711b85dfe5a2ba1ceddf056e807dd69256661ce06f5a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-06.png",
+      "sha256": "89962cd65b2f2d0f00162e9ca65f3d97fab4de5007374d9ea1c5f13cbe68eca7",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-07.png",
+      "sha256": "f27035ad6a38ec3dd141f4e7926bbf810c3ea174e67d25531ddb80383d849b3a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-08.png",
+      "sha256": "e212adb40e211cfc93f37d91db03148c154f2f08a6df800e985011e2d7f37b53",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-09.png",
+      "sha256": "8266248b3a3aeca05a76b9c5ca4367c8120be0ef58f0b65b69ffc826e50f8507",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-10.png",
+      "sha256": "ecb43f2047e43f30ffa0b0a3491d9d4d48b85ea38a754b7946f16f7a6a7fe18d",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-long-11.png",
+      "sha256": "81530d268263ced2452043a00e0a82424fb1b9feafd9a2283f5c04a433779fbf",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-short-1.png",
+      "sha256": "f1e19f00b869aef34f384c546d6310aa3d8e69b3499e172bc0b22d4759b52f4a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/pdfs/rendered/final-01/job-v2-short-2.png",
+      "sha256": "fe5f389fbf1bc296955e6be08fd167b85efd52b8a0f90e0f43dea8af99477940",
+      "visuallyInspected": true
+    }
+  ],
+  "livePdf": {
+    "location": "TEMP/jabotios-exp-live-v2.pdf",
+    "pages": 2,
+    "sha256": "07d8bcaff5e67a9d0f3c18bc34df72fb2eb2d33256042171e53c07225393d6ca",
+    "visuallyInspected": true,
+    "source": "Actual application/Storage download, synthetic test data"
+  },
+  "static": {
+    "format": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS"
+  },
+  "resolvedFailures": [
+    "V2 real processing exposed old helper allowlist limited toV1; forward migration adds only explicitV2 with authority comparison.",
+    "Unapplied migration first required the existing atomic owner-handoff protocol; final owner/grants/OID preserved.",
+    "Malformed-claim fixture initially consumed its second document while claiming the first; corrected fixture sequencing. Final11/11 PASS on empty63 schema.",
+    "Long-note wrapping initially exceeded5s test timeout; glyph measurement optimized, renderer still enforces10s; final full65 unit PASS with maxWorkers2.",
+    "Default19 unit workers once timed out the unchanged quote PDF test under CPU contention; two workers avoid saturation without weakening application budgets."
+  ],
+  "limitations": [
+    "Local only, not production or hosted-pooler proof.",
+    "Full financial52/analytics44/Storage and integrated browser regression remain EXP-07.",
+    "No Textile PDF, no signature/portal/PSP capability."
+  ],
+  "resume": "2026-10-28. Last evidence copy had not executed when automatic approval review hit quota; resumed through approval review without bypass."
+}

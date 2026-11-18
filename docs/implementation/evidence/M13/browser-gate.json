@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "implementationSha": "cec43544f902313add7b8abbbed3b9200815565d",
+  "productionApplicationSourceSha": "dd4f2af81eecf81560fc5d0c7b65cebff985aab4",
+  "applicationSourceIdenticalAtValidation": true,
+  "passed": 27,
+  "failed": 0,
+  "skipped": 0,
+  "widths": [320, 390, 768, 1440],
+  "visuallyInspected": true,
+  "log": "C:\\Users\\garot\\AppData\\Local\\Temp\\jabotios-m13-evidence-b3e3\\e2e-full.log"
+}

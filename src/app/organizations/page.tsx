@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Brand, Icon } from "@/app/components/brand";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -27,11 +29,19 @@ export default async function OrganizationsPage({
   const parameters = await searchParams;
 
   return (
-    <main>
+    <main className="selection-layout">
+      <div className="selection-brand">
+        <Link href="/" aria-label="jabotiOS — início">
+          <Brand />
+        </Link>
+      </div>
       <ClientScopeCleaner scope={`${session.userId}:none`} />
       <section className="selection-card" aria-labelledby="organizations-title">
-        <p className="eyebrow">Organization ativa</p>
+        <p className="eyebrow">Seu próximo bom dia começa aqui</p>
         <h1 id="organizations-title">Escolha onde trabalhar</h1>
+        <p className="supporting-copy">
+          Escolha sua equipe. A gente organiza o espaço para você.
+        </p>
         {parameters.error ? (
           <p className="form-message" role="alert">
             O acesso a essa organization não está ativo.
@@ -57,7 +67,10 @@ export default async function OrganizationsPage({
                       {choice.role} · {choice.timezone}
                     </small>
                   </span>
-                  <span>{choice.id === activeId ? "Atual" : "Abrir"}</span>
+                  <span>
+                    {choice.id === activeId ? "Atual" : "Abrir"}
+                    <Icon name="arrow" size={18} />
+                  </span>
                 </button>
               </form>
             ))}

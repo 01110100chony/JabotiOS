@@ -1,0 +1,360 @@
+{
+  "status": "PASS",
+  "implementationSha": "c775df269c6e8f86f723c53ca204b49b4b163ce6",
+  "suites": [
+    {
+      "report": "jabotios-exp-step1-unit.json",
+      "sha256": "982586235795c64a8b8a7cd8ae1d8d3b4b76d84c2dfc019e4797a3c033056fd9",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "M2.2 authentication transport guards allows only internal callback destinations",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards requires a valid same-host action origin",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards bounds login attempts and resets the window",
+          "status": "passed"
+        },
+        {
+          "name": "keeps the controlled CI failure observable",
+          "status": "passed"
+        },
+        {
+          "name": "invalid E2E container is rejected before provider client, reset or byte deletion",
+          "status": "passed"
+        },
+        {
+          "name": "syntactically valid but mismatched project is rejected before provider client or reset",
+          "status": "passed"
+        },
+        {
+          "name": "visit instants preserve explicit offset and reject invalid civil dates instead of silently rolling over",
+          "status": "passed"
+        },
+        {
+          "name": "invalid aggregate identifiers fail before binding and valid UUID text normalizes without creating authority",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract defines every script required by the implementation plan",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract keeps the application runtime behind a server-only boundary",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract preserves the authorized M1 migration prefix",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract does not expose environment variables to the browser",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted payload authenticates tenant/invitation/expiry and hides all plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "missing/retired key fails closed with a safe stable error and no plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP protocol waits for DATA acceptance, uses stable Message-ID and rejects header injection",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP permanent rejection and abort are bounded and sanitized",
+          "status": "passed"
+        },
+        {
+          "name": "runner rejects unauthenticated request before DB/SMTP configuration access",
+          "status": "passed"
+        },
+        {
+          "name": "in-flight SMTP timeout closes an unresponsive connection",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF retries preserve exact deterministic bytes and reject snapshot hash drift",
+          "status": "passed"
+        },
+        {
+          "name": "two independent maximum-length visit notes remain representable within bounded snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "M14 exact HALF_UP ratios/averages never convert money to binary float",
+          "status": "passed"
+        },
+        {
+          "name": "M14 transport rejects extra authority, duplicate parameters and unknown groups",
+          "status": "passed"
+        },
+        {
+          "name": "M14 CSV preserves exact parameters labels/null and prevents spreadsheet formula injection",
+          "status": "passed"
+        },
+        {
+          "name": "sealed PDF has deterministic exact bytes, embedded accented text, exact BRL and no current CRM dependency",
+          "status": "passed"
+        },
+        {
+          "name": "sealed snapshot rejects changed hash, invalid totals/scale/currency, duplicate position and unsupported glyph without silent replacement",
+          "status": "passed"
+        },
+        {
+          "name": "PDF pagination preserves complete long terms across pages",
+          "status": "passed"
+        },
+        {
+          "name": "MIME, size, truncated PDF and fake PDF header are rejected by real decoding/parser",
+          "status": "passed"
+        },
+        {
+          "name": "image normalization decodes full bytes, strips EXIF and limits output to2048 before sealing",
+          "status": "passed"
+        },
+        {
+          "name": "decode rejects pixel budget and animation; deadline terminates process and releases slot",
+          "status": "passed"
+        },
+        {
+          "name": "compressed PDF structures with double-escaped names are rejected before decompression",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces currency BRL strictly",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces minor units ceiling (9e15)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling parses minor units from string and bigint without floating point",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules parses valid decimal strings without exponential or thousands separators",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules rejects invalid decimal formats (exponents, separators, signs, NaN)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules resolves default unit scales: UN=0, M=3, KG=3, H=2",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules formats minor units exactly without Number conversion",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules validates quantity without silent rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces the contract oracle: 0.005 * 100 minor = 0.5 -> 1 minor",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces contract rule: two lines of 0.5 minor each totalize 2, not 1",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount verifies HALF_UP rounding boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount calculates line net by subtracting discount after rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) distributes exact amount without losing or creating a single cent",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) uses position and UUID tie-breaking on equal remainders",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) breaks ties by UUID if positions are identical",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) handles zero total amount gracefully",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) rejects distribution on zero total weight when amount is positive",
+          "status": "passed"
+        },
+        {
+          "name": "authorized cron route awaits batch completion and returns aggregate counters only",
+          "status": "passed"
+        },
+        {
+          "name": "batch failure is awaited and returns sanitized 503",
+          "status": "passed"
+        },
+        {
+          "name": "one finalization failure never returns before another in-flight delivery is settled",
+          "status": "passed"
+        },
+        {
+          "name": "retry backoff stays in each exact base plus uniform 0–20% range",
+          "status": "passed"
+        },
+        {
+          "name": "quote UI transports exact BRL minor units without Number coercion or rounding",
+          "status": "passed"
+        },
+        {
+          "name": "quote civil validity uses organization timezone and rejects nonexistent/ambiguous local clocks",
+          "status": "passed"
+        },
+        {
+          "name": "MONTH clamps to each month's last day, keeps original anchor and leap years without drift",
+          "status": "passed"
+        },
+        {
+          "name": "WEEK means seven civil dates across DST changes, half-open cursor and exact cutoff",
+          "status": "passed"
+        },
+        {
+          "name": "invalid dates/intervals and unbounded work fail instead of silently rounding",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing is stable across object key order",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing changes when a semantic argument changes",
+          "status": "passed"
+        },
+        {
+          "name": "quantity transport preserves six decimals above the JavaScript integer boundary and negative invariant evidence",
+          "status": "passed"
+        },
+        {
+          "name": "independent WIP example includes pending once, passes never add output, and terminal conservation is mandatory",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-readiness-rls.json",
+      "sha256": "b2193ca040547e987067c840091068cd7c741b3431c7ec80af882e6765ee39a5",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "EXP Field prerequisite snapshot exposes simultaneous causes without weakening CompleteJob",
+          "status": "passed"
+        },
+        {
+          "name": "EXP prerequisite snapshot denies worker global counts even for an assigned visit",
+          "status": "passed"
+        },
+        {
+          "name": "EXP prerequisite snapshot isolates tenants and cleans the reused runtime connection",
+          "status": "passed"
+        },
+        {
+          "name": "EXP management readiness reauthorizes suspension and uses the real non-owner runtime",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-step1-field-rls.json",
+      "sha256": "668d08c45347a91c6b9d5258537c0de72516fa5085794b990417d58e34d6f0b7",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "new table prefix is FORCE RLS, actual runtime isolated A/B and missing context",
+          "status": "passed"
+        },
+        {
+          "name": "invalid/empty context, spoofed mode, reuse, savepoint and rollback fail closed",
+          "status": "passed"
+        },
+        {
+          "name": "visit-only worker gets minimal customer context but no broad CRM or sibling checklist",
+          "status": "passed"
+        },
+        {
+          "name": "suspension removes assignment-derived rows and file access at next transaction",
+          "status": "passed"
+        },
+        {
+          "name": "tenant FK and wrong-job visit references are rejected with actual runtime",
+          "status": "passed"
+        },
+        {
+          "name": "public/system cannot use Field grants and worker retention helper exposes no policy rows",
+          "status": "passed"
+        },
+        {
+          "name": "assigned worker cannot inspect or reject another uploader's pending reservation",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-readiness-concurrency.json",
+      "sha256": "157663a49e42a725d5139ca197e61d0e08dd985a7d87ae2033f85e7c6d99d2c1",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "EXP an advisory repeatable-read snapshot cannot authorize completion after another connection reopens checklist",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "sha256": "0e368541250ee186cb6b334efaa4de7885f4ffd5cd206fd6255856fdc3d500fb",
+    "mode": "production",
+    "provider": "jabotios-exp-e2e-b3e3",
+    "port": 3260
+  },
+  "staticChecks": [
+    "pnpm format:check",
+    "pnpm lint",
+    "pnpm typecheck",
+    "pnpm build",
+    "git diff --check"
+  ],
+  "postgres": {
+    "project": "jabotios-exp-b3e3",
+    "port": 54371,
+    "migrations": 62,
+    "runtime": "app_user_runtime",
+    "superuser": false,
+    "bypassRls": false
+  },
+  "priorAttempts": [
+    "Initial new RLS command started before migration setup finalized runtime passwords: 2 setup authentication failures; repeated complete 4-case command after all 62 migrations finished, 4 PASS.",
+    "First browser invocation had PowerShell comma expansion in reporter argument; no test ran. Quoted argument resolved invocation; production Field flow passed.",
+    "Formatting check initially flagged the new chained test locator; simplified to exact text lookup preserving focus/value assertions; final complete format check PASS."
+  ],
+  "boundary": "Local evidence only. Integrated EXP regression and four-width visual inspection remain EXP-07."
+}

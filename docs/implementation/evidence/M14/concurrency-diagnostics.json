@@ -1,0 +1,145 @@
+{
+  "status": "PASS_FINAL_COMPLETE_REPRODUCTION",
+  "sourceChanged": false,
+  "timeoutChanged": false,
+  "attempts": [
+    {
+      "report": "concurrency.json",
+      "rawSha256": "b38d32fa5b36d15c282a73110511da884a2c0b2fbb4d3a8c9bac62e94c51a7c4",
+      "project": "jabotios-m12-b3e3-test",
+      "success": false,
+      "passed": 161,
+      "failed": 1,
+      "filtered": 0,
+      "largeOriginCases": [
+        {
+          "name": "VOID safely locks more than100 remaining allocation origins without an artificial lifetime limit",
+          "status": "failed",
+          "durationMs": 180010.1812,
+          "firstFailureLine": "Error: Test timed out in 180000ms."
+        },
+        {
+          "name": "full money reversal supports more than100 explicit allocation origins; no duplicate VOID with R>0",
+          "status": "passed",
+          "durationMs": 79518.5208,
+          "firstFailureLine": null
+        }
+      ]
+    },
+    {
+      "report": "concurrency-timeout-repeat.json",
+      "rawSha256": "2dcbc97b8f5319ad9273684cdc6d74702134a6e6ab4476f8ed59ba8d23c20327",
+      "project": "jabotios-m12-b3e3-test",
+      "success": true,
+      "passed": 1,
+      "failed": 0,
+      "filtered": 3,
+      "largeOriginCases": [
+        {
+          "name": "VOID safely locks more than100 remaining allocation origins without an artificial lifetime limit",
+          "status": "passed",
+          "durationMs": 88346.90980000001,
+          "firstFailureLine": null
+        }
+      ]
+    },
+    {
+      "report": "concurrency-final.json",
+      "rawSha256": "39fce92e74c7b48f847a0942620e2758f42a559a44b3e1f41fe7ee3f95171d92",
+      "project": "jabotios-m12-b3e3-test",
+      "success": false,
+      "passed": 161,
+      "failed": 1,
+      "filtered": 0,
+      "largeOriginCases": [
+        {
+          "name": "VOID safely locks more than100 remaining allocation origins without an artificial lifetime limit",
+          "status": "passed",
+          "durationMs": 44167.2158,
+          "firstFailureLine": null
+        },
+        {
+          "name": "full money reversal supports more than100 explicit allocation origins; no duplicate VOID with R>0",
+          "status": "failed",
+          "durationMs": 180019.2885,
+          "firstFailureLine": "Error: Test timed out in 180000ms."
+        }
+      ]
+    },
+    {
+      "report": "concurrency-m11-final.json",
+      "rawSha256": "8482fe6bba0c7dae3db6edf572916b61405e21552f64be1f62332cc24ada42f9",
+      "project": "jabotios-m12-b3e3-test",
+      "success": false,
+      "passed": 7,
+      "failed": 1,
+      "filtered": 0,
+      "largeOriginCases": [
+        {
+          "name": "full money reversal supports more than100 explicit allocation origins; no duplicate VOID with R>0",
+          "status": "failed",
+          "durationMs": 180012.47110000002,
+          "firstFailureLine": "Error: Test timed out in 180000ms."
+        }
+      ]
+    },
+    {
+      "report": "concurrency-m11-clean.json",
+      "rawSha256": "0e0e350855dd29f206e52ec14040322a9556f914b8035219162fabb5923b75f1",
+      "project": "jabotios-m14-concurrency-b3e3",
+      "success": true,
+      "passed": 8,
+      "failed": 0,
+      "filtered": 0,
+      "largeOriginCases": [
+        {
+          "name": "full money reversal supports more than100 explicit allocation origins; no duplicate VOID with R>0",
+          "status": "passed",
+          "durationMs": 31904.1609,
+          "firstFailureLine": null
+        }
+      ]
+    },
+    {
+      "report": "concurrency-clean.json",
+      "rawSha256": "886d1394a80f1b88b1e90739ae6fde44b671c3fc1e65294abca510f812c5616f",
+      "project": "jabotios-m14-concurrency-b3e3",
+      "success": true,
+      "passed": 162,
+      "failed": 0,
+      "filtered": 0,
+      "largeOriginCases": [
+        {
+          "file": "tests/concurrency/m10-corrections.test.ts",
+          "name": "VOID safely locks more than100 remaining allocation origins without an artificial lifetime limit",
+          "status": "passed",
+          "durationMs": 42160.4554
+        },
+        {
+          "file": "tests/concurrency/m11-payment-effects.test.ts",
+          "name": "full money reversal supports more than100 explicit allocation origins; no duplicate VOID with R>0",
+          "status": "passed",
+          "durationMs": 32121.129399999998
+        }
+      ]
+    }
+  ],
+  "observations": {
+    "inheritedApproximateStatistics": {
+      "organizations": 1582,
+      "memberships": 1912,
+      "paymentAllocations": 1333
+    },
+    "cleanAffectedFilePassed": 8,
+    "cleanLargeOriginDurationMs": 31904.1609,
+    "causalConclusion": "Exact root cause is not isolated. Same unchanged test passed on the clean instance; this is environment-sensitive timing evidence, not proof of a production capacity limit."
+  },
+  "deferredFinding": {
+    "id": "DEFERRED_FINDING-M14-PERF-001",
+    "scope": "Inherited financial commands with more than100 allocation origins in an accumulated synthetic database.",
+    "followup": "Capture query plans and repeat representative timing before a production capacity claim in M16. M14 changes no financial writer, schema or timeout.",
+    "blocksM14": false,
+    "reason": "Final complete 162-case regression passes on the clean same-version/same-schema instance. Accumulated-database timing root cause remains a release performance investigation; it is not declared fixed."
+  },
+  "finalCompleteCommandPassed": true
+}

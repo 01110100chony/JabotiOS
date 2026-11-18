@@ -1,0 +1,334 @@
+{
+  "status": "PASS",
+  "implementationSha": "8ac6ad451ad60fce0ba9461cf7525401c779050e",
+  "productionApplicationSourceSha": "45733bb5dd8e17881d47650193d2999ef8a0acd4",
+  "passed": 29,
+  "failed": 0,
+  "skipped": 0,
+  "flaky": 0,
+  "widths": [320, 390, 768, 1440],
+  "visuallyInspected": true,
+  "rawReport": "TEMP/jabotios-m14-evidence-b3e3/browser.json",
+  "rawSha256": "7b977a11f5bf933e5ff1cbe0deef2a4f7f2df260ba51e1db5d0205b32396734d",
+  "cases": [
+    {
+      "file": "foundation.spec.ts",
+      "name": "foundation.spec.ts > renders the public application entry",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 539
+        }
+      ]
+    },
+    {
+      "file": "foundation.spec.ts",
+      "name": "foundation.spec.ts > serves the minimal PWA manifest",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 82
+        }
+      ]
+    },
+    {
+      "file": "m10-corrections.spec.ts",
+      "name": "m10-corrections.spec.ts > M10 mobile realocation, preserved error retry, cleared success and atomic paid cancellation",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 23419
+        }
+      ]
+    },
+    {
+      "file": "m10-corrections.spec.ts",
+      "name": "m10-corrections.spec.ts > M10 VOID repairs a paid source debt with independent replacement amount and preserves raw gross",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 17087
+        }
+      ]
+    },
+    {
+      "file": "m11-payment-effects.spec.ts",
+      "name": "m11-payment-effects.spec.ts > M11 mobile effective reversal, scoped restoration, retry preservation and explicit new allocation",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 22785
+        }
+      ]
+    },
+    {
+      "file": "m12-reconciliation.spec.ts",
+      "name": "m12-reconciliation.spec.ts > M12 mobile reconciliation preserves failed forms, records rejection and limits replay to OWNER",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 12786
+        }
+      ]
+    },
+    {
+      "file": "m13-recurrence.spec.ts",
+      "name": "m13-recurrence.spec.ts > M13 mobile recurrence creates nominal dates, preserves failed operation and converts only once",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 15748
+        }
+      ]
+    },
+    {
+      "file": "m14-analytics.spec.ts",
+      "name": "m14-analytics.spec.ts > M14 pilot has six cards, on-demand groups, exact labeled export and accessible mobile layout",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 7363
+        }
+      ]
+    },
+    {
+      "file": "m14-analytics.spec.ts",
+      "name": "m14-analytics.spec.ts > M14 worker direct/export denial, manager access and anonymous export denial",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 5312
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > shows the zero-organization state",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 879
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > selects one organization and exposes owner settings",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 1884
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > lists and switches between multiple organizations",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4483
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > fails closed for a suspended membership",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 1617
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > rejects a slug belonging to another tenant",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 1814
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > cleans namespaced browser data on logout",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 2051
+        }
+      ]
+    },
+    {
+      "file": "m2-2-auth.spec.ts",
+      "name": "m2-2-auth.spec.ts > never redirects an auth callback to an external origin",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 56
+        }
+      ]
+    },
+    {
+      "file": "m3-3-flow.spec.ts",
+      "name": "m3-3-flow.spec.ts > M3.3 E2E Flow: CRM, Intake, and Catalog > end-to-end flow: customer -> contact/location -> catalog -> request -> QUALIFIED with tenancy and role checks",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 26865
+        }
+      ]
+    },
+    {
+      "file": "m4-outbox.spec.ts",
+      "name": "m4-outbox.spec.ts > internal outbox route returns 401 with no cache or session redirect",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 142
+        }
+      ]
+    },
+    {
+      "file": "m5-manual.spec.ts",
+      "name": "m5-manual.spec.ts > M5 manual flow: customer -> exact quote -> sealed PDF through current SYSTEM claim -> one manual acceptance",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 19525
+        }
+      ]
+    },
+    {
+      "file": "m5-public.spec.ts",
+      "name": "m5-public.spec.ts > M5 anonymous public flow: VIEW/PDF, revoke and single PUBLIC_LINK acceptance",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 22435
+        }
+      ]
+    },
+    {
+      "file": "m6-field.spec.ts",
+      "name": "m6-field.spec.ts > M6 Field mobile: prepare -> owner start -> assigned worker visit -> calendar and immediate revocation",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 42562
+        }
+      ]
+    },
+    {
+      "file": "m7-textile.spec.ts",
+      "name": "m7-textile.spec.ts > M7 mobile: assigned worker, rework, private evidence, partial delivery and consecutive terminal corrections",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 120109
+        }
+      ]
+    },
+    {
+      "file": "m8-receivables.spec.ts",
+      "name": "m8-receivables.spec.ts > M8 mobile explicit manual receivable and worker denial",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 19625
+        }
+      ]
+    },
+    {
+      "file": "m9-manual-payments.spec.ts",
+      "name": "m9-manual-payments.spec.ts > M9 mobile: unallocated→partial→paid, preserved error retry and private financial receipt",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 31203
+        }
+      ]
+    },
+    {
+      "file": "ui-direction.spec.ts",
+      "name": "ui-direction.spec.ts > UI: public product example supports keyboard and mobile reflow",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3366
+        }
+      ]
+    },
+    {
+      "file": "ui-direction.spec.ts",
+      "name": "ui-direction.spec.ts > UI: real workspace reflow, drawer focus, create and role-scoped navigation",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 46745
+        }
+      ]
+    },
+    {
+      "file": "ui-direction.spec.ts",
+      "name": "ui-direction.spec.ts > UI: catalog preserves exact BRL, zero and checklist through existing command",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 7267
+        }
+      ]
+    },
+    {
+      "file": "ui-m11-integration.spec.ts",
+      "name": "ui-m11-integration.spec.ts > UI-M11 workshop: actual Textile and finance at four widths, uncertain commit retry, manager and worker isolation",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 77005
+        }
+      ]
+    },
+    {
+      "file": "ui-m11-integration.spec.ts",
+      "name": "ui-m11-integration.spec.ts > UI-M11 creation drawer retains rejected payload and key, Escape focus, then clears only confirmed success",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4081
+        }
+      ]
+    }
+  ]
+}

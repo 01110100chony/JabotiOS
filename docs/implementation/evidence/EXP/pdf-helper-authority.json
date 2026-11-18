@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "authority": {
+    "oid": "18264",
+    "owner": "app_authz_reader",
+    "security_definer": true,
+    "volatility": "s",
+    "settings": ["search_path=pg_catalog"],
+    "grants": "{app_authz_reader=X/app_authz_reader,app_system_runtime=X/app_authz_reader,app_row_locker=X/app_authz_reader}",
+    "user_execute": false,
+    "public_execute": false,
+    "system_execute": true,
+    "world_execute": false
+  },
+  "change": "Only explicit templateVersion allowlist job-v1/job-v2; every other expression equal to62 helper",
+  "migration": "202610260001_exp_job_pdf_v2.sql",
+  "boundary": "Read-only catalog comparison on disposable local PostgreSQL only."
+}

@@ -1,0 +1,210 @@
+[
+  {
+    "theme": "light",
+    "foreground": "text-primary",
+    "background": "background",
+    "ratio": 11.01,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "text-secondary",
+    "background": "surface",
+    "ratio": 5.47,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "accent",
+    "background": "surface",
+    "ratio": 7.4,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "sidebar-text",
+    "background": "sidebar-bg",
+    "ratio": 8.9,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "sidebar-muted",
+    "background": "sidebar-bg",
+    "ratio": 4.93,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "nav-active-text",
+    "background": "nav-active",
+    "ratio": 7.9,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "on-action",
+    "background": "action-bg",
+    "ratio": 9.15,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "negative",
+    "background": "negative-bg",
+    "ratio": 6.06,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "positive",
+    "background": "positive-bg",
+    "ratio": 5.96,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "warning",
+    "background": "warning-bg",
+    "ratio": 5.42,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "border-strong",
+    "background": "surface",
+    "ratio": 3.3,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "border-strong",
+    "background": "background",
+    "ratio": 3.04,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "theme": "light",
+    "foreground": "focus",
+    "background": "background",
+    "ratio": 4.14,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "text-primary",
+    "background": "background",
+    "ratio": 15.96,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "text-secondary",
+    "background": "surface",
+    "ratio": 7.96,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "accent",
+    "background": "surface",
+    "ratio": 9.8,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "sidebar-text",
+    "background": "sidebar-bg",
+    "ratio": 12.91,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "sidebar-muted",
+    "background": "sidebar-bg",
+    "ratio": 7.94,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "nav-active-text",
+    "background": "nav-active",
+    "ratio": 8.22,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "on-action",
+    "background": "action-bg",
+    "ratio": 9.22,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "negative",
+    "background": "negative-bg",
+    "ratio": 8.21,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "positive",
+    "background": "positive-bg",
+    "ratio": 7.99,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "warning",
+    "background": "warning-bg",
+    "ratio": 7.82,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "border-strong",
+    "background": "surface",
+    "ratio": 3.37,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "border-strong",
+    "background": "background",
+    "ratio": 3.8,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "theme": "dark",
+    "foreground": "focus",
+    "background": "background",
+    "ratio": 12.13,
+    "minimum": 3,
+    "pass": true
+  }
+]

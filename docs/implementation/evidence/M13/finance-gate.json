@@ -1,0 +1,1643 @@
+{
+  "status": "PASS",
+  "implementationSha": "cec43544f902313add7b8abbbed3b9200815565d",
+  "startedAt": "2026-10-20T12:17:20.047Z",
+  "financeGate": "PASS",
+  "completedAt": "2026-10-20T12:27:04.393Z",
+  "environment": {
+    "project": "jabotios-m12-b3e3-test",
+    "port": "54351",
+    "runtime": "v24.14.1",
+    "database": {
+      "role": "app_user_runtime",
+      "version": "18.6",
+      "rolsuper": false,
+      "rolbypassrls": false
+    },
+    "pooling": "pg.Pool; transaction-local context; separate USER/SYSTEM/PUBLIC runtime connections"
+  },
+  "migrations": [
+    "202609150001_m1_1_tenancy_kernel.sql",
+    "202609150002_m1_2_context_and_rls.sql",
+    "202609150003_m1_3_organization_commands.sql",
+    "202609160001_m2_1_invitations_and_team.sql",
+    "202609170001_m3_1_crm_foundation.sql",
+    "202609170002_m3_2_intake_and_catalog.sql",
+    "202609210001_m3_review_contract_corrections.sql",
+    "202610160001_m4_1_transactional_outbox.sql",
+    "202610160002_m4_2_invitation_delivery.sql",
+    "202610160003_m5_1_quote_foundation.sql",
+    "202610160004_m5_2_private_objects.sql",
+    "202610160005_m5_2_storage_policies.sql",
+    "202610160006_m5_3_quote_lifecycle.sql",
+    "202610160007_m5_3_pdf_delivery.sql",
+    "202610160008_m5_4_public_quote_acceptance.sql",
+    "202610170001_m6_1_field_foundation.sql",
+    "202610170002_m6_1_field_guards.sql",
+    "202610170003_m6_1_field_storage.sql",
+    "202610170004_m6_1_worker_evidence.sql",
+    "202610170005_m6_1_contract_hardening.sql",
+    "202610170006_m6_1_foreign_key_indexes.sql",
+    "202610170007_m6_2_conversion_and_visit_lifecycle.sql",
+    "202610170008_m6_2_conversion_grants_and_snapshot_limits.sql",
+    "202610170009_m6_2_pending_upload_ownership.sql",
+    "202610170010_m6_3_job_pdf.sql",
+    "202610170011_m6_3_pdf_parent_and_quota.sql",
+    "202610170012_m6_3_cancel_visit_guard.sql",
+    "202610170013_m6_3_document_delivery_status.sql",
+    "202610170014_m6_3_document_status_reader.sql",
+    "202610170015_m7_1_textile_foundation.sql",
+    "202610170016_m7_1_textile_files.sql",
+    "202610170017_m7_1_textile_contract_guards.sql",
+    "202610170018_m7_1_live_attachment_quota.sql",
+    "202610170019_m7_2_textile_balances.sql",
+    "202610170020_m7_2_read_schema_usage.sql",
+    "202610170021_m7_3_correction_guards.sql",
+    "202610180001_m8_1_receivables.sql",
+    "202610180002_m9_1_manual_finance.sql",
+    "202610180003_m9_1_payment_receipts.sql",
+    "202610180004_m10_1_corrections_adjustments.sql",
+    "202610180005_m10_1_registration_timestamps.sql",
+    "202610180006_m11_1_reversal_restoration.sql",
+    "202610190001_m12_1_external_finance.sql",
+    "202610190002_m12_1_financial_projections.sql",
+    "202610190003_m12_1_context_parser_grants.sql",
+    "202610190004_m12_2_ordered_confirmation.sql",
+    "202610190005_m12_2_claim_effect_scope.sql",
+    "202610190006_m12_2_completed_claim_separation.sql",
+    "202610190007_m12_2_receipt_replay.sql",
+    "202610190008_m12_3_canonical_alias_scope.sql",
+    "202610190009_m12_3_identity_and_retention_guards.sql",
+    "202610190010_m13_1_recurrence.sql",
+    "202610190011_m13_2_claimed_generation.sql",
+    "202610190012_m13_2_scope_guards.sql",
+    "202610190013_m13_2_sealed_customer.sql",
+    "202610190014_m13_2_bounded_wakeups.sql",
+    "202610190015_m13_3_catalog_closure.sql",
+    "202610190016_m13_2_wakeup_idempotency.sql",
+    "202610190017_m13_3_lineage_projection.sql",
+    "202610190018_m13_2_system_generation_guards.sql",
+    "202610190019_m13_3_conversion_cycle_constraints.sql",
+    "202610190020_m13_3_finite_update_times.sql"
+  ],
+  "uniqueFinancialGoldens": 52,
+  "failed": 0,
+  "skipped": 0,
+  "goldenCases": 51,
+  "concurrencyCases": 162,
+  "coverage": [
+    {
+      "id": "FG-001",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-001 full payment/allocation is one atomic command with stable result IDs",
+          "status": "passed",
+          "durationMs": 1824.5076
+        }
+      ]
+    },
+    {
+      "id": "FG-002",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-002 partial payment preserves principal and leaves7000 due",
+          "status": "passed",
+          "durationMs": 1339.3377999999998
+        }
+      ]
+    },
+    {
+      "id": "FG-003",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-003 one canonical payment funds6000/4000 without N:N multiplication",
+          "status": "passed",
+          "durationMs": 1478.3501999999999
+        }
+      ]
+    },
+    {
+      "id": "FG-004",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-004 two payments preserve earlier facts and jointly settle one debt",
+          "status": "passed",
+          "durationMs": 1422.6402000000007
+        }
+      ]
+    },
+    {
+      "id": "FG-005",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-005 overpayment preserves12000 gross and2000 unallocated",
+          "status": "passed",
+          "durationMs": 1596.3505999999998
+        }
+      ]
+    },
+    {
+      "id": "FG-006",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-006 two real connections cannot allocate16000 from10000",
+          "status": "passed",
+          "durationMs": 1317.9316000000008
+        }
+      ]
+    },
+    {
+      "id": "FG-007",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-007 two payments racing for one obligation produce one allocation",
+          "status": "passed",
+          "durationMs": 1258.1583999999984
+        }
+      ]
+    },
+    {
+      "id": "FG-008",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-008 duplicate authenticated delivery persists once and applies one economic payment",
+          "status": "passed",
+          "durationMs": 5599.2369
+        }
+      ]
+    },
+    {
+      "id": "FG-009",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-009 different settlement event resolves the same payment without a second receipt of money",
+          "status": "passed",
+          "durationMs": 3929.9578999999994
+        }
+      ]
+    },
+    {
+      "id": "FG-010",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-010 late old confirmation cannot erase a completed refund or recreate allocations",
+          "status": "passed",
+          "durationMs": 4559.6194
+        }
+      ]
+    },
+    {
+      "id": "FG-011",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-011 manual match heuristic opens one pending case without merging or counting new money",
+          "status": "passed",
+          "durationMs": 5170.711200000002
+        }
+      ]
+    },
+    {
+      "id": "FG-012",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-012 verified linking preserves manual source, gross and payment identity",
+          "status": "passed",
+          "durationMs": 4455.555
+        }
+      ]
+    },
+    {
+      "id": "FG-013",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-013 positive distinct-transfer proof creates exactly one second payment and seals resolution",
+          "status": "passed",
+          "durationMs": 4113.409200000002
+        }
+      ]
+    },
+    {
+      "id": "FG-014",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-014 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 2848.752
+        }
+      ]
+    },
+    {
+      "id": "FG-015",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-015 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 2907.2544000000003
+        }
+      ]
+    },
+    {
+      "id": "FG-016",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-016 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 2368.0675999999994
+        }
+      ]
+    },
+    {
+      "id": "FG-017",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-017 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 2595.8048
+        }
+      ]
+    },
+    {
+      "id": "FG-018",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-018 insufficient explicit deallocation rejects before any success fact/audit/receipt",
+          "status": "passed",
+          "durationMs": 1647.0707000000002
+        }
+      ]
+    },
+    {
+      "id": "FG-019",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-019 exact effective reversal with explicit x and stable replay",
+          "status": "passed",
+          "durationMs": 3089.2158999999992
+        }
+      ]
+    },
+    {
+      "id": "FG-020",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-020 pending dispute is observation evidence and never an effective principal reversal",
+          "status": "passed",
+          "durationMs": 4404.979300000003
+        }
+      ]
+    },
+    {
+      "id": "FG-021",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-021 restoration restores principal only and leaves the obligation open",
+          "status": "passed",
+          "durationMs": 1870.3783999999978
+        }
+      ]
+    },
+    {
+      "id": "FG-022",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-022 explicit new allocation after restoration leaves original allocation and withdrawal intact",
+          "status": "passed",
+          "durationMs": 1844.5373
+        }
+      ]
+    },
+    {
+      "id": "FG-023",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-023 partial writeoff leaves7500 without cash and replays exactly",
+          "status": "passed",
+          "durationMs": 1622.8686
+        }
+      ]
+    },
+    {
+      "id": "FG-024",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-024 payment7000 plus writeoff3000 settles as WRITTEN_OFF, received7000",
+          "status": "passed",
+          "durationMs": 1256.7655000000002
+        }
+      ]
+    },
+    {
+      "id": "FG-025",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-025 full commercial cancellation leaves no money facts",
+          "status": "passed",
+          "durationMs": 1346.9534999999996
+        }
+      ]
+    },
+    {
+      "id": "FG-026",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-026 paid obligation release and cancellation are one atomic command",
+          "status": "passed",
+          "durationMs": 1895.5602000000008
+        }
+      ]
+    },
+    {
+      "id": "FG-027",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-027 REALLOCATE4000 conserves payment and both origin/destination balances",
+          "status": "passed",
+          "durationMs": 2194.2353999999996
+        }
+      ]
+    },
+    {
+      "id": "FG-028",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-028 full duplicate correction preserves original gross and repairs canonical allocation",
+          "status": "passed",
+          "durationMs": 2522.626400000001
+        }
+      ]
+    },
+    {
+      "id": "FG-029",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-029 different event for the same refund resource cannot duplicate reversal or withdrawal",
+          "status": "passed",
+          "durationMs": 4323.402300000002
+        }
+      ]
+    },
+    {
+      "id": "FG-030",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-030 rejects USD without monetary/audit/receipt effect",
+          "status": "passed",
+          "durationMs": 1347.4822999999997
+        }
+      ]
+    },
+    {
+      "id": "FG-031",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-031 tenant mismatch rejects both application path and composite FK",
+          "status": "passed",
+          "durationMs": 2678.0100999999995
+        }
+      ]
+    },
+    {
+      "id": "FG-032",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-032 another authenticated account cannot target the canonical payment named in its payload",
+          "status": "passed",
+          "durationMs": 4991.738600000004
+        }
+      ]
+    },
+    {
+      "id": "FG-033",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-033 fee and later settlement preserve gross allocation and report9700 with complete coverage",
+          "status": "passed",
+          "durationMs": 4267.281999999999
+        }
+      ]
+    },
+    {
+      "id": "FG-034",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-034 authoritative late payment succeeds after attempt expiry without issuing a new charge",
+          "status": "passed",
+          "durationMs": 6641.551099999997
+        }
+      ]
+    },
+    {
+      "id": "FG-035",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-035 reversal cannot exceed net available principal",
+          "status": "passed",
+          "durationMs": 1168.1123999999982
+        }
+      ]
+    },
+    {
+      "id": "FG-036",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-036 restoration1001 cannot use another reversals remaining balance",
+          "status": "passed",
+          "durationMs": 1335.2351000000017
+        }
+      ]
+    },
+    {
+      "id": "FG-037",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-037 allocation origin limit has priority and never exceeds original6000",
+          "status": "passed",
+          "durationMs": 1357.5347000000002
+        }
+      ]
+    },
+    {
+      "id": "FG-038",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-038 x2000 cannot accompany reversal1000",
+          "status": "passed",
+          "durationMs": 1180.9992999999995
+        }
+      ]
+    },
+    {
+      "id": "FG-039",
+      "assertions": [
+        {
+          "file": "tests/concurrency/m11-payment-effects.test.ts",
+          "name": "FG-039 barrier-controlled allocation versus refund has exactly one winner",
+          "status": "passed",
+          "durationMs": 1619.276899999999
+        }
+      ]
+    },
+    {
+      "id": "FG-040",
+      "assertions": [
+        {
+          "file": "tests/concurrency/m10-corrections.test.ts",
+          "name": "FG-040 two blocked runtime connections serialize allocation versus writeoff",
+          "status": "passed",
+          "durationMs": 2104.7632000000003
+        }
+      ]
+    },
+    {
+      "id": "FG-041",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-041 smallest minor unit and independent HALF_UP boundary",
+          "status": "passed",
+          "durationMs": 1148.7916999999998
+        }
+      ]
+    },
+    {
+      "id": "FG-042",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-042 exact maximum bound rejects9000000000000001",
+          "status": "passed",
+          "durationMs": 1119.4837000000007
+        }
+      ]
+    },
+    {
+      "id": "FG-043",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-043 reversing500 of CREDIT2000 preserves WRITE_OFF1000 and leaves7500",
+          "status": "passed",
+          "durationMs": 1673.5905000000002
+        }
+      ]
+    },
+    {
+      "id": "FG-044",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-044 unknown fee differs from verified zero and incomplete aggregate net remainsNULL",
+          "status": "passed",
+          "durationMs": 4433.7088
+        }
+      ]
+    },
+    {
+      "id": "FG-045",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-045 September effective refund of August money retains negative September flow",
+          "status": "passed",
+          "durationMs": 1782.5164000000004
+        }
+      ]
+    },
+    {
+      "id": "FG-046",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-046 real precommit receipt failure rolls back allocation/audit then same key succeeds",
+          "status": "passed",
+          "durationMs": 2731.9475999999995
+        }
+      ]
+    },
+    {
+      "id": "FG-047",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-047 same operation key/payload replays; changed3000→4000 fails",
+          "status": "passed",
+          "durationMs": 1297.4879
+        }
+      ]
+    },
+    {
+      "id": "FG-048",
+      "assertions": [
+        {
+          "file": "tests/golden/m12-external-finance.test.ts",
+          "name": "FG-048 expired claimant cannot write facts or override the winning generation",
+          "status": "passed",
+          "durationMs": 4792.070299999999
+        }
+      ]
+    },
+    {
+      "id": "FG-049",
+      "assertions": [
+        {
+          "file": "tests/golden/m11-payment-effects.test.ts",
+          "name": "FG-049 partial restoration followed by new reversal conserves all origin facts",
+          "status": "passed",
+          "durationMs": 1907.8693999999996
+        }
+      ]
+    },
+    {
+      "id": "FG-050",
+      "assertions": [
+        {
+          "file": "tests/golden/m9-manual-finance.test.ts",
+          "name": "FG-050 third-party requires explicit reason/evidence and O/M; payer/debtor remain distinct",
+          "status": "passed",
+          "durationMs": 2639.6709999999985
+        }
+      ]
+    },
+    {
+      "id": "FG-051",
+      "assertions": [
+        {
+          "file": "tests/golden/m8-fg-051.test.ts",
+          "name": "FG-051: accepted Q3 alias JOB, concurrent issue, replay and mismatches",
+          "status": "passed",
+          "durationMs": 4593.1
+        },
+        {
+          "file": "tests/golden/m8-fg-051.test.ts",
+          "name": "FG-051: accepted Q3 alias PRODUCTION_ORDER, concurrent issue, replay and mismatches",
+          "status": "passed",
+          "durationMs": 4352.8118
+        }
+      ]
+    },
+    {
+      "id": "FG-052",
+      "assertions": [
+        {
+          "file": "tests/golden/m10-corrections.test.ts",
+          "name": "FG-052 financial effective and knowledge cutoffs preserve historical gross without fictitious refund",
+          "status": "passed",
+          "durationMs": 2143.8632000000016
+        }
+      ]
+    }
+  ],
+  "concurrencyEvidence": [
+    {
+      "file": "tests/concurrency/m1-3-organization.test.ts",
+      "name": "M1.3 organization bootstrap, commands and atomicity serializes concurrent bootstrap to one organization and one OWNER",
+      "status": "passed",
+      "durationMs": 654.0391
+    },
+    {
+      "file": "tests/concurrency/m1-3-organization.test.ts",
+      "name": "M1.3 organization bootstrap, commands and atomicity updates and administratively suspends with audit and receipt atomicity",
+      "status": "passed",
+      "durationMs": 731.9295000000002
+    },
+    {
+      "file": "tests/concurrency/m1-3-organization.test.ts",
+      "name": "M1.3 organization bootstrap, commands and atomicity rolls back organization, owner, policies, audit and receipt together",
+      "status": "passed",
+      "durationMs": 583.6711999999998
+    },
+    {
+      "file": "tests/concurrency/m1-3-organization.test.ts",
+      "name": "M1.3 organization bootstrap, commands and atomicity closes an organization through the named USER command",
+      "status": "passed",
+      "durationMs": 500.0871000000002
+    },
+    {
+      "file": "tests/concurrency/m10-corrections.test.ts",
+      "name": "FG-040 two blocked runtime connections serialize allocation versus writeoff",
+      "status": "passed",
+      "durationMs": 2104.7632000000003
+    },
+    {
+      "file": "tests/concurrency/m10-corrections.test.ts",
+      "name": "same operation concurrent release replays, changed hash and second overrelease leave no effect",
+      "status": "passed",
+      "durationMs": 2125.4359000000004
+    },
+    {
+      "file": "tests/concurrency/m10-corrections.test.ts",
+      "name": "two adjustment reversals cannot exceed one original credit",
+      "status": "passed",
+      "durationMs": 1458.0439999999999
+    },
+    {
+      "file": "tests/concurrency/m10-corrections.test.ts",
+      "name": "VOID safely locks more than100 remaining allocation origins without an artificial lifetime limit",
+      "status": "passed",
+      "durationMs": 33134.8961
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "older reversal transaction restarts after a newer restoration, preserving every knowledge cutoff",
+      "status": "passed",
+      "durationMs": 2689.83
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "older allocation transaction restarts after a newer restoration, preserving every knowledge cutoff",
+      "status": "passed",
+      "durationMs": 2604.2208000000005
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "backdated money cannot consume a later correction release, preserving PostgreSQL microseconds",
+      "status": "passed",
+      "durationMs": 2085.5269
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "FG-039 barrier-controlled allocation versus refund has exactly one winner",
+      "status": "passed",
+      "durationMs": 1619.276899999999
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "concurrent restorations are limited by the specific reversal and never revive allocation",
+      "status": "passed",
+      "durationMs": 1710.1049999999996
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "same-operation real reversal and restoration return identical IDs on two connections",
+      "status": "passed",
+      "durationMs": 1538.157799999999
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "backdated reversal cannot consume principal restored later; rollback removes inserted facts and evidence",
+      "status": "passed",
+      "durationMs": 1681.428899999999
+    },
+    {
+      "file": "tests/concurrency/m11-payment-effects.test.ts",
+      "name": "full money reversal supports more than100 explicit allocation origins; no duplicate VOID with R>0",
+      "status": "passed",
+      "durationMs": 35470.5984
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "settlement preceding initial confirmation resolves one payment and OWNER replay applies its evidence",
+      "status": "passed",
+      "durationMs": 5494.6557
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "attempt identity does not bypass manual duplicate reconciliation or count a second payment",
+      "status": "passed",
+      "durationMs": 4339.8007
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "manual duplicate matching uses the organization civil day across UTC midnight",
+      "status": "passed",
+      "durationMs": 4698.569599999999
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "positive LINKED proof may precede the manually recorded confirmation timestamp",
+      "status": "passed",
+      "durationMs": 4684.244199999999
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "SYSTEM identity inserts reject forged resources and unrelated reversal origins under a current claim",
+      "status": "passed",
+      "durationMs": 2768.6096
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "two real blocked confirmations resolve one canonical payment and one semantic confirmation",
+      "status": "passed",
+      "durationMs": 3408.6829
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "concurrent LINKED and DISTINCT proof decisions resolve a case once without loser effects",
+      "status": "passed",
+      "durationMs": 4593.9346000000005
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "two superseding observations of the same current head produce one successor without a fork",
+      "status": "passed",
+      "durationMs": 5723.0887
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "failure at the final inbox update rolls back payment, identity, observation, audit and receipt atomically",
+      "status": "passed",
+      "durationMs": 5034.149700000002
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "two independent simultaneous inbox claimers skip a locked row and claim every remaining message once",
+      "status": "passed",
+      "durationMs": 2933.9647999999943
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "a proven duplicate preserves its external reference while later fee and refund resolve the canonical payment",
+      "status": "passed",
+      "durationMs": 5465.4499
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "VOID_DUPLICATE rejects individually proven identities from different same-tenant accounts and environments atomically",
+      "status": "passed",
+      "durationMs": 4168.727599999998
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "VOID_DUPLICATE rejects an externally proven 5000 source alias to a 10000 canonical payment without changing either record",
+      "status": "passed",
+      "durationMs": 3458.9899000000005
+    },
+    {
+      "file": "tests/concurrency/m12-external-finance.test.ts",
+      "name": "restoration received before its reversal resolves its pending case when OWNER replay applies the proven effect",
+      "status": "passed",
+      "durationMs": 9074.7218
+    },
+    {
+      "file": "tests/concurrency/m12-inbox-lifecycle.test.ts",
+      "name": "eight transient attempts persist bounded jitter, stop at terminal, and OWNER replay preserves identity/counters",
+      "status": "passed",
+      "durationMs": 5523.325599999999
+    },
+    {
+      "file": "tests/concurrency/m12-inbox-lifecycle.test.ts",
+      "name": "raw purge requires approved policy, elapsed TTL, no pending reconciliation or held receipt, preserves dedupe and permits semantic replay",
+      "status": "passed",
+      "durationMs": 5881.2985
+    },
+    {
+      "file": "tests/concurrency/m12-inbox-lifecycle.test.ts",
+      "name": "inbox processor maps authenticated accounts and processes at most twenty of twenty-two durable deliveries",
+      "status": "passed",
+      "durationMs": 7120.245399999998
+    },
+    {
+      "file": "tests/concurrency/m12-inbox-lifecycle.test.ts",
+      "name": "processor sends uncertain evidence to reconciliation and permanent invalid evidence to terminal without money effects",
+      "status": "passed",
+      "durationMs": 2282.5279999999984
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 parallel generation has one nominal identity, exact month-end dates and durable cursor",
+      "status": "passed",
+      "durationMs": 2336.3836
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 prospective edits preserve snapshots and advance through existing identities",
+      "status": "passed",
+      "durationMs": 2714.9181000000003
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 snooze keeps nominal identity; disable preserves pending work and permits dismissal",
+      "status": "passed",
+      "durationMs": 2220.083699999999
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 competing conversion targets are exclusive and same-target retry returns existing work",
+      "status": "passed",
+      "durationMs": 1666.5172000000002
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 request→Field→receivable carries one tenant-safe lineage; manual debt has none",
+      "status": "passed",
+      "durationMs": 2264.8626999999997
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 direct Textile conversion creates complete draft and lineage atomically",
+      "status": "passed",
+      "durationMs": 1652.1507999999994
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 failed conversion rolls back destination, occurrence, audit and receipt; same key retries safely",
+      "status": "passed",
+      "durationMs": 2092.6959000000006
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 durable claimed SYSTEM generation commits facts, audit, next wakeup and DONE together",
+      "status": "passed",
+      "durationMs": 3265.7658999999985
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 expired SYSTEM claim produces no facts and cannot advance cursor",
+      "status": "passed",
+      "durationMs": 2633.5298000000003
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 SYSTEM generation with location needs no CRM grant and rejects forged rule, horizon and successor",
+      "status": "passed",
+      "durationMs": 2750.5655000000006
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 finalization failure rolls back generated facts, cursor, audit, receipt and successor",
+      "status": "passed",
+      "durationMs": 5361.119600000002
+    },
+    {
+      "file": "tests/concurrency/m13-recurrence.test.ts",
+      "name": "M13 recurrence→request→accepted quote requires work before debt and keeps one commercial lineage",
+      "status": "passed",
+      "durationMs": 2937.5504999999976
+    },
+    {
+      "file": "tests/concurrency/m2-1-team.test.ts",
+      "name": "M2.1 invitation and team command concurrency accepts exactly once under concurrent delivery and never persists plaintext token",
+      "status": "passed",
+      "durationMs": 964.0925000000001
+    },
+    {
+      "file": "tests/concurrency/m2-1-team.test.ts",
+      "name": "M2.1 invitation and team command concurrency rejects wrong recipient, expired and revoked invitations",
+      "status": "passed",
+      "durationMs": 689.8240000000001
+    },
+    {
+      "file": "tests/concurrency/m2-1-team.test.ts",
+      "name": "M2.1 invitation and team command concurrency serializes last-owner demotion so exactly one command succeeds",
+      "status": "passed",
+      "durationMs": 956.5544
+    },
+    {
+      "file": "tests/concurrency/m2-1-team.test.ts",
+      "name": "M2.1 invitation and team command concurrency runs role, suspension, revocation and ownership transfer as named commands",
+      "status": "passed",
+      "durationMs": 432.2709
+    },
+    {
+      "file": "tests/concurrency/m3-1-crm.test.ts",
+      "name": "M3.1 CRM Commands and Concurrency serializes the same client operation across two database connections",
+      "status": "passed",
+      "durationMs": 639.9201999999998
+    },
+    {
+      "file": "tests/concurrency/m3-1-crm.test.ts",
+      "name": "M3.1 CRM Commands and Concurrency creates, updates, and archives a customer with idempotency and audit trail",
+      "status": "passed",
+      "durationMs": 664.5944999999999
+    },
+    {
+      "file": "tests/concurrency/m3-1-crm.test.ts",
+      "name": "M3.1 CRM Commands and Concurrency adds, updates, and archives contacts and enforces customer active state",
+      "status": "passed",
+      "durationMs": 380.30700000000024
+    },
+    {
+      "file": "tests/concurrency/m3-1-crm.test.ts",
+      "name": "M3.1 CRM Commands and Concurrency adds, updates, and archives service locations with validation and queries",
+      "status": "passed",
+      "durationMs": 233.0636999999997
+    },
+    {
+      "file": "tests/concurrency/m3-1-crm.test.ts",
+      "name": "M3.1 CRM Commands and Concurrency customerSearch performs prefix search, status filtering, and pagination",
+      "status": "passed",
+      "durationMs": 328.21969999999965
+    },
+    {
+      "file": "tests/concurrency/m3-2-intake-catalog.test.ts",
+      "name": "M3.2 Intake Lifecycle and Concurrency creates service request, qualifies it, and tests idempotency",
+      "status": "passed",
+      "durationMs": 308.2576999999999
+    },
+    {
+      "file": "tests/concurrency/m3-2-intake-catalog.test.ts",
+      "name": "M3.2 Intake Lifecycle and Concurrency creates service request and closes directly from OPEN",
+      "status": "passed",
+      "durationMs": 79.57150000000001
+    },
+    {
+      "file": "tests/concurrency/m3-2-intake-catalog.test.ts",
+      "name": "M3.2 Intake Lifecycle and Concurrency openIntake query returns only non-closed requests",
+      "status": "passed",
+      "durationMs": 201.92229999999995
+    },
+    {
+      "file": "tests/concurrency/m3-2-intake-catalog.test.ts",
+      "name": "M3.2 Catalog Lifecycle and Concurrency creates, updates, and archives a catalog item with versioning and audit",
+      "status": "passed",
+      "durationMs": 440.0029999999997
+    },
+    {
+      "file": "tests/concurrency/m3-2-intake-catalog.test.ts",
+      "name": "M3.2 Catalog Lifecycle and Concurrency preserves zero price and template config on an ordinary catalog edit",
+      "status": "passed",
+      "durationMs": 100.91930000000002
+    },
+    {
+      "file": "tests/concurrency/m4-invitation-delivery.test.ts",
+      "name": "invitation+encrypted outbox+audit+receipt commit once, delivery outside locks and retry uses same identity",
+      "status": "passed",
+      "durationMs": 3444.8969
+    },
+    {
+      "file": "tests/concurrency/m4-invitation-delivery.test.ts",
+      "name": "missing encryption key rolls back invitation, audit, receipt and message",
+      "status": "passed",
+      "durationMs": 1499.5362999999998
+    },
+    {
+      "file": "tests/concurrency/m4-invitation-delivery.test.ts",
+      "name": "revoked and expired invitations do not send; invalid payload terminates while independent message completes",
+      "status": "passed",
+      "durationMs": 1177.3237000000008
+    },
+    {
+      "file": "tests/concurrency/m4-invitation-delivery.test.ts",
+      "name": "SMTP permanent failures terminate and current SYSTEM claim cannot mutate payload or read invitation directly",
+      "status": "passed",
+      "durationMs": 1505.1547
+    },
+    {
+      "file": "tests/concurrency/m4-invitation-delivery.test.ts",
+      "name": "temporarily suspended tenant retries instead of losing pending invitation",
+      "status": "passed",
+      "durationMs": 2318.6386999999995
+    },
+    {
+      "file": "tests/concurrency/m4-invitation-delivery.test.ts",
+      "name": "shared transaction deadline cancels slow database work and clears the pooled connection",
+      "status": "passed",
+      "durationMs": 727.4040000000005
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "rollback includes enqueue; immutable identity dedupes and rejects mismatched payload",
+      "status": "passed",
+      "durationMs": 706.2167999999999
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "two simultaneous claimers take each row once and stale takeover cannot read/finalize",
+      "status": "passed",
+      "durationMs": 821.3346999999999
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "SKIP LOCKED permits independent work while one queue row is locked",
+      "status": "passed",
+      "durationMs": 207.82360000000017
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "eight failures terminate; OWNER replay retains identity and cumulative attempts and is idempotent",
+      "status": "passed",
+      "durationMs": 11130.1926
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "expired last attempt becomes terminal without a ninth effect; uncertain results reconcile",
+      "status": "passed",
+      "durationMs": 1295.9691000000003
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "SQL helper rejects null/out of range batch and USER cannot discover global queue",
+      "status": "passed",
+      "durationMs": 25.45389999999861
+    },
+    {
+      "file": "tests/concurrency/m4-outbox.test.ts",
+      "name": "busy organization is skipped before queue locks; concurrent finalize is idempotent",
+      "status": "passed",
+      "durationMs": 794.6062000000002
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "series/revision created atomically; operation replay and changed hash are explicit",
+      "status": "passed",
+      "durationMs": 125.05490000000009
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "minimum one revision is a deferred real database constraint; outer rollback leaves no series",
+      "status": "passed",
+      "durationMs": 455.04600000000005
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "line HALF_UP, discount, edit/removal and stale versions preserve exact sum",
+      "status": "passed",
+      "durationMs": 501.37040000000025
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "revision copies multiple snapshots exactly and concurrent creators cannot use stale series version",
+      "status": "passed",
+      "durationMs": 320.7569999999996
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "ceiling failure rolls back inserted line, quote version, audit and receipt",
+      "status": "passed",
+      "durationMs": 1484.1683000000003
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "quantity/scale/discount invalid input fails rather than rounding or accepting zero",
+      "status": "passed",
+      "durationMs": 56.748100000000704
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "concurrent request conversion returns exactly one series, preserves lineage and rejects closure",
+      "status": "passed",
+      "durationMs": 671.6089999999995
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "token is 256-bit hash only, metadata/audit/receipts omit plaintext, revocation is versioned and idempotent",
+      "status": "passed",
+      "durationMs": 1167.174000000001
+    },
+    {
+      "file": "tests/concurrency/m5-1-quotes.test.ts",
+      "name": "draft edits require expected version and preserve commercial identity",
+      "status": "passed",
+      "durationMs": 160.11759999999958
+    },
+    {
+      "file": "tests/concurrency/m5-2-files.test.ts",
+      "name": "reserve atomically creates explicit attachment/audit/receipt; replay creates no second reservation and changed inputs fail",
+      "status": "passed",
+      "durationMs": 669.3294000000003
+    },
+    {
+      "file": "tests/concurrency/m5-2-files.test.ts",
+      "name": "real two-connection quota race accepts only one and failed command has no partial attachment/audit/receipt",
+      "status": "passed",
+      "durationMs": 2022.4453999999996
+    },
+    {
+      "file": "tests/concurrency/m5-2-files.test.ts",
+      "name": "finalize seals inspected hash/bytes; concurrent same command returns one effect and completed retry needs no Storage access",
+      "status": "passed",
+      "durationMs": 881.4534000000003
+    },
+    {
+      "file": "tests/concurrency/m5-2-files.test.ts",
+      "name": "finalize revalidates reduced quota, expiry, current authorization and rejects malformed bytes without partial effects",
+      "status": "passed",
+      "durationMs": 3018.3334000000004
+    },
+    {
+      "file": "tests/concurrency/m5-2-files.test.ts",
+      "name": "rejection frees reserved quota; replacement creates new key/link and preserves original READY bytes and history",
+      "status": "passed",
+      "durationMs": 1125.2255999999998
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "SendQuote seals exact half-up snapshot, queues once, rejects edits and accepts only after READY PDF; manual replay returns one acceptance",
+      "status": "passed",
+      "durationMs": 3186.7857
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "PDF metadata/audit/receipt and outbox DONE share one transaction; generic finalization cannot bypass READY",
+      "status": "passed",
+      "durationMs": 2940.2065999999995
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "stale claim after external write exposes no READY/final audit/receipt/DONE; new claim reuses same immutable key and bytes",
+      "status": "passed",
+      "durationMs": 3596.4794
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "new revision supersedes previous eligibility and accepting a series prevents later sending, including send-vs-accept race",
+      "status": "passed",
+      "durationMs": 1571.6489000000001
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "expiry prevents acceptance; Reject/Cancel are named terminal transitions preserving sealed snapshots",
+      "status": "passed",
+      "durationMs": 5526.963400000001
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "expired PDF reservation is rejected and replaced under a new claim without overwriting original bytes",
+      "status": "passed",
+      "durationMs": 2837.8891000000003
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "SendQuote audit failure rolls back new seal, supersession, outbox and receipt together",
+      "status": "passed",
+      "durationMs": 3806.1525
+    },
+    {
+      "file": "tests/concurrency/m5-3-quotes.test.ts",
+      "name": "failure at final queue write rolls back READY, final PDF audit and both final receipts; exact retry recovers",
+      "status": "passed",
+      "durationMs": 4439.8125
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "PUBLIC_LINK exact double submit consumes once with immutable snapshot, own receipt and no USER/SYSTEM actor",
+      "status": "passed",
+      "durationMs": 3705.0451999999996
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "accept versus revoke coordinates the same series and produces one valid winner",
+      "status": "passed",
+      "durationMs": 2186.7801
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "new SENT revision races public acceptance; capabilities of two revisions never accept a series twice",
+      "status": "passed",
+      "durationMs": 2461.1425
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "manual and public acceptance cannot create two facts or consume a losing public capability",
+      "status": "passed",
+      "durationMs": 2243.1345
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "public audit failure rolls back acceptance, quote, receipt and capability consumption; retry recovers",
+      "status": "passed",
+      "durationMs": 4176.818499999999
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "two live acceptance tokens of one quote have one winner and cannot read each other receipt",
+      "status": "passed",
+      "durationMs": 1842.471599999999
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "deferred failure at COMMIT reverses already-consumed capability and every acceptance effect",
+      "status": "passed",
+      "durationMs": 4629.768100000001
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "capabilities for superseded and current revisions can produce only the current acceptance",
+      "status": "passed",
+      "durationMs": 2981.9277999999977
+    },
+    {
+      "file": "tests/concurrency/m5-4-public.test.ts",
+      "name": "capability expiry while blocked on root is rechecked after lock wait; no partial effect",
+      "status": "passed",
+      "durationMs": 3606.1139000000003
+    },
+    {
+      "file": "tests/concurrency/m6-1-field.test.ts",
+      "name": "same-operation concurrent creation replays one job and hash mismatch has no second effect",
+      "status": "passed",
+      "durationMs": 548.2186000000002
+    },
+    {
+      "file": "tests/concurrency/m6-1-field.test.ts",
+      "name": "parallel schedules serialize FIRST selection, and checklist definition seals at READY",
+      "status": "passed",
+      "durationMs": 509.17880000000014
+    },
+    {
+      "file": "tests/concurrency/m6-1-field.test.ts",
+      "name": "job assignment sees all visits, visit-only sees only its child and no job checklist or sibling object",
+      "status": "passed",
+      "durationMs": 1447.0115999999998
+    },
+    {
+      "file": "tests/concurrency/m6-1-field.test.ts",
+      "name": "worker can reserve exact visit evidence; object cannot be linked into another parent",
+      "status": "passed",
+      "durationMs": 725.9695999999999
+    },
+    {
+      "file": "tests/concurrency/m6-1-field.test.ts",
+      "name": "stale preparation and invalid child FK roll back domain, audit and receipt atomically",
+      "status": "passed",
+      "durationMs": 484.72720000000027
+    },
+    {
+      "file": "tests/concurrency/m6-1-field.test.ts",
+      "name": "50-object cap includes hidden sibling links; racing final reservations have one effect",
+      "status": "passed",
+      "durationMs": 10671.1251
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "worker cannot start job; visit requires IN_PROGRESS and no-show never starts or completes service",
+      "status": "passed",
+      "durationMs": 1229.7413
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "zero-visit StartJob requires explicit audited exception; hold preserves original start",
+      "status": "passed",
+      "durationMs": 1660.4823999999999
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "reschedule records previous window and calendar uses half-open overlap; start/cancel race has one effect",
+      "status": "passed",
+      "durationMs": 1372.8395
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "FIELD request conversion with supplied customer races to one destination, new-key retry and SERIES conflict preserve lineage",
+      "status": "passed",
+      "durationMs": 940.1671999999999
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "accepted sealed quote conversion is once across new operation IDs, leaves presented snapshot/PDF unchanged and worker job has no prices",
+      "status": "passed",
+      "durationMs": 3076.638899999999
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "parallel FIELD/SERIES conversion produces a single target and losing path leaves no partial job",
+      "status": "passed",
+      "durationMs": 653.6062999999995
+    },
+    {
+      "file": "tests/concurrency/m6-2-field.test.ts",
+      "name": "valid maximum-length quote items convert with bounded operational summary and immutable full accepted scope",
+      "status": "passed",
+      "durationMs": 2536.285099999999
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "completion independently requires delivery acknowledgement, closed visits, checklist and READY evidence; no reopen and fresh return",
+      "status": "passed",
+      "durationMs": 4081.8964
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "NO_SHOW is not delivery and zero visits requires explicit audited exception",
+      "status": "passed",
+      "durationMs": 1425.8186999999998
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "visit-only worker completes only own checklist and never writes or receives cost; material correction is new append-only usage",
+      "status": "passed",
+      "durationMs": 2621.5739000000003
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "cancel atomically closes scheduled visits, refuses fabricated running outcome and races start safely",
+      "status": "passed",
+      "durationMs": 1738.399300000001
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "on-demand JOB_PDF captures immutable operational snapshot and exact replay; generated bytes require claim; final queue failure rolls back READY",
+      "status": "passed",
+      "durationMs": 5015.2299
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "management sees terminal PDF status and can discard expired reservation before regenerating; worker/cross-tenant get no document metadata",
+      "status": "passed",
+      "durationMs": 2790.9326
+    },
+    {
+      "file": "tests/concurrency/m6-3-field.test.ts",
+      "name": "stale JOB_PDF claimant writes no bytes/facts; current claim cannot finish before READY and rechecks lowered quota",
+      "status": "passed",
+      "durationMs": 3359.934799999999
+    },
+    {
+      "file": "tests/concurrency/m6-3-file-quota.test.ts",
+      "name": "ordinary evidence finalization rechecks changed tenant quota and rolls back receipt/audit before exact retry",
+      "status": "passed",
+      "durationMs": 3866.8882999999996
+    },
+    {
+      "file": "tests/concurrency/m6-3-file-quota.test.ts",
+      "name": "actual runtime CancelJob context cannot fabricate completion of an in-progress visit through SQL",
+      "status": "passed",
+      "durationMs": 1339.8117000000002
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "concurrent replay creates one complete aggregate and rejects hash mismatch",
+      "status": "passed",
+      "durationMs": 1029.6030999999998
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "invalid creation rolls back aggregate, audit and receipt; exact lexical quantities are required",
+      "status": "passed",
+      "durationMs": 1611.1667000000002
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "DRAFT edits seal at READY and stale transition has no effect",
+      "status": "passed",
+      "durationMs": 229.3116
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "worker sees only own operation, minimum order/items and authorized links; reassignment revokes access",
+      "status": "passed",
+      "durationMs": 1161.4400000000005
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "Field versus Textile request conversion serializes to one destination and retries return it",
+      "status": "passed",
+      "durationMs": 634.9317000000001
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "accepted long descriptions/custom units retain exact operational scope and historical PDF",
+      "status": "passed",
+      "durationMs": 1986.6960999999992
+    },
+    {
+      "file": "tests/concurrency/m7-1-textile.test.ts",
+      "name": "accepted quote Field versus Textile race creates exactly one permanent destination",
+      "status": "passed",
+      "durationMs": 1375.5977999999996
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "all items and units conserve independently; no partial transfer or final double counting",
+      "status": "passed",
+      "durationMs": 1383.3019000000002
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "rework resolve moves pending to good; repeated passes measure effort without units",
+      "status": "passed",
+      "durationMs": 1413.3038999999999
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "ordinary quantities are blocked on hold, stale concurrent commands cannot create extra units",
+      "status": "passed",
+      "durationMs": 518.9724000000006
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "first/intermediate/final/all skips never create good and bypass the prior available output",
+      "status": "passed",
+      "durationMs": 1039.8265000000001
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "assigned worker can start/record/complete own operation and see only its derived predecessor input",
+      "status": "passed",
+      "durationMs": 1270.8414999999995
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "quantity failure rolls back fact/version/audit/receipt atomically and invalid numeric input never rounds",
+      "status": "passed",
+      "durationMs": 2871.9685
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "intermediate skip passes only previous good into an assigned worker operation without sibling visibility",
+      "status": "passed",
+      "durationMs": 1498.124600000001
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "audit failure after a quantity write rolls back event and optimistic operation version",
+      "status": "passed",
+      "durationMs": 1655.7895000000008
+    },
+    {
+      "file": "tests/concurrency/m7-2-textile.test.ts",
+      "name": "missing/suspended responsible, worker management attempts and paused transitions fail; lifecycle replay preserves versions",
+      "status": "passed",
+      "durationMs": 1557.1049000000003
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "partial delivery remains open, exact agreement is required and delivered order never reopens",
+      "status": "passed",
+      "durationMs": 1201.9905
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "pre-start scope freezes input; later compensation and reductions affect agreed only",
+      "status": "passed",
+      "durationMs": 1175.7819
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "compensation before startup restores initial availability; after-start reduction preserves original production",
+      "status": "passed",
+      "durationMs": 1053.1220000000003
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "final loss on ready order needs explicit atomic scope reduction; current state is never silently reopened",
+      "status": "passed",
+      "durationMs": 1316.3450999999995
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "upstream correction cannot invalidate downstream; explicit batch preserves both completed equations",
+      "status": "passed",
+      "durationMs": 1821.9686000000002
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "real concurrent delivery versus final loss cannot consume the same good unit twice",
+      "status": "passed",
+      "durationMs": 988.0264999999999
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "delivery compensation requires evidence of recording error and concurrent overcompensation rolls back",
+      "status": "passed",
+      "durationMs": 1284.100699999999
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "cancelling a ready order preserves preparation timestamps and quantity history; workers cannot manage delivery/scope/corrections",
+      "status": "passed",
+      "durationMs": 1697.2461999999996
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "terminal delivery recording correction preserves exact agreed equality and original facts",
+      "status": "passed",
+      "durationMs": 1998.3045000000002
+    },
+    {
+      "file": "tests/concurrency/m7-3-textile.test.ts",
+      "name": "replacement delivery must correct an evidenced existing delivery, and cannot add delivery to a cancelled order",
+      "status": "passed",
+      "durationMs": 1196.4670000000006
+    },
+    {
+      "file": "tests/concurrency/m8-receivables.test.ts",
+      "name": "manual obligation seals exact principal, snapshots and civil due date; replay is atomic",
+      "status": "passed",
+      "durationMs": 696.9541999999997
+    },
+    {
+      "file": "tests/concurrency/m8-receivables.test.ts",
+      "name": "different operation keys dedupe commercial origin; mismatch cannot overwrite sealed due date/principal",
+      "status": "passed",
+      "durationMs": 784.6918000000005
+    },
+    {
+      "file": "tests/concurrency/m8-receivables.test.ts",
+      "name": "Field and Textile without accepted quote retain their own canonical source",
+      "status": "passed",
+      "durationMs": 314.5027
+    },
+    {
+      "file": "tests/concurrency/m8-receivables.test.ts",
+      "name": "invalid money/date/identity and absent installment agreement leave no partial facts",
+      "status": "passed",
+      "durationMs": 3101.1619
+    },
+    {
+      "file": "tests/concurrency/m8-receivables.test.ts",
+      "name": "receipt failure rolls back issued fact and audit in the real transaction",
+      "status": "passed",
+      "durationMs": 1290.6908000000003
+    },
+    {
+      "file": "tests/concurrency/m9-manual-finance.test.ts",
+      "name": "same-operation concurrent manual composite returns the same payment and all allocation IDs",
+      "status": "passed",
+      "durationMs": 1841.5135999999998
+    },
+    {
+      "file": "tests/concurrency/m9-manual-finance.test.ts",
+      "name": "invalid later allocation in a composite rolls back earlier allocation, payment, audit and receipt",
+      "status": "passed",
+      "durationMs": 1571.3186
+    },
+    {
+      "file": "tests/concurrency/m9-manual-finance.test.ts",
+      "name": "repeated allocations to the same obligation remain append-only N:N facts",
+      "status": "passed",
+      "durationMs": 1722.8277999999996
+    },
+    {
+      "file": "tests/concurrency/m9-manual-finance.test.ts",
+      "name": "PostgreSQL microsecond chronology permits123789 after123456 and rejects123000 or123455",
+      "status": "passed",
+      "durationMs": 1085.1173
+    },
+    {
+      "file": "tests/concurrency/m9-manual-finance.test.ts",
+      "name": "concurrent receipt reservations share organization quota and keep one typed attachment",
+      "status": "passed",
+      "durationMs": 2013.1572999999999
+    }
+  ],
+  "fullLocalReports": "test-results/m13-finance-gate/{golden,concurrency}.{json,log}"
+}

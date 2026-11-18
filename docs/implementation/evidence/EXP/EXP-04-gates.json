@@ -1,0 +1,575 @@
+{
+  "status": "PASS",
+  "implementationSha": "4955ed67db96e26fdfc1696f56d6bbd426ea2517",
+  "plan": "PILOT_EXPERIENCE_PLAN.md v1.0",
+  "runtime": {
+    "node": "v24.14.1",
+    "pnpm": "11.19.0",
+    "next": "16.3.5",
+    "databaseRole": "app_user_runtime",
+    "migrationCount": 62,
+    "postgresNamespace": "jabotios-exp-b3e3",
+    "postgresPort": 54371,
+    "browserProvider": "jabotios-exp-e2e-b3e3",
+    "providerDatabasePort": 65422,
+    "applicationPort": 3260,
+    "pooler": "local pg pool; no hosted-pooler claim"
+  },
+  "suites": [
+    {
+      "report": "jabotios-exp-textile-unit.json",
+      "sha256": "2a54f29ae4818579844499ebe0c65c84120463efef15e9d77c1fd5db7dd7350f",
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "M2.2 authentication transport guards allows only internal callback destinations",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards requires a valid same-host action origin",
+          "status": "passed"
+        },
+        {
+          "name": "M2.2 authentication transport guards bounds login attempts and resets the window",
+          "status": "passed"
+        },
+        {
+          "name": "keeps the controlled CI failure observable",
+          "status": "passed"
+        },
+        {
+          "name": "invalid E2E container is rejected before provider client, reset or byte deletion",
+          "status": "passed"
+        },
+        {
+          "name": "syntactically valid but mismatched project is rejected before provider client or reset",
+          "status": "passed"
+        },
+        {
+          "name": "visit instants preserve explicit offset and reject invalid civil dates instead of silently rolling over",
+          "status": "passed"
+        },
+        {
+          "name": "invalid aggregate identifiers fail before binding and valid UUID text normalizes without creating authority",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract defines every script required by the implementation plan",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract keeps the application runtime behind a server-only boundary",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract preserves the authorized M1 migration prefix",
+          "status": "passed"
+        },
+        {
+          "name": "M0 foundation contract does not expose environment variables to the browser",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted payload authenticates tenant/invitation/expiry and hides all plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "missing/retired key fails closed with a safe stable error and no plaintext",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP protocol waits for DATA acceptance, uses stable Message-ID and rejects header injection",
+          "status": "passed"
+        },
+        {
+          "name": "SMTP permanent rejection and abort are bounded and sanitized",
+          "status": "passed"
+        },
+        {
+          "name": "runner rejects unauthenticated request before DB/SMTP configuration access",
+          "status": "passed"
+        },
+        {
+          "name": "in-flight SMTP timeout closes an unresponsive connection",
+          "status": "passed"
+        },
+        {
+          "name": "JOB_PDF retries preserve exact deterministic bytes and reject snapshot hash drift",
+          "status": "passed"
+        },
+        {
+          "name": "two independent maximum-length visit notes remain representable within bounded snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "M14 exact HALF_UP ratios/averages never convert money to binary float",
+          "status": "passed"
+        },
+        {
+          "name": "M14 transport rejects extra authority, duplicate parameters and unknown groups",
+          "status": "passed"
+        },
+        {
+          "name": "M14 CSV preserves exact parameters labels/null and prevents spreadsheet formula injection",
+          "status": "passed"
+        },
+        {
+          "name": "sealed PDF has deterministic exact bytes, embedded accented text, exact BRL and no current CRM dependency",
+          "status": "passed"
+        },
+        {
+          "name": "sealed snapshot rejects changed hash, invalid totals/scale/currency, duplicate position and unsupported glyph without silent replacement",
+          "status": "passed"
+        },
+        {
+          "name": "PDF pagination preserves complete long terms across pages",
+          "status": "passed"
+        },
+        {
+          "name": "MIME, size, truncated PDF and fake PDF header are rejected by real decoding/parser",
+          "status": "passed"
+        },
+        {
+          "name": "image normalization decodes full bytes, strips EXIF and limits output to2048 before sealing",
+          "status": "passed"
+        },
+        {
+          "name": "decode rejects pixel budget and animation; deadline terminates process and releases slot",
+          "status": "passed"
+        },
+        {
+          "name": "compressed PDF structures with double-escaped names are rejected before decompression",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces currency BRL strictly",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling enforces minor units ceiling (9e15)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Currency and Ceiling parses minor units from string and bigint without floating point",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules parses valid decimal strings without exponential or thousands separators",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules rejects invalid decimal formats (exponents, separators, signs, NaN)",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules resolves default unit scales: UN=0, M=3, KG=3, H=2",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules formats minor units exactly without Number conversion",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Lexical Decimal Parsing and Scale Rules validates quantity without silent rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces the contract oracle: 0.005 * 100 minor = 0.5 -> 1 minor",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount reproduces contract rule: two lines of 0.5 minor each totalize 2, not 1",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount verifies HALF_UP rounding boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: HALF_UP Line Subtotal and Discount calculates line net by subtracting discount after rounding",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) distributes exact amount without losing or creating a single cent",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) uses position and UUID tie-breaking on equal remainders",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) breaks ties by UUID if positions are identical",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) handles zero total amount gracefully",
+          "status": "passed"
+        },
+        {
+          "name": "MONEY-001: Deterministic Rate Distribution (Hamilton-Hare) rejects distribution on zero total weight when amount is positive",
+          "status": "passed"
+        },
+        {
+          "name": "EXP return navigation preserves a known same-organization filter and rejects arbitrary or sensitive destinations",
+          "status": "passed"
+        },
+        {
+          "name": "authorized cron route awaits batch completion and returns aggregate counters only",
+          "status": "passed"
+        },
+        {
+          "name": "batch failure is awaited and returns sanitized 503",
+          "status": "passed"
+        },
+        {
+          "name": "one finalization failure never returns before another in-flight delivery is settled",
+          "status": "passed"
+        },
+        {
+          "name": "retry backoff stays in each exact base plus uniform 0–20% range",
+          "status": "passed"
+        },
+        {
+          "name": "quote UI transports exact BRL minor units without Number coercion or rounding",
+          "status": "passed"
+        },
+        {
+          "name": "quote civil validity uses organization timezone and rejects nonexistent/ambiguous local clocks",
+          "status": "passed"
+        },
+        {
+          "name": "MONTH clamps to each month's last day, keeps original anchor and leap years without drift",
+          "status": "passed"
+        },
+        {
+          "name": "WEEK means seven civil dates across DST changes, half-open cursor and exact cutoff",
+          "status": "passed"
+        },
+        {
+          "name": "invalid dates/intervals and unbounded work fail instead of silently rounding",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing is stable across object key order",
+          "status": "passed"
+        },
+        {
+          "name": "M1 command request hashing changes when a semantic argument changes",
+          "status": "passed"
+        },
+        {
+          "name": "quantity transport preserves six decimals above the JavaScript integer boundary and negative invariant evidence",
+          "status": "passed"
+        },
+        {
+          "name": "independent WIP example includes pending once, passes never add output, and terminal conservation is mandatory",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-textile-all-rls.json",
+      "sha256": "ab3ffc6a86dcce75ddfcef8ec79e3f43835156af2c1482d4d78bde5f735f26dc",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "EXP Textile shows last-stage final output, rework effort, losses, partial delivery and compensation with exact origins",
+          "status": "passed"
+        },
+        {
+          "name": "EXP Textile totals use all101 events while the history pages contain25 and retain exact original lookup",
+          "status": "passed"
+        },
+        {
+          "name": "EXP Textile preserves the start input basis when scope and its compensation change after production starts",
+          "status": "passed"
+        },
+        {
+          "name": "EXP Textile denies global worker quantities and exposes only the assigned operation, including immediate reassignment and tenant isolation",
+          "status": "passed"
+        },
+        {
+          "name": "EXP Textile keeps incompatible units separate and selects the last applicable operation after authorized skips",
+          "status": "passed"
+        },
+        {
+          "name": "A/B tenant, missing/empty/invalid context and reused pool fail closed",
+          "status": "passed"
+        },
+        {
+          "name": "worker assignment scope and suspension; lock-only order policy cannot write",
+          "status": "passed"
+        },
+        {
+          "name": "runtime cannot assume helpers, public and system have no Textile grants",
+          "status": "passed"
+        },
+        {
+          "name": "savepoint and rollback do not leak tenant context into pool reuse",
+          "status": "passed"
+        },
+        {
+          "name": "security_invoker item balances are management-only; worker helper never returns another operation",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-textile-concurrency.json",
+      "sha256": "6dfaf624071aaf07ab6faae9805500e480f7f8610d7136121856b0c624a5a901",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "all items and units conserve independently; no partial transfer or final double counting",
+          "status": "passed"
+        },
+        {
+          "name": "rework resolve moves pending to good; repeated passes measure effort without units",
+          "status": "passed"
+        },
+        {
+          "name": "ordinary quantities are blocked on hold, stale concurrent commands cannot create extra units",
+          "status": "passed"
+        },
+        {
+          "name": "first/intermediate/final/all skips never create good and bypass the prior available output",
+          "status": "passed"
+        },
+        {
+          "name": "assigned worker can start/record/complete own operation and see only its derived predecessor input",
+          "status": "passed"
+        },
+        {
+          "name": "quantity failure rolls back fact/version/audit/receipt atomically and invalid numeric input never rounds",
+          "status": "passed"
+        },
+        {
+          "name": "intermediate skip passes only previous good into an assigned worker operation without sibling visibility",
+          "status": "passed"
+        },
+        {
+          "name": "audit failure after a quantity write rolls back event and optimistic operation version",
+          "status": "passed"
+        },
+        {
+          "name": "missing/suspended responsible, worker management attempts and paused transitions fail; lifecycle replay preserves versions",
+          "status": "passed"
+        },
+        {
+          "name": "partial delivery remains open, exact agreement is required and delivered order never reopens",
+          "status": "passed"
+        },
+        {
+          "name": "pre-start scope freezes input; later compensation and reductions affect agreed only",
+          "status": "passed"
+        },
+        {
+          "name": "compensation before startup restores initial availability; after-start reduction preserves original production",
+          "status": "passed"
+        },
+        {
+          "name": "final loss on ready order needs explicit atomic scope reduction; current state is never silently reopened",
+          "status": "passed"
+        },
+        {
+          "name": "upstream correction cannot invalidate downstream; explicit batch preserves both completed equations",
+          "status": "passed"
+        },
+        {
+          "name": "real concurrent delivery versus final loss cannot consume the same good unit twice",
+          "status": "passed"
+        },
+        {
+          "name": "delivery compensation requires evidence of recording error and concurrent overcompensation rolls back",
+          "status": "passed"
+        },
+        {
+          "name": "cancelling a ready order preserves preparation timestamps and quantity history; workers cannot manage delivery/scope/corrections",
+          "status": "passed"
+        },
+        {
+          "name": "terminal delivery recording correction preserves exact agreed equality and original facts",
+          "status": "passed"
+        },
+        {
+          "name": "replacement delivery must correct an evidenced existing delivery, and cannot add delivery to a cancelled order",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "report": "jabotios-exp-textile-browser.json",
+    "sha256": "f93af878b7a4ad28da19f18f0292154b1af0933bd57cc262d716a8d69a3cc1f3",
+    "stats": {
+      "startTime": "2026-10-26T21:20:59.472Z",
+      "duration": 179127.66999999998,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "experience-textile.spec.ts",
+        "name": "EXP Textile manager resolves prerequisites, explains two units and preserves a correction through a real concurrent change",
+        "results": ["passed"]
+      }
+    ]
+  },
+  "supportingBrowser": {
+    "report": "jabotios-exp-textile-browser-attempt2.json",
+    "sha256": "6418910408b5c406abc7a54c13bd515588d946e7414eb5ea555882450c2dfd5c",
+    "cases": [
+      {
+        "file": "m7-textile.spec.ts",
+        "name": "M7 mobile: assigned worker, rework, private evidence, partial delivery and consecutive terminal corrections",
+        "results": ["passed"]
+      }
+    ]
+  },
+  "staticGates": {
+    "pnpm format:check": "PASS",
+    "pnpm lint": "PASS",
+    "pnpm typecheck": "PASS",
+    "pnpm build": "PASS",
+    "git diff --check": "PASS"
+  },
+  "screenshots": [
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-quantities-320.png",
+      "width": 320,
+      "sha256": "1dc91cce6529ac8fc5a901b9b8e048cc1a0cd494eec52f1582e2b29f5db1913a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-composition-320.png",
+      "width": 320,
+      "sha256": "c7fbf80f06f6d991580d8d28a79447e9c682bf9d60d0d5cdbb5cca195db50a6a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-quantities-390.png",
+      "width": 390,
+      "sha256": "6f828d31c8f1b79116606f68c5f8335baeea7697797835fa693f75c54a1a4f0a",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-composition-390.png",
+      "width": 390,
+      "sha256": "67502dabaa843e45788768ab58539a169104fb6e9e856b3bd17155b9425701a7",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-quantities-768.png",
+      "width": 768,
+      "sha256": "d7917e7a8368e681d0cd9b93c789a991ea2c6039f75f7e5c3223c7f7389cd505",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-composition-768.png",
+      "width": 768,
+      "sha256": "f5ed8ba9d1dfd573fa785790ff1ef0d03ac20afd416bb35bf35bfc85174813ed",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-quantities-1440.png",
+      "width": 1440,
+      "sha256": "9b74a8418ce84128fcbd29bc5304caaeec49021f09c4f309952a67b28d5751f8",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-composition-1440.png",
+      "width": 1440,
+      "sha256": "eae16af7086c6e66e597a035591a0c5658211ae5813b72115a18398e29d00dbf",
+      "visuallyInspected": true
+    }
+  ],
+  "queryPlans": "textile-plans.json",
+  "priorBrowserAttempts": [
+    {
+      "report": "jabotios-exp-textile-browser-attempt1.json",
+      "sha256": "866363a67d49cfdf4825ff68c0f95937a3c237a46ecc1c109a59c51ba67cad29",
+      "stats": {
+        "startTime": "2026-10-26T21:03:29.831Z",
+        "duration": 149515.182,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "file": "experience-textile.spec.ts",
+          "name": "EXP Textile manager resolves prerequisites, explains two units and preserves a correction through a real concurrent change",
+          "results": ["failed"]
+        },
+        {
+          "file": "m7-textile.spec.ts",
+          "name": "M7 mobile: assigned worker, rework, private evidence, partial delivery and consecutive terminal corrections",
+          "results": ["failed"]
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-textile-browser-attempt2.json",
+      "sha256": "6418910408b5c406abc7a54c13bd515588d946e7414eb5ea555882450c2dfd5c",
+      "stats": {
+        "startTime": "2026-10-26T21:08:21.288Z",
+        "duration": 247138.18699999998,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "file": "experience-textile.spec.ts",
+          "name": "EXP Textile manager resolves prerequisites, explains two units and preserves a correction through a real concurrent change",
+          "results": ["failed"]
+        },
+        {
+          "file": "m7-textile.spec.ts",
+          "name": "M7 mobile: assigned worker, rework, private evidence, partial delivery and consecutive terminal corrections",
+          "results": ["passed"]
+        }
+      ]
+    },
+    {
+      "report": "jabotios-exp-textile-browser-attempt3.json",
+      "sha256": "99f01c672d577e113afb0286bec3d8138133f3b5ade6c6d8e8b01ac30364914b",
+      "stats": {
+        "startTime": "2026-10-26T21:16:49.837Z",
+        "duration": 184965.797,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "file": "experience-textile.spec.ts",
+          "name": "EXP Textile manager resolves prerequisites, explains two units and preserves a correction through a real concurrent change",
+          "results": ["failed"]
+        }
+      ]
+    }
+  ],
+  "resolvedTestFailures": [
+    "Attempt1: scoped has-locator referred to its ancestor; inherited M7 still expected the replaced balance paragraph. Updated semantic selectors.",
+    "Attempt2: dependent delivery used the version before final-loss response. Server correctly refused stale version. Test now waits for actual updated quantities. Inherited M7 passed.",
+    "Attempt3: second item delivery used the version before first item response. Server correctly refused; closure rejected incomplete delivery. Test now awaits all observable dependent states.",
+    "Initial RLS negatives expected an asynchronous rejection for synchronous boundary validation and used responsibleMembershipId in AssignOperation instead of its membershipId input. Fixtures/assertions corrected; all final cases pass."
+  ],
+  "limitations": [
+    "Local evidence only, not production validation.",
+    "Complete financial52/analytics44/storage and integrated browser regression remain EXP-07.",
+    "EXP-05–07 are not complete. No Textile PDF is introduced."
+  ]
+}

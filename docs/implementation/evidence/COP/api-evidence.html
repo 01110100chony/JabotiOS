@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><title>jabotiOS · Evidências reais do copiloto</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f1e9;
+      color: #253a30;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 48px;
+    }
+    header {
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-size: 40px;
+      line-height: 1.1;
+      margin: 12px 0;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 8px 0;
+    }
+    .label {
+      letter-spacing: 0.16em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .notice {
+      border-left: 4px solid #b88232;
+      background: #fff7e6;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    article {
+      border: 1px solid #d4dacd;
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #386d4b;
+    }
+    .metrics {
+      font-size: 13px;
+      color: #5a6d60;
+    }
+    .trace {
+      padding: 12px;
+      background: #f2f5f0;
+      border-radius: 8px;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    code {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 11px;
+      color: #617368;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    blockquote {
+      border-left: 3px solid #477658;
+      margin: 18px 0 0;
+      padding-left: 14px;
+      white-space: pre-wrap;
+    }
+    footer {
+      margin-top: 24px;
+      font-size: 13px;
+    }
+  </style>
+  <main>
+    <header>
+      <div class="label">JABOTIOS / COPILOTO EXPERIMENTAL / 29 OUT 2026</div>
+      <h1>Chamadas reais.<br />Execução verificável.</h1>
+      <p>
+        35 testes focados com mocks + 7 testes reais de PostgreSQL/RLS
+        aprovados.
+      </p>
+      <div class="notice">
+        Relatório visual dos testes de API. Esta captura NÃO é uma prova da
+        interface autenticada. A validação de navegador permanece para a parte
+        2.
+      </div>
+    </header>
+    <section class="grid">
+      <article>
+        <div class="tag">API REAL · foundry</div>
+        <h2>gpt-6-luna</h2>
+        <p class="metrics">1799 ms · 26 tokens entrada / 21 saída</p>
+        <p>inference</p>
+        <blockquote>conexão confirmada</blockquote>
+      </article>
+      <article>
+        <div class="tag">API REAL · foundry</div>
+        <h2>gpt-6-luna</h2>
+        <p class="metrics">3738 ms · 758 tokens entrada / 45 saída</p>
+        <p>deterministic_fixture</p>
+        <div class="trace">
+          <strong>get_demo_service_order</strong
+          ><code>call_jKrjUfqAB1PDNNNREfcyAcqw</code>
+          <pre>{&quot;order_reference&quot;:&quot;TEST-001&quot;}</pre>
+          <p>Handler executado · 0 ms</p>
+        </div>
+        <blockquote>
+          Status: **IN_PROGRESS**. Pendência exata: **Checklist final**.
+        </blockquote>
+      </article>
+      <article>
+        <div class="tag">API REAL · anthropic</div>
+        <h2>claude-haiku-4-5-20251001</h2>
+        <p class="metrics">1985 ms · 1936 tokens entrada / 129 saída</p>
+        <p>deterministic_fixture</p>
+        <div class="trace">
+          <strong>get_demo_service_order</strong
+          ><code>toolu_01F3ZdoS6xBV1siXNuxejqz2</code>
+          <pre>{&quot;order_reference&quot;:&quot;TEST-001&quot;}</pre>
+          <p>Handler executado · 0 ms</p>
+        </div>
+        <blockquote>
+          Conforme a ferramenta `get_demo_service_order`: **Status exato:**
+          IN_PROGRESS **Pendência exata:** Checklist final A ordem TEST-001 está
+          em andamento, com a etapa de &quot;Checklist final&quot; pendente.
+        </blockquote>
+      </article>
+      <article>
+        <div class="tag">API REAL · foundry</div>
+        <h2>gpt-6-luna</h2>
+        <p class="metrics">2392 ms · 827 tokens entrada / 29 saída</p>
+        <p>real_jabotiOS_synthetic_database</p>
+        <div class="trace">
+          <strong>search_customers</strong
+          ><code>call_CLyMFfRkeN0c2MBfEVS05GO5</code>
+          <pre>{&quot;prefix&quot;:&quot;Silva&quot;}</pre>
+          <p>Handler executado · 127 ms</p>
+        </div>
+        <blockquote>Silva Sintético A</blockquote>
+      </article>
+      <article>
+        <div class="tag">API REAL · microsoft-decision</div>
+        <h2>Decision-1</h2>
+        <p class="metrics">3652 ms · 166 tokens entrada / 1 saída</p>
+        <p>real_microsoft_decisions_and_jabotiOS</p>
+        <div class="trace">
+          <strong>microsoft_decision_route</strong
+          ><code>60d78abb-ecca-4dd5-8267-63c8875d29e5</code>
+          <pre>
+{&quot;request&quot;:&quot;Quais demandas de atendimento estão abertas?&quot;}</pre>
+          <p>Handler executado · 3414 ms</p>
+        </div>
+        <div class="trace">
+          <strong>get_open_requests</strong
+          ><code>4cd1e617-745b-4373-89a1-c9c7fd579c46</code>
+          <pre>{}</pre>
+          <p>Handler executado · 238 ms</p>
+        </div>
+        <blockquote>
+          Microsoft Decisions selecionou get_open_requests. O backend executou a
+          consulta autorizada; confira os registros e o resultado abaixo. Esta
+          resposta é montada pela aplicação, sem texto gerado pelo Decisions.
+        </blockquote>
+      </article>
+    </section>
+    <footer>
+      Fonte: provider-smoke.json · dados exclusivamente sintéticos · sem chaves
+      ou sessões · tempos são amostras, não benchmarks.<br />Sem novas
+      tabelas/migrations. Nenhum merge, push ou deploy.
+    </footer>
+  </main>
+</html>

@@ -1,0 +1,9 @@
+# EXP-05 preflight
+
+IN_PROGRESS; approved PILOT_EXPERIENCE_PLAN.md v1.0 canonical LF84cb53ac4d8c00aa41382f16aa6543c2147f532fda5a92045d0fff9cbfa64b7e, starting93656f46d6b25039ec953d9799faf78b8c426eea on clean codex/m14-pilot-analytics in b3e3. EXP-03/04 PASS. Root AGENTS applies with no nested files; normative identities unchanged. Reviewed02 E04–E06/E35, MC-029, existing CRM/history, recurrence, quote and receivable reads, authorization helpers and actual columns.
+
+Objective: management summary before edit,5-row previews with complete history continuation,3 latest valid conclusions, technical returns linked to prior services, current eligible quote revisions and accepted unconverted commitments, exact positive receivable balances and actual future/due persisted occurrences by snapshot timezone. Current history is only the customer row; this is a new composition of existing records, not a new source of truth or official metric.
+
+Allowed: concrete customer-context read module, customer detail and concrete history components, bounded navigation parameters, minimal contextual CRM action metadata if needed, relevant tests/evidence and scoped CSS. No schema/policy/grant/dependency/domain writer/metric change. WORKER is rejected before any broad-history/financial query; no broad context selected for hiding in UI.
+
+Required: actual PostgreSQL USER role, tenant A/B, suspended/WORKER/assignment context, exact last conclusion versus no-show/cancel/partial/payment, latest revision eligibility, current exact balances, recurrence timezone and no invented future occurrence,25-record paging independent of previews. Production-browser contextual navigation, preserved CRM operations/drafts, empty/invalid/failure/denied states and320/390/768/1440/keyboard. Static/build/diff and bounded source-query plans. Full52 finance/44 analytics/integrated regression remains EXP-07.

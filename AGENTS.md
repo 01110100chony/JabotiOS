@@ -1,5 +1,9 @@
 # AGENTS.md — jabotiOS
 
+Experimental amendment: `docs/architecture/AMENDMENT_AI_PILOT_v1.md` activates only
+the user-authorized local AI pilot (2026-10-29). Base hashes below are historical
+identities; entity/table/RLS/golden/metric counts remain unchanged.
+
 ## 1. Purpose and scope
 
 This file governs every agentic coding session in the jabotiOS repository. Place it at the repository root. A nested `AGENTS.md` may add local commands or file conventions, but it must not weaken or contradict this file, the Architecture Freeze, the post-Freeze contracts, or an approved Implementation Plan.

@@ -1,0 +1,255 @@
+{
+  "status": "PASS",
+  "historicalImagesVerified": 45,
+  "restored": [
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-1440.png",
+      "sha256": "048d60ba4db2c84aaffe0e2f950af2d413e07c6004b601f01a100e0c24ed37b6"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-320.png",
+      "sha256": "b95ea87a670ed616db046a2626ee6e6c00108aab6272662fcb35a3375b6afc85"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-390.png",
+      "sha256": "80b32ccf046c330eaf2af769f9b927b62beaf63cc4d97ec0d5ba9a333171b190"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-context-768.png",
+      "sha256": "56923fe661354b0a1d67b2d5856258cfc53f6d789abcabc08135db970bb16bdb"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-1440.png",
+      "sha256": "7669d7c5b899492ececfede1ae60f890c9146aee392a372d34e682ef79e02197"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-320.png",
+      "sha256": "82994156dec8948e2dfa868c50e19fbe1dc9e30ba365d6adea7618364df7616d"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-390.png",
+      "sha256": "df92406d57fca49d26574eb7c231b57f7d3d5a08ceb7b460895fd140b2ccf90e"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/customer-history-768.png",
+      "sha256": "250ff23a828af4d96415eb3ecf5586c0ae994629e624c37176cf51822fc9709a"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/home-1440.png",
+      "sha256": "5e142c205f133c339895ddc8246df2f234f5973665e50d9b37aede39967c3cf6"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/home-320.png",
+      "sha256": "fbe3672199fff60f0d435ac70ded00075d7184271204bd7e1c244b8c42b26078"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/home-390.png",
+      "sha256": "9d9f01b62ba56389fbb076b87719f98e62e56a6405d3bd9df7fcd03270131517"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/home-768.png",
+      "sha256": "f18adf0c15caea0973ce4f3469124639f9cbd2b7134c4c51186cb231748afd1e"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/next-step-1440.png",
+      "sha256": "2ff8512542a020e98d77b9a636af2d7d4ca534bf2b9ad0b7d1d29d506be7dce2"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/next-step-320.png",
+      "sha256": "f535bf1d6c202f0e17a2cc01bc31620e3a24af269e25d5ac87c2157461113a90"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/next-step-390.png",
+      "sha256": "e195ef46bca6fd6f224ef61dcd0381c707fb8d2c306e2c42411bdc083e83a38c"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/next-step-768.png",
+      "sha256": "e0bb2f980b74f694528e00a2eaeba884d5b6b56523d7ec14057abf3fd4c7db6e"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-composition-390.png",
+      "sha256": "67502dabaa843e45788768ab58539a169104fb6e9e856b3bd17155b9425701a7"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-composition-768.png",
+      "sha256": "f5ed8ba9d1dfd573fa785790ff1ef0d03ac20afd416bb35bf35bfc85174813ed"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-quantities-390.png",
+      "sha256": "6f828d31c8f1b79116606f68c5f8335baeea7697797835fa693f75c54a1a4f0a"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/textile-quantities-768.png",
+      "sha256": "d7917e7a8368e681d0cd9b93c789a991ea2c6039f75f7e5c3223c7f7389cd505"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/work-context-1440.png",
+      "sha256": "43e4a587df5b1979414254f208d82cb63ae257bb3f529dca144f37cff5380a3c"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/work-context-320.png",
+      "sha256": "3f7ea9b4f2a632424267bae38cc16a57899bd61e50909f92c1aa0d8c349d1f6b"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/work-context-390.png",
+      "sha256": "9c97a5b6312556c7340aed3a53a1ae4a18b59c807121dd888e3015a4d7e60d53"
+    },
+    {
+      "path": "docs/implementation/evidence/EXP/screenshots/work-context-768.png",
+      "sha256": "3ef61d0eb9b5c7953a6d7007578dce4608264c1c9b58302c46a78a0437f621de"
+    },
+    {
+      "path": "docs/implementation/evidence/M10/mobile.png",
+      "sha256": "8ecc99e5dbd74e09eadff7160dc51146879447c5b4f07ccb1d39d7b9428546d5"
+    },
+    {
+      "path": "docs/implementation/evidence/M11/mobile.png",
+      "sha256": "1a3d8aa69ed444034a10221286284e41fb4f18d7352a7a66dca6800cbdb6d38e"
+    },
+    {
+      "path": "docs/implementation/evidence/M12/screenshots/reconciliation-1440.png",
+      "sha256": "fd5e995c5f157649320233bb8f20213a87976e12d4d07acaa33caf0c5fc925bf"
+    },
+    {
+      "path": "docs/implementation/evidence/M12/screenshots/reconciliation-320.png",
+      "sha256": "a2153352037fc4823e0f23d5938650b23d735e801da8b3b470d1b39123681e8e"
+    },
+    {
+      "path": "docs/implementation/evidence/M12/screenshots/reconciliation-390.png",
+      "sha256": "0bba8d851b8b0470ae35a3f02b8b467e61a2ff95e85d44ebf56bb0c19f1f985a"
+    },
+    {
+      "path": "docs/implementation/evidence/M12/screenshots/reconciliation-768.png",
+      "sha256": "ed8959eea9cdd73fb61df71e4841525d0359ca57f51e88fb76b5bcc2071a293a"
+    },
+    {
+      "path": "docs/implementation/evidence/M13/screenshots/recurrence-1440.png",
+      "sha256": "447c2d3b5991486b7f7f9310aa7982df3d227cfcdf19c29e1b26aecd6f181a70"
+    },
+    {
+      "path": "docs/implementation/evidence/M13/screenshots/recurrence-320.png",
+      "sha256": "a9b9ed3b53f39993e93cd0688d749139e244756c2c90f9e4bf5fa95cae7a9ea4"
+    },
+    {
+      "path": "docs/implementation/evidence/M13/screenshots/recurrence-390.png",
+      "sha256": "e381b9e408204b1d1786a72d1020d71cdd98c45d748e6571f50dcb4ee4689d41"
+    },
+    {
+      "path": "docs/implementation/evidence/M13/screenshots/recurrence-768.png",
+      "sha256": "6e8fb5cbb52ba4a7251815103578c057a91c89895b67d8f6281882ff2883e120"
+    },
+    {
+      "path": "docs/implementation/evidence/M14/screenshots/analytics-1440.png",
+      "sha256": "db3f1ea5832bccfd1de8ee0da98f2594f762cc84019f02f206aee6befda5f2eb"
+    },
+    {
+      "path": "docs/implementation/evidence/M14/screenshots/analytics-320.png",
+      "sha256": "88c91f198d36608c6cbf1df8830794c9dc0e37504d2d9e42da1e8f5fb7173b9c"
+    },
+    {
+      "path": "docs/implementation/evidence/M14/screenshots/analytics-390.png",
+      "sha256": "afb0d3a8603a2525d2ad13105f6f9b49e4ed79bc6aaea1dbad07dade8d7df175"
+    },
+    {
+      "path": "docs/implementation/evidence/M14/screenshots/analytics-768.png",
+      "sha256": "64c2527121b7c9ba09f0defe30f046bc28b14b3990294cd32b0a21bd5bb103e2"
+    },
+    {
+      "path": "docs/implementation/evidence/M8/mobile.png",
+      "sha256": "13dd09ce8330547d046b3f1497038d6691d4eb7563c01346e77a43faba466923"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/payment-1440.png",
+      "sha256": "3021fb1098469b8eef0551654862c8a4e186c2393fff71d7d1382470ff749c92"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/payment-768.png",
+      "sha256": "933dc3ba7edcb5a6fc6d26e4f35db8d7a209779b14d6f9b2b701eb76fbfaa06f"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-1440.png",
+      "sha256": "05477608d6ae63be569a47e10241790a51ea27fc8f0175279f164cbd637414f4"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-320.png",
+      "sha256": "27b71c465d452408d07aaf51022c70989081b854e62bac4b5748d5962fa45a17"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-390.png",
+      "sha256": "324db637e99844394706d4c1a9b03c33a89357fff4f196abdb4160039f87ac28"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-768.png",
+      "sha256": "cf2642ce40ea92f59b187a52290af96e07f3432241fcb79eda554b5de74c1f81"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-1440.png",
+      "sha256": "1c74c77c7d499e78199a730c4cc119c1fe455294617298331de4912ed214883c"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-320.png",
+      "sha256": "0af5a2acd09bed568e8c7eac208e264d17e951871d2c9b419d5e57b4215ce0f4"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-390.png",
+      "sha256": "85d9a60f7109d0ddd38eca1b549c4c9371692f43c47dd680e312081547486471"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-768.png",
+      "sha256": "d0a67091fbecbbeb45acd5b535368592359841a7c3ad662d4eab7184ea1a73f4"
+    }
+  ],
+  "representativeFinalImages": [
+    "home-390.png",
+    "home-1440.png",
+    "next-step-390.png",
+    "next-step-1440.png",
+    "textile-composition-390.png",
+    "textile-composition-1440.png",
+    "customer-context-390.png",
+    "customer-context-1440.png"
+  ],
+  "note": "Only test-generated tracked PNG changes restored to their exact committed bytes. New final-01 images retain final integrated browser captures; initial target tree was clean. No application or user changes overwritten.",
+  "rerunRestored": [
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/payment-1440.png",
+      "sha256": "3021fb1098469b8eef0551654862c8a4e186c2393fff71d7d1382470ff749c92"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/payment-768.png",
+      "sha256": "933dc3ba7edcb5a6fc6d26e4f35db8d7a209779b14d6f9b2b701eb76fbfaa06f"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-1440.png",
+      "sha256": "05477608d6ae63be569a47e10241790a51ea27fc8f0175279f164cbd637414f4"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-320.png",
+      "sha256": "27b71c465d452408d07aaf51022c70989081b854e62bac4b5748d5962fa45a17"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-390.png",
+      "sha256": "324db637e99844394706d4c1a9b03c33a89357fff4f196abdb4160039f87ac28"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/receivable-768.png",
+      "sha256": "cf2642ce40ea92f59b187a52290af96e07f3432241fcb79eda554b5de74c1f81"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-1440.png",
+      "sha256": "1c74c77c7d499e78199a730c4cc119c1fe455294617298331de4912ed214883c"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-320.png",
+      "sha256": "0af5a2acd09bed568e8c7eac208e264d17e951871d2c9b419d5e57b4215ce0f4"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-390.png",
+      "sha256": "85d9a60f7109d0ddd38eca1b549c4c9371692f43c47dd680e312081547486471"
+    },
+    {
+      "path": "docs/implementation/evidence/UI-M11/screenshots/textile-768.png",
+      "sha256": "d0a67091fbecbbeb45acd5b535368592359841a7c3ad662d4eab7184ea1a73f4"
+    }
+  ]
+}

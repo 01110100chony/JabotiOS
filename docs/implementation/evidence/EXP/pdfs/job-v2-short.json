@@ -1,0 +1,106 @@
+{
+  "templateVersion": "job-v2",
+  "jobId": "8f420fca-8010-49db-b67a-c456202e9183",
+  "jobVersion": "8",
+  "sourceRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "issuedAt": "2026-10-26T15:30:00.000Z",
+  "organizationName": "Oficina Apucarana Serviços",
+  "customerName": "Confecções Estrela",
+  "publicNumber": "OS-2026-0042",
+  "timezone": "America/Sao_Paulo",
+  "jobTitle": "Revisão e teste do equipamento de costura",
+  "statusLabel": "Concluído",
+  "sections": [
+    {
+      "kind": "scope",
+      "entries": [
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Revisão combinada",
+          "details": [
+            "Inspecionar os pontos acordados, ajustar o equipamento e testar seu funcionamento.",
+            "Endereço registrado: Rua das Oficinas, 42 - Apucarana/PR."
+          ]
+        },
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Origem: orçamento ORC-2026-0018, revisão 2",
+          "details": [
+            "Aceite registrado em 24/10/2026, 10:30. Condições comerciais preservadas no orçamento emitido."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "execution",
+      "entries": [
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Visita 1 - Primeira visita - Concluída",
+          "details": [
+            "Agendamento: 26/10/2026, 09:00 até 26/10/2026, 11:00.",
+            "Início registrado: 26/10/2026, 09:10.",
+            "Conclusão registrada: 26/10/2026, 10:50.",
+            "Resultado: Equipamento ajustado e testado com o cliente."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "checklist",
+      "entries": [
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Concluído (obrigatório): Testar funcionamento",
+          "details": [
+            "Escopo: Visita 1.",
+            "Nota: Teste realizado com amostra de tecido."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "materials",
+      "entries": [
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Uso registrado: Linha para teste",
+          "details": ["Quantidade: 2,5 M. Escopo: Visita 1."]
+        }
+      ]
+    },
+    {
+      "kind": "evidence",
+      "entries": [
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "1 evidência pronta nesta emissão",
+          "details": [
+            "Os arquivos permanecem privados na aplicação; esta seção referencia os registros existentes."
+          ]
+        },
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Evidência 1 - Visita 1 - Imagem JPEG",
+          "details": [
+            "Preparada em 26/10/2026, 11:00.",
+            "Arquivo privado disponível neste serviço, na seção Evidências e documentos."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "delivery",
+      "entries": [
+        {
+          "sourceId": "8f420fca-8010-49db-b67a-c456202e9183",
+          "title": "Entrega operacional reconhecida",
+          "details": [
+            "Conclusão do serviço: 26/10/2026, 11:10.",
+            "Registro de entrega: Funcionamento conferido e entrega reconhecida pelo cliente."
+          ]
+        }
+      ]
+    }
+  ]
+}

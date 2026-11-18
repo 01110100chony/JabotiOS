@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "renderer": "Poppler pdftoppm at90dpi",
+  "extractors": "pypdf/pdfplumber from bundled runtime26.1025.11240",
+  "documents": [
+    {
+      "file": "docs/implementation/evidence/EXP/pdfs/job-v1-baseline.pdf",
+      "pages": 1,
+      "bytes": 351798,
+      "sha256": "895093c214d70713bbdedc8685595779c07e43f9ec08e5f17d62a50487314312",
+      "checks": {
+        "pageBounds": "PASS",
+        "legacyBytes": "PASS"
+      },
+      "visualInspection": "All rendered pages inspected separately at 90dpi"
+    },
+    {
+      "file": "docs/implementation/evidence/EXP/pdfs/job-v2-short.pdf",
+      "pages": 2,
+      "bytes": 355857,
+      "sha256": "530fa6931dff14d080d9d3d9baa398ea7fb6e404274bbfece0d37e175dff697c",
+      "checks": {
+        "pageBounds": "PASS",
+        "headersEveryPage": "PASS",
+        "pageNumbers": "PASS",
+        "allSnapshotText": "PASS"
+      },
+      "visualInspection": "All rendered pages inspected separately at 90dpi"
+    },
+    {
+      "file": "docs/implementation/evidence/EXP/pdfs/job-v2-long.pdf",
+      "pages": 11,
+      "bytes": 384440,
+      "sha256": "f5d85959a6d5a44fb083f3d9180af4e8aaf11e2e1233bdcd13b9ce998c905174",
+      "checks": {
+        "pageBounds": "PASS",
+        "headersEveryPage": "PASS",
+        "pageNumbers": "PASS",
+        "allSnapshotText": "PASS"
+      },
+      "visualInspection": "All rendered pages inspected separately at 90dpi"
+    }
+  ],
+  "boundary": "Synthetic fixture layout/content evidence only. Private download authorization uses actual app/Storage/runtime tests."
+}

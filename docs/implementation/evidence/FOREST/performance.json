@@ -1,0 +1,23 @@
+{
+  "node": "v24.14.1",
+  "technique": "136 static SVG text rows/layers; CSS opacity, 20 steps per 12 seconds; no animation-frame loop",
+  "scope": "Chromium desktop task metrics; excludes GPU/power and physical low-end device validation",
+  "samples": [
+    {
+      "animated": false,
+      "elapsedMs": 4010,
+      "taskMs": 1,
+      "scriptMs": 0,
+      "layoutMs": 0,
+      "styleMs": 0
+    },
+    {
+      "animated": true,
+      "elapsedMs": 4000,
+      "taskMs": 1,
+      "scriptMs": 0,
+      "layoutMs": 0,
+      "styleMs": 0
+    }
+  ]
+}

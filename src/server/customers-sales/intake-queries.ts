@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Pool } from "pg";
+import { fieldId } from "../execution/field-commands";
 
 import { withTransactionContext } from "../db/transaction-context";
 import type {
@@ -15,6 +16,12 @@ export type OpenIntakeItem = Readonly<{
   version: string;
   customerId: string | null;
   customerDisplayName: string | null;
+  convertedSeriesId: string | null;
+  convertedJobId: string | null;
+  convertedOrderId: string | null;
+  occurrenceId: string | null;
+  convertedQuoteId: string | null;
+  convertedAt: string | null;
   description: string;
   source: ServiceRequestSource;
   status: ServiceRequestStatus;
@@ -56,10 +63,15 @@ export async function openIntake(
       }
 
       const result = await client.query<
-        ServiceRequestRow & { customer_display_name: string | null }
+        ServiceRequestRow & {
+          customer_display_name: string | null;
+          converted_order_id: string | null;
+          recurrence_occurrence_id: string | null;
+          converted_quote_id: string | null;
+        }
       >(
         `SELECT sr.id, sr.organization_id, sr.version, sr.customer_id, sr.description,
-                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.created_at, sr.updated_at,
+                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.converted_series_id, sr.converted_job_id, sr.converted_order_id, sr.recurrence_occurrence_id, (SELECT q.id FROM app.quotes q WHERE q.organization_id=sr.organization_id AND q.series_id=sr.converted_series_id ORDER BY (q.status='ACCEPTED') DESC,q.revision_no DESC LIMIT 1) AS converted_quote_id, sr.converted_at, sr.created_at, sr.updated_at,
                 c.display_name AS customer_display_name
          FROM app.service_requests AS sr
          LEFT JOIN app.customers AS c
@@ -77,6 +89,12 @@ export async function openIntake(
         version: row.version,
         customerId: row.customer_id,
         customerDisplayName: row.customer_display_name,
+        convertedSeriesId: row.converted_series_id,
+        convertedJobId: row.converted_job_id,
+        convertedOrderId: row.converted_order_id,
+        occurrenceId: row.recurrence_occurrence_id,
+        convertedQuoteId: row.converted_quote_id,
+        convertedAt: row.converted_at?.toISOString() ?? null,
         description: row.description,
         source: row.source,
         status: row.status,
@@ -97,6 +115,7 @@ export async function serviceRequestById(
     requestId: string;
   },
 ): Promise<OpenIntakeItem | null> {
+  fieldId(params.requestId);
   return withTransactionContext(
     pool,
     {
@@ -107,10 +126,15 @@ export async function serviceRequestById(
     },
     async (client) => {
       const result = await client.query<
-        ServiceRequestRow & { customer_display_name: string | null }
+        ServiceRequestRow & {
+          customer_display_name: string | null;
+          converted_order_id: string | null;
+          recurrence_occurrence_id: string | null;
+          converted_quote_id: string | null;
+        }
       >(
         `SELECT sr.id, sr.organization_id, sr.version, sr.customer_id, sr.description,
-                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.created_at, sr.updated_at,
+                sr.source, sr.status, sr.qualified_at, sr.closed_at, sr.converted_series_id, sr.converted_job_id, sr.converted_order_id, sr.recurrence_occurrence_id, (SELECT q.id FROM app.quotes q WHERE q.organization_id=sr.organization_id AND q.series_id=sr.converted_series_id ORDER BY (q.status='ACCEPTED') DESC,q.revision_no DESC LIMIT 1) AS converted_quote_id, sr.converted_at, sr.created_at, sr.updated_at,
                 c.display_name AS customer_display_name
          FROM app.service_requests AS sr
          LEFT JOIN app.customers AS c
@@ -129,6 +153,12 @@ export async function serviceRequestById(
         version: row.version,
         customerId: row.customer_id,
         customerDisplayName: row.customer_display_name,
+        convertedSeriesId: row.converted_series_id,
+        convertedJobId: row.converted_job_id,
+        convertedOrderId: row.converted_order_id,
+        occurrenceId: row.recurrence_occurrence_id,
+        convertedQuoteId: row.converted_quote_id,
+        convertedAt: row.converted_at?.toISOString() ?? null,
         description: row.description,
         source: row.source,
         status: row.status,

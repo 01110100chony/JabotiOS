@@ -1,5 +1,9 @@
 # POST_FREEZE_CONTRACT_VALIDATION
 
+Post-baseline amendment: `../architecture/AMENDMENT_AI_PILOT_v1.md` (2026-10-29)
+activates only the explicitly authorized local AI pilot. No new persistent entity,
+table, RLS family, financial golden or metric; baseline identities remain historical.
+
 - Documentos produzidos:
   - `02_DOMAIN_DATA_MODEL_DETAILED.md`
   - `03_DATABASE_SCHEMA_AND_RLS.md`

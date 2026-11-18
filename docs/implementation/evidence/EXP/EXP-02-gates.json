@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "implementationSha": "2eb1e295bd6a98f039e5ec857c83ac99d714f6fc",
+  "rls": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "sha256": "2441f17c442a7f859f8bbedcd0658aa25904aac77756ecaa5f0e2fdb38c01615",
+    "cases": [
+      {
+        "name": "EXP accepted quote enters once and leaves after the existing unique conversion, including retry",
+        "status": "passed"
+      },
+      {
+        "name": "EXP recurrence eligibility follows occurrence timezone, future snooze and disabled rule without waiting for cron",
+        "status": "passed"
+      },
+      {
+        "name": "EXP partial Textile delivery leaves and reenters the queue using net deliveries and their origins",
+        "status": "passed"
+      },
+      {
+        "name": "EXP worker rework attention uses assigned operation balances and disappears after reassignment",
+        "status": "passed"
+      },
+      {
+        "name": "EXP attention distinguishes absent operational data from records without an eligible situation",
+        "status": "passed"
+      },
+      {
+        "name": "EXP Field attention starts only after relevant visits close, preserving causes and future-work distinction",
+        "status": "passed"
+      },
+      {
+        "name": "EXP no-show without performed service is not a closing task",
+        "status": "passed"
+      },
+      {
+        "name": "EXP visit-only worker attention contains only own active checklist and denies management situation kinds",
+        "status": "passed"
+      },
+      {
+        "name": "EXP attention keyset pagination stays exact beyond home and first page limits",
+        "status": "passed"
+      },
+      {
+        "name": "EXP attention isolates tenant and rejects suspended/invalid organization authority on a reused connection",
+        "status": "passed"
+      }
+    ]
+  },
+  "browser": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "sha256": "0cb816e6f6e4f9c4c3cdb90c7dde40f54e19e33a67c2e9c140c107f7ed48a4da",
+    "mode": "production",
+    "provider": "jabotios-exp-e2e-b3e3",
+    "port": 3260,
+    "expectedFailure": "A local administrative lock deliberately produces statement_timeout 57014; the app shows failure and retry recovers after rollback."
+  },
+  "staticChecks": [
+    "pnpm format:check",
+    "pnpm lint",
+    "pnpm typecheck",
+    "pnpm build",
+    "git diff --check"
+  ],
+  "screenshots": [
+    {
+      "width": 320,
+      "path": "docs/implementation/evidence/EXP/screenshots/home-320.png",
+      "sha256": "fbe3672199fff60f0d435ac70ded00075d7184271204bd7e1c244b8c42b26078",
+      "visuallyInspected": true
+    },
+    {
+      "width": 390,
+      "path": "docs/implementation/evidence/EXP/screenshots/home-390.png",
+      "sha256": "9d9f01b62ba56389fbb076b87719f98e62e56a6405d3bd9df7fcd03270131517",
+      "visuallyInspected": true
+    },
+    {
+      "width": 768,
+      "path": "docs/implementation/evidence/EXP/screenshots/home-768.png",
+      "sha256": "f18adf0c15caea0973ce4f3469124639f9cbd2b7134c4c51186cb231748afd1e",
+      "visuallyInspected": true
+    },
+    {
+      "width": 1440,
+      "path": "docs/implementation/evidence/EXP/screenshots/home-1440.png",
+      "sha256": "5e142c205f133c339895ddc8246df2f234f5973665e50d9b37aede39967c3cf6",
+      "visuallyInspected": true
+    }
+  ],
+  "queryPlans": "attention-plans.json",
+  "priorAttempts": [
+    "Worker customer join returned no rows under OperationalAttention. Reused existing AssignedCustomerContext policy with minimum named columns on the same read handle; no policy/grant change; complete 10-case runtime suite passes.",
+    "New browser fixture used getByLabel on a wrapping select; corrected to the accessible combobox role. Inherited M13 browser path passed during that attempt.",
+    "Lock setup first used runtime then the CLI postgres connection; both correctly lacked table-level lock privilege. Reused the harness administrative socket solely for disposable lock setup; app requests remain runtime.",
+    "Visual inspection found mobile action placement/contrast; moved situations before module shortcuts, kept header module jump, made ordering explanation a native disclosure and corrected the agenda action.",
+    "Final complete two-case browser command passes with zero skipped/flaky; prior failed commands are not represented as clean passes."
+  ],
+  "boundary": "Local integration only; full EXP financial/metric/regression gate remains EXP-07."
+}

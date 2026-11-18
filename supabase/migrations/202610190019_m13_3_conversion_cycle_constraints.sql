@@ -1,0 +1,10 @@
+BEGIN;
+SET LOCAL ROLE app_migrator;
+ALTER TABLE app.jobs ALTER CONSTRAINT jobs_organization_id_recurrence_occurrence_id_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE app.production_orders ALTER CONSTRAINT production_orders_organization_id_recurrence_occurrence_id_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE app.quote_series ALTER CONSTRAINT quote_series_organization_id_recurrence_occurrence_id_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE app.recurrence_occurrences ALTER CONSTRAINT recurrence_occurrences_organization_id_converted_job_id_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE app.recurrence_occurrences ALTER CONSTRAINT recurrence_occurrences_organization_id_converted_order_id_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE app.recurrence_occurrences ALTER CONSTRAINT recurrence_occurrences_organization_id_converted_request_i_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE app.service_requests ALTER CONSTRAINT service_requests_organization_id_recurrence_occurrence_id_fkey DEFERRABLE INITIALLY DEFERRED;
+COMMIT;

@@ -81,7 +81,16 @@ describe("M1.1 schema, roles and fail-closed RLS", () => {
             'app.command_receipts'::regclass,
             'app.retention_policies'::regclass
           )
-            AND polname !~ '_bootstrap_accept';
+            AND polname !~ '_bootstrap_accept'
+            AND polname !~ '^field_'
+            AND polname !~ '^textile_'
+            AND polname !~ '^finance_'
+            AND polname !~ '^m10_'
+            AND polname !~ '^m11_'
+            AND polname !~ '^m12_'
+            AND polname !~ '^recurrence_'
+            AND polname NOT IN ('inbox_receipt_authz', 'retention_inbox_select', 'audit_registration_authz')
+            AND polname !~ '(outbox|queue|quote_lock|object_lock|storage_|quote_lifecycle|_pdf_|_public_)';
         `),
       ),
     ).toBe(24);

@@ -1,0 +1,666 @@
+[
+  {
+    "provider": "anthropic",
+    "status": 200,
+    "models": [
+      {
+        "id": "claude-haiku-5-5",
+        "displayName": "Claude Haiku 5.5"
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "displayName": "Claude Sonnet 5.5"
+      },
+      {
+        "id": "claude-opus-5-5",
+        "displayName": "Claude Opus 5.5"
+      },
+      {
+        "id": "claude-fable-5-1",
+        "displayName": "Claude Fable 5.1"
+      },
+      {
+        "id": "claude-opus-5",
+        "displayName": "Claude Opus 5"
+      },
+      {
+        "id": "claude-sonnet-5",
+        "displayName": "Claude Sonnet 5"
+      },
+      {
+        "id": "claude-fable-5",
+        "displayName": "Claude Fable 5"
+      },
+      {
+        "id": "claude-opus-4-8",
+        "displayName": "Claude Opus 4.8"
+      },
+      {
+        "id": "claude-opus-4-7",
+        "displayName": "Claude Opus 4.7"
+      },
+      {
+        "id": "claude-sonnet-4-6",
+        "displayName": "Claude Sonnet 4.6"
+      },
+      {
+        "id": "claude-opus-4-6",
+        "displayName": "Claude Opus 4.6"
+      },
+      {
+        "id": "claude-opus-4-5-20251101",
+        "displayName": "Claude Opus 4.5"
+      },
+      {
+        "id": "claude-haiku-4-5-20251001",
+        "displayName": "Claude Haiku 4.5"
+      },
+      {
+        "id": "claude-sonnet-4-5-20250929",
+        "displayName": "Claude Sonnet 4.5"
+      }
+    ]
+  },
+  {
+    "provider": "foundry",
+    "status": 200,
+    "models": [
+      {
+        "id": "dall-e-3-3.0"
+      },
+      {
+        "id": "dall-e-2-2.0"
+      },
+      {
+        "id": "tts-001"
+      },
+      {
+        "id": "tts-hd-001"
+      },
+      {
+        "id": "whisper-001"
+      },
+      {
+        "id": "gpt-35-turbo-0301"
+      },
+      {
+        "id": "gpt-35-turbo-0613"
+      },
+      {
+        "id": "gpt-35-turbo-1106"
+      },
+      {
+        "id": "gpt-35-turbo-0125"
+      },
+      {
+        "id": "gpt-35-turbo-instruct-0914"
+      },
+      {
+        "id": "gpt-35-turbo-16k-0613"
+      },
+      {
+        "id": "gpt-35-turbo-16k-0613-T"
+      },
+      {
+        "id": "gpt-4-0125-Preview"
+      },
+      {
+        "id": "gpt-4-1106-Preview"
+      },
+      {
+        "id": "gpt-4-0314"
+      },
+      {
+        "id": "gpt-4-0613"
+      },
+      {
+        "id": "gpt-4-32k-0314"
+      },
+      {
+        "id": "gpt-4-32k-0613"
+      },
+      {
+        "id": "gpt-4-vision-preview"
+      },
+      {
+        "id": "gpt-4-turbo-2024-04-09"
+      },
+      {
+        "id": "gpt-4-turbo-jp"
+      },
+      {
+        "id": "gpt-4o-2024-05-13"
+      },
+      {
+        "id": "gpt-4o-2024-08-06"
+      },
+      {
+        "id": "gpt-4o-mini-2024-07-18"
+      },
+      {
+        "id": "gpt-4o-2024-11-20"
+      },
+      {
+        "id": "gpt-4o-audio-mai"
+      },
+      {
+        "id": "gpt-4o-realtime-preview"
+      },
+      {
+        "id": "gpt-4o-mini-realtime-preview-2024-12-17"
+      },
+      {
+        "id": "gpt-4o-realtime-preview-2024-12-17"
+      },
+      {
+        "id": "gpt-4o-realtime-preview-2025-06-03"
+      },
+      {
+        "id": "gpt-4o-canvas-2024-09-25"
+      },
+      {
+        "id": "gpt-4o-audio-preview-2024-10-01"
+      },
+      {
+        "id": "gpt-4o-audio-preview-2024-12-17"
+      },
+      {
+        "id": "gpt-4o-audio-preview-2025-06-03"
+      },
+      {
+        "id": "gpt-4o-mini-audio-preview-2024-12-17"
+      },
+      {
+        "id": "computer-use-preview-2025-04-15"
+      },
+      {
+        "id": "gpt-4o-transcribe-2025-03-20"
+      },
+      {
+        "id": "gpt-4o-mini-transcribe-2025-03-20"
+      },
+      {
+        "id": "gpt-4o-mini-tts-2025-03-20"
+      },
+      {
+        "id": "curie"
+      },
+      {
+        "id": "text-similarity-curie-001"
+      },
+      {
+        "id": "text-search-curie-doc-001"
+      },
+      {
+        "id": "text-search-curie-query-001"
+      },
+      {
+        "id": "babbage"
+      },
+      {
+        "id": "babbage-002"
+      },
+      {
+        "id": "text-similarity-babbage-001"
+      },
+      {
+        "id": "text-search-babbage-doc-001"
+      },
+      {
+        "id": "text-search-babbage-query-001"
+      },
+      {
+        "id": "code-search-babbage-code-001"
+      },
+      {
+        "id": "code-search-babbage-text-001"
+      },
+      {
+        "id": "ada"
+      },
+      {
+        "id": "text-similarity-ada-001"
+      },
+      {
+        "id": "text-search-ada-doc-001"
+      },
+      {
+        "id": "text-search-ada-query-001"
+      },
+      {
+        "id": "code-search-ada-code-001"
+      },
+      {
+        "id": "code-search-ada-text-001"
+      },
+      {
+        "id": "text-embedding-ada-002"
+      },
+      {
+        "id": "text-embedding-ada-002-2"
+      },
+      {
+        "id": "davinci"
+      },
+      {
+        "id": "davinci-002"
+      },
+      {
+        "id": "text-similarity-davinci-001"
+      },
+      {
+        "id": "text-search-davinci-doc-001"
+      },
+      {
+        "id": "text-search-davinci-query-001"
+      },
+      {
+        "id": "text-embedding-3-small"
+      },
+      {
+        "id": "text-embedding-3-large"
+      },
+      {
+        "id": "o1-mini-2024-09-12"
+      },
+      {
+        "id": "o1-2024-12-17"
+      },
+      {
+        "id": "o1-pro-2025-03-19"
+      },
+      {
+        "id": "o3-mini-alpha-2024-12-17"
+      },
+      {
+        "id": "o3-mini-2025-01-31"
+      },
+      {
+        "id": "o3-2025-04-16"
+      },
+      {
+        "id": "o3-deep-research-2025-06-26"
+      },
+      {
+        "id": "o3-deep-research-2025-06-26-ev3"
+      },
+      {
+        "id": "model-router-2025-05-19"
+      },
+      {
+        "id": "model-router-2025-08-07"
+      },
+      {
+        "id": "model-router-2025-11-18"
+      },
+      {
+        "id": "codex-mini-2025-05-16"
+      },
+      {
+        "id": "aoai-sora-2025-02-28"
+      },
+      {
+        "id": "sora-2025-05-02"
+      },
+      {
+        "id": "sora-2-2025-10-06"
+      }
+    ]
+  },
+  {
+    "provider": "gemini",
+    "status": 200,
+    "models": [
+      {
+        "id": "models/gemini-2.5-flash",
+        "displayName": "Gemini 2.5 Flash",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-2.5-pro",
+        "displayName": "Gemini 2.5 Pro",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-2.5-flash-preview-tts",
+        "displayName": "Gemini 2.5 Flash Preview TTS",
+        "methods": ["countTokens", "generateContent"]
+      },
+      {
+        "id": "models/gemini-2.5-pro-preview-tts",
+        "displayName": "Gemini 2.5 Pro Preview TTS",
+        "methods": ["countTokens", "generateContent", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemma-4-26b-a4b-it",
+        "displayName": "Gemma 4 26B A4B IT",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemma-4-31b-it",
+        "displayName": "Gemma 4 31B IT",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemini-flash-latest",
+        "displayName": "Gemini Flash Latest",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-flash-lite-latest",
+        "displayName": "Gemini Flash-Lite Latest",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-pro-latest",
+        "displayName": "Gemini Pro Latest",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-2.5-flash-lite",
+        "displayName": "Gemini 2.5 Flash-Lite",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-2.5-flash-image",
+        "displayName": "Nano Banana",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3-flash-preview",
+        "displayName": "Gemini 3 Flash Preview",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.1-pro-preview",
+        "displayName": "Gemini 3.1 Pro Preview",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.1-pro-preview-customtools",
+        "displayName": "Gemini 3.1 Pro Preview Custom Tools",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.1-flash-lite-preview",
+        "displayName": "Gemini 3.1 Flash Lite Preview",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.1-flash-lite",
+        "displayName": "Gemini 3.1 Flash Lite",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3-pro-image-preview",
+        "displayName": "Nano Banana Pro",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3-pro-image",
+        "displayName": "Nano Banana Pro",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/nano-banana-pro-preview",
+        "displayName": "Nano Banana Pro",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3.1-flash-image-preview",
+        "displayName": "Nano Banana 2",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3.1-flash-image",
+        "displayName": "Nano Banana 2",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3.1-flash-lite-image",
+        "displayName": "Nano Banana 2 Lite",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-nano-banana-2.1",
+        "displayName": "Nano Banana 2.1",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3.5-flash",
+        "displayName": "Gemini 3.5 Flash",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.5-flash-lite",
+        "displayName": "Gemini 3.5 Flash Lite",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-omni-flash-preview",
+        "displayName": "Gemini Omni Flash Preview",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemini-omni-1.1-flash",
+        "displayName": "Gemini Omni 1.1 Flash",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemini-3.5-transcribe",
+        "displayName": "Gemini 3.5 Transcribe",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemini-3.6-flash",
+        "displayName": "Gemini 3.6 Flash",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.7-flash",
+        "displayName": "Gemini 3.7 Flash",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-3.8-flash",
+        "displayName": "Gemini 3.8 Flash",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-4-argon",
+        "displayName": "Gemini 4 Argon",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/lyria-3-clip-preview",
+        "displayName": "Lyria 3 Clip Preview",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/lyria-3-pro-preview",
+        "displayName": "Lyria 3 Pro Preview",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/lyria-3.5",
+        "displayName": "Lyria 3.5",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemini-3.1-flash-tts-preview",
+        "displayName": "Gemini 3.1 Flash TTS Preview",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3.8-flash-tts",
+        "displayName": "Gemini 3.8 Flash TTS",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-3.8-flash-lite-tts",
+        "displayName": "Gemini 3.8 Flash Lite TTS",
+        "methods": ["generateContent", "countTokens", "batchGenerateContent"]
+      },
+      {
+        "id": "models/gemini-robotics-er-2-preview",
+        "displayName": "Gemini Robotics-ER 2 Preview",
+        "methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ]
+      },
+      {
+        "id": "models/gemini-2.5-computer-use-preview-10-2025",
+        "displayName": "Gemini 2.5 Computer Use Preview 10-2025",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/antigravity-preview-05-2026",
+        "displayName": "Antigravity Agent Preview",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/antigravity-preview-09-2026",
+        "displayName": "Antigravity Agent Preview",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/antigravity-preview-latest",
+        "displayName": "Antigravity Agent Preview Latest",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/deep-research-max-preview-04-2026",
+        "displayName": "Deep Research Max Preview (Apr-21-2026)",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/deep-research-preview-04-2026",
+        "displayName": "Deep Research Preview (Apr-21-2026)",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/deep-research-pro-preview-12-2025",
+        "displayName": "Deep Research Pro Preview (Dec-12-2025) [Rerouted]",
+        "methods": ["generateContent", "countTokens"]
+      },
+      {
+        "id": "models/gemini-embedding-001",
+        "displayName": "Gemini Embedding 001",
+        "methods": [
+          "embedContent",
+          "countTextTokens",
+          "countTokens",
+          "asyncBatchEmbedContent"
+        ]
+      },
+      {
+        "id": "models/gemini-embedding-2-preview",
+        "displayName": "Gemini Embedding 2 Preview",
+        "methods": [
+          "embedContent",
+          "countTextTokens",
+          "countTokens",
+          "asyncBatchEmbedContent"
+        ]
+      },
+      {
+        "id": "models/gemini-embedding-2",
+        "displayName": "Gemini Embedding 2",
+        "methods": [
+          "embedContent",
+          "countTextTokens",
+          "countTokens",
+          "asyncBatchEmbedContent"
+        ]
+      },
+      {
+        "id": "models/aqa",
+        "displayName": "Model that performs Attributed Question Answering.",
+        "methods": ["generateAnswer"]
+      }
+    ]
+  }
+]
