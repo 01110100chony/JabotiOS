@@ -20,6 +20,12 @@ A branch VIS é coerente e teve build, testes e capturas na main M3 de setembro.
 
 ## Escopo e validação da integração
 
-- Mudanças integradas: somente SEC, atualização de versões de segurança, ledger e este parecer. Nenhuma migração, alteração de schema ou mudança de produto.
+- Mudanças integradas: SEC, atualização de versões de segurança, correções de testes da CI herdados do snapshot, ledger e este parecer. Nenhuma migração, alteração de schema ou mudança de produto.
 - Validação integrada: em andamento; registrar comandos, contagens, runtime, limitações e SHA final no ledger antes de fechar.
 - O PR #1 permanecerá aberto para revisão; este trabalho não executa merge em main, deploy nem migração remota.
+
+## Por que a CI do snapshot ficou vermelha
+
+- `64bc01a` adicionou o teste FOREST que visita o copiloto. `playwright.config.ts` usa servidor de produção quando `CI` está definida, mas o teste só aceitava o 404 esperado quando `JABOTIOS_E2E_PRODUCTION=1`. O código do piloto desativa a rota em `NODE_ENV=production`. O teste agora usa a mesma condição do Playwright.
+- O primeiro push remoto posterior, em `69bdc2d`, expôs também a falta do provedor descartável exigido pelos testes EXP. A branch SEC preparou esse provedor e dividiu o antigo job único que estourava 20 minutos; `d713c19` já havia corrigido separadamente a formatação do helper LAN.
+- No primeiro SHA integrado, o teste de concorrência da inbox falhou em apenas uma das duas execuções remotas. Sua fila de claims é global: uma mensagem antiga elegível pode ser selecionada antes das cinco mensagens da fixture. O teste agora bloqueia uma linha conhecida e coleta as quatro linhas restantes sem pressupor fila vazia. As conexões que exercitam `claim_inbox` continuam usando o papel runtime.
