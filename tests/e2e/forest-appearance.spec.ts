@@ -31,9 +31,21 @@ test("FOREST appearance persists across reload, navigation and system changes wi
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (
+      message.type() === "error" ||
+      /Encountered a script tag while rendering React component|hydration/iu.test(
+        message.text(),
+      )
+    )
+      errors.push(message.text());
   });
   await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/login");
+  await page.evaluate(() =>
+    localStorage.setItem("jabotios:appearance", "dark"),
+  );
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await login(page);
   const appearance = page.getByLabel("Aparência", { exact: true });
   await appearance.selectOption("dark");

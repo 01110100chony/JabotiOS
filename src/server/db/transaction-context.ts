@@ -95,6 +95,29 @@ export type TransactionContext =
 
 export type TransactionWork<Result> = (client: PoolClient) => Promise<Result>;
 
+function recordTransactionTiming(
+  pool: Pool,
+  context: TransactionContext,
+  outcome: "committed" | "failed" | "acquire_failed",
+  acquireMs: number,
+  operationMs: number,
+  waitingAtStart: number,
+): void {
+  if (process.env.NODE_ENV === "test") return;
+  // Never log the connection string, SQL, tenant, user, capability or error text.
+  console.info("database.transaction", {
+    mode: context.mode,
+    commandName: context.commandName,
+    outcome,
+    acquireMs: Math.round(acquireMs),
+    operationMs: Math.round(operationMs),
+    totalCount: pool.totalCount,
+    idleCount: pool.idleCount,
+    waitingCount: pool.waitingCount,
+    waitingAtStart,
+  });
+}
+
 function assertUuid(value: string, field: string): void {
   if (!UUID_PATTERN.test(value)) {
     throw new TypeError(`${field} must be a canonical UUID`);
@@ -186,7 +209,24 @@ export async function withTransactionContext<Result>(
   transactionMode?: "REPEATABLE_READ_READ_ONLY",
 ): Promise<Result> {
   assertContext(context);
-  const client = await pool.connect();
+  const startedAt = performance.now();
+  const waitingAtStart = pool.waitingCount;
+  let client: PoolClient;
+  try {
+    client = await pool.connect();
+  } catch (error) {
+    recordTransactionTiming(
+      pool,
+      context,
+      "acquire_failed",
+      performance.now() - startedAt,
+      0,
+      waitingAtStart,
+    );
+    throw error;
+  }
+  const acquiredAt = performance.now();
+  let outcome: "committed" | "failed" = "failed";
   let clientDestroyed = false;
   let connectionFailed = false;
   const onConnectionError = () => {
@@ -203,6 +243,7 @@ export async function withTransactionContext<Result>(
     await setTransactionContext(client, context);
     const result = await work(client);
     await client.query("COMMIT");
+    outcome = "committed";
     return result;
   } catch (error) {
     if (
@@ -226,5 +267,13 @@ export async function withTransactionContext<Result>(
   } finally {
     if (!clientDestroyed) client.release(connectionFailed);
     client.removeListener("error", onConnectionError);
+    recordTransactionTiming(
+      pool,
+      context,
+      outcome,
+      acquiredAt - startedAt,
+      performance.now() - acquiredAt,
+      waitingAtStart,
+    );
   }
 }

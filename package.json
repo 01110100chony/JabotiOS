@@ -24,6 +24,7 @@
     "test:e2e": "node scripts/test/run-e2e.mjs",
     "db:reset:test": "node scripts/db/reset-test-db.mjs",
     "db:migrate:test": "node scripts/db/migrate-test-db.mjs",
+    "db:migrate:hml": "node scripts/db/migrate-hosted-hml.mjs",
     "db:check": "node scripts/db/check-test-db.mjs",
     "supabase:test:start": "npx --no-install supabase start -x realtime,studio,mailpit,imgproxy,edge-runtime,logflare,vector",
     "supabase:test:stop": "npx --no-install supabase stop --no-backup",

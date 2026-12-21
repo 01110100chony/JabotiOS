@@ -15,7 +15,7 @@ import {
   assignedVisits,
   jobChecklist,
   jobTeam,
-  visitTeam,
+  visitTeams,
   jobMaterials,
   authorizedAggregateAttachments,
 } from "@/server/execution/field-queries";
@@ -78,31 +78,31 @@ export default async function JobPage({
   if (!job) notFound();
   const management = org.role !== "WORKER",
     open = job.status !== "COMPLETED" && job.status !== "CANCELLED";
-  const [
-    visits,
-    checklist,
-    assignments,
-    members,
-    customer,
-    contacts,
-    materials,
-    attachments,
-    readiness,
-  ] = await Promise.all([
+  const [visits, checklist, assignments] = await Promise.all([
     assignedVisits(pool, { ...identity, jobId }),
     jobChecklist(pool, { ...identity, jobId }),
     jobTeam(pool, { ...identity, jobId }),
+  ]);
+  const [members, customer, contacts] = await Promise.all([
     management ? teamRoster(pool, identity) : Promise.resolve([]),
     assignedCustomerContext(pool, identity, job.customer_id),
     assignedOperationalContacts(pool, identity, job.customer_id),
+  ]);
+  const [materials, attachments, readiness] = await Promise.all([
     jobMaterials(pool, { ...identity, jobId }),
     authorizedAggregateAttachments(pool, { ...identity, jobId }),
     management && open
       ? fieldReadiness(pool, { ...identity, jobId })
       : Promise.resolve(null),
   ]);
-  const visitAssignments = await Promise.all(
-      visits.map((v) => visitTeam(pool, { ...identity, visitId: v.id })),
+  const allVisitAssignments = await visitTeams(pool, {
+    ...identity,
+    visitIds: visits.map((visit) => visit.id),
+  });
+  const visitAssignments = visits.map((visit) =>
+      allVisitAssignments.filter(
+        (assignment) => assignment.visit_id === visit.id,
+      ),
     ),
     label = (id: string) =>
       members.find((m) => m.id === id)?.display_name ?? "Atribuição atual",

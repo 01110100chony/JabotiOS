@@ -1,5 +1,13 @@
 # IMPLEMENTATION STATUS — jabotiOS
 
+## CLOUD-20261118 — IN_PROGRESS
+
+- Autorização: pedido do usuário nesta conversa e texto anexado em 2026-11-18; homologação Cloud sintética, correção dos erros A/B/C, testes, commits, push e PR. Corte de produção e recursos pagos exigem decisão específica.
+- Plano de execução: `docs/implementation/CLOUD_STABILIZATION_PLAN.md` v1.0 (a registrar nesta branch); plano principal `docs/implementation/06_IMPLEMENTATION_PLAN.md` v1.1-final, SHA-256 LF `6ba58c4d90efbb867a1de620d0f44e4fb7f9d51804f13df4d9626cacd4be3f0d`. Freeze, contratos e `AMENDMENT_AI_PILOT_v1.md` prevalecem.
+- Branch/worktree: `codex/cloud-stabilization`, `C:\Users\garot\.codex\worktrees\8f21\JabotiOS`; SHA inicial `42b287c3080a05da6be0b55348ac32386b99bbeb`, igual a `origin/main` após fetch em 2026-11-18. Árvore inicial limpa. `codex/vis-pilot` permanece separada.
+- Contratos-alvo: Next.js App Router e PWA do Freeze; 03 tenancy/RLS, transação no mesmo handle, papéis runtime e Storage; M4 inbox/outbox; M5 arquivos/quotes; M17 gates de release. O hash LF do resumo pós-Freeze atual difere da identidade histórica no AGENTS.md porque incorporou `AMENDMENT_AI_PILOT_v1.md`; contagens normativas não mudaram.
+- Passo ativo: CLOUD-00 preflight, plano detalhado, ambiente local e disponibilidade de Supabase/Vercel. Nenhuma migration, deploy ou dado de produção alterado.
+
 ## INT-20261117 — IN_PROGRESS
 
 - Integração autorizada no PR #1, branch `codex/worktree-d515-snapshot`, base

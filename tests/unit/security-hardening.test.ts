@@ -29,6 +29,51 @@ test("an idle application database failure is handled without disclosing connect
   }
 });
 
+test("database acquisition failure keeps the error and reports safe pool pressure metrics", async () => {
+  vi.stubEnv("NODE_ENV", "development");
+  const { Pool } = await import("pg");
+  const { withTransactionContext } =
+    await import("../../src/server/db/transaction-context");
+  const pool = new Pool({
+    connectionString:
+      "postgresql://synthetic:synthetic-secret@127.0.0.1:1/test",
+    max: 1,
+    connectionTimeoutMillis: 100,
+  });
+  const logged = vi.spyOn(console, "info").mockImplementation(() => {});
+  try {
+    await expect(
+      withTransactionContext(
+        pool,
+        {
+          mode: "USER",
+          organizationId: "00000000-0000-4000-8000-000000000001",
+          userId: "00000000-0000-4000-8000-000000000002",
+          commandName: "ReadSyntheticJob",
+        },
+        async () => "should-not-run",
+      ),
+    ).rejects.toThrow();
+    expect(logged).toHaveBeenCalledExactlyOnceWith(
+      "database.transaction",
+      expect.objectContaining({
+        mode: "USER",
+        commandName: "ReadSyntheticJob",
+        outcome: "acquire_failed",
+        totalCount: 0,
+        idleCount: 0,
+        waitingCount: 0,
+      }),
+    );
+    const output = JSON.stringify(logged.mock.calls);
+    expect(output).not.toContain("synthetic-secret");
+    expect(output).not.toContain("00000000-0000-4000-8000-000000000001");
+    expect(output).not.toContain("00000000-0000-4000-8000-000000000002");
+  } finally {
+    await pool.end();
+  }
+});
+
 test("login key saturation fails closed without evicting active limits and expires old keys", async () => {
   vi.resetModules();
   const { consumeLoginAttempt } =

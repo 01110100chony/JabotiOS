@@ -185,19 +185,19 @@ export async function jobTeam(
       ).rows,
   );
 }
-export async function visitTeam(
+export async function visitTeams(
   pool: Pool,
-  input: FieldQuery & { visitId: string },
-): Promise<AssignmentView[]> {
+  input: FieldQuery & { visitIds: string[] },
+): Promise<(AssignmentView & { visit_id: string })[]> {
   return query(
     pool,
     input,
-    "VisitTeam",
+    "VisitTeams",
     async (c) =>
       (
-        await c.query<AssignmentView>(
-          "SELECT id,membership_id,version,assigned_at,revoked_at FROM app.visit_assignments WHERE visit_id=$1 ORDER BY assigned_at,id",
-          [input.visitId],
+        await c.query<AssignmentView & { visit_id: string }>(
+          "SELECT id,visit_id,membership_id,version,assigned_at,revoked_at FROM app.visit_assignments WHERE visit_id=ANY($1::uuid[]) ORDER BY visit_id,assigned_at,id",
+          [input.visitIds],
         )
       ).rows,
   );
